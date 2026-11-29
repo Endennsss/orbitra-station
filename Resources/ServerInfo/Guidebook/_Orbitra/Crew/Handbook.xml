@@ -1,0 +1,34 @@
+<Document>
+# Путеводитель экипажа Orbitra
+
+Выберите задачу, которую хотите выполнить в эту смену. Книгу можно открыть клавишей [keybind="OpenGuidebook"]. В поиске работают слова из названий статей, например «осколки» или «Лаваленд».
+
+## Первая смена
+
+- [textlink="Двигаться быстрее, лечь и перепрыгнуть препятствие" link="OrbitraGuideMovement"].
+- [textlink="Посмотреть зарплату, снять кредиты и оплатить покупку" link="OrbitraGuideBanking"].
+- [textlink="Настроить графику и открыть дорожную карту в лобби" link="OrbitraGuideSettings"].
+- [textlink="Найти игрока и сменить облик призрака" link="OrbitraGuideObservers"].
+
+## Спасти пациента
+
+- [textlink="Прочитать анализатор и остановить кровопотерю" link="OrbitraGuideTriage"].
+- [textlink="Закрепить пациента на столе и провести операцию" link="OrbitraGuideSurgery"].
+- [textlink="Восстановить орган, пересадить конечность или поставить протез" link="OrbitraGuideTransplants"].
+- [textlink="Извлечь осколок в поле и передать улику детективу" link="OrbitraGuideForensics"].
+
+## Отправиться на выезд
+
+- [textlink="Вызвать шахтёрский шаттл и вернуться с Лаваленда" link="OrbitraGuideLavaland"].
+- [textlink="Найти руду, запустить шахту и восстановить теплицу" link="OrbitraGuideLavalandSurface"].
+- [textlink="Переждать пепельный фронт, прочитать следы и вернуть «Рипли»" link="OrbitraGuideLavalandSalvage"].
+- [textlink="Подготовить скафандр для работы в космосе" link="OrbitraGuideEva"].
+
+## Обеспечить станцию
+
+- [textlink="Локализовать пробоину и найти утечку воздуха" link="OrbitraGuideAtmos"].
+- [textlink="Действовать при потере связи с Центральным командованием" link="OrbitraGuideIsolation"].
+- [textlink="Освоить дерево РНД, аномалии, артефакты и блюспейсные установки" link="OrbitraResearch"].
+- [textlink="Подобрать полевое снаряжение и разобраться с оптикой" link="OrbitraGuideFieldGear"].
+- [textlink="Начать работу со слаймами" link="OrbitraGuideXenobiology"] или [textlink="подобрать реакцию для экстракта" link="OrbitraGuideSlimeExtracts"].
+</Document>

@@ -1,0 +1,120 @@
+- type: !PartialOnly guideEntry
+  id: Medical
+  children:
+  - OrbitraGuideSurgery
+
+- type: !PartialOnly guideEntry
+  id: Salvage
+  children:
+  - OrbitraGuideLavaland
+
+- type: !PartialOnly guideEntry
+  id: Atmospherics
+  children:
+  - OrbitraGuideAtmos
+
+- type: !PartialOnly entity
+  id: OperatingTable
+  components:
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideSurgery
+
+- type: !PartialOnly entity
+  id: HandheldHealthAnalyzer
+  components:
+  - type: GuideHelp
+    guides: !Clear
+    - OrbitraGuideTriage
+    - OrbitraGuideSurgery
+    - MedicalDoctor
+
+- type: !PartialOnly entity
+  id: OrbitraFieldOperatingTable
+  components:
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideForensics
+    - OrbitraGuideSurgery
+
+- type: !PartialOnly entity
+  id: OrbitraExtractedFragment
+  components:
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideForensics
+    - OrbitraGuideSurgery
+
+- type: !PartialOnly entity
+  id: ForensicScanner
+  components:
+  - type: GuideHelp
+    guides: !Clear
+    - OrbitraGuideForensics
+    - OrbitraGuideSurgery
+    - Forensics
+
+- type: !PartialOnly entity
+  id: OrbitraLavalandTerminalBase
+  components:
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideLavaland
+    - Power
+    - Botany
+
+- type: !PartialOnly entity
+  id: OrbitraAtm
+  components:
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideBanking
+
+- type: !PartialOnly entity
+  id: OrbitraBankCartridge
+  components:
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideBanking
+
+- type: !PartialOnly entity
+  id: GeigerCounter
+  components:
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideEva
+    - OrbitraGuideSurgery
+
+- type: !PartialOnly entity
+  id: OrbitraClothingEyesNightVision
+  components:
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideFieldGear
+    - OrbitraResearchTree
+    - OrbitraResearchEquipment
+
+- type: !PartialOnly entity
+  id: OrbitraClothingEyesThermal
+  components:
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideFieldGear
+    - OrbitraResearchTree
+    - OrbitraResearchEquipment
+
+- type: !PartialOnly entity
+  id: OrbitraXenoConsole
+  components:
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideXenobiology
+    - OrbitraResearchTree
+
+- type: !PartialOnly entity
+  id: OrbitraXenoProcessor
+  components:
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideXenobiology
+    - OrbitraResearchTree

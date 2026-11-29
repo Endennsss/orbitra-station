@@ -1,0 +1,107 @@
+- type: guideEntry
+  id: OrbitraGuideHandbook
+  name: guide-entry-orbitra-handbook
+  text: /ServerInfo/Guidebook/_Orbitra/Crew/Handbook.xml
+  priority: 1
+  children:
+  - OrbitraGuideMovement
+  - OrbitraGuideBanking
+  - OrbitraGuideIsolation
+  - OrbitraGuideSettings
+  - OrbitraGuideObservers
+
+- type: guideEntry
+  id: OrbitraGuideMovement
+  name: guide-entry-orbitra-movement
+  text: /ServerInfo/Guidebook/_Orbitra/Crew/Movement.xml
+
+- type: guideEntry
+  id: OrbitraGuideBanking
+  name: guide-entry-orbitra-banking
+  text: /ServerInfo/Guidebook/_Orbitra/Crew/Banking.xml
+
+- type: guideEntry
+  id: OrbitraGuideSurgery
+  name: guide-entry-orbitra-surgery
+  text: /ServerInfo/Guidebook/_Orbitra/Medicine/Surgery.xml
+  children:
+  - OrbitraGuideTriage
+  - OrbitraGuideTransplants
+  - OrbitraGuideForensics
+
+- type: guideEntry
+  id: OrbitraGuideTriage
+  name: guide-entry-orbitra-triage
+  text: /ServerInfo/Guidebook/_Orbitra/Medicine/Triage.xml
+
+- type: guideEntry
+  id: OrbitraGuideTransplants
+  name: guide-entry-orbitra-transplants
+  text: /ServerInfo/Guidebook/_Orbitra/Medicine/Transplants.xml
+
+- type: guideEntry
+  id: OrbitraGuideForensics
+  name: guide-entry-orbitra-forensics
+  text: /ServerInfo/Guidebook/_Orbitra/Medicine/Forensics.xml
+
+- type: guideEntry
+  id: OrbitraGuideLavaland
+  name: guide-entry-orbitra-lavaland
+  text: /ServerInfo/Guidebook/_Orbitra/Lavaland/Flight.xml
+  children:
+  - OrbitraGuideLavalandSurface
+  - OrbitraGuideLavalandSalvage
+
+- type: guideEntry
+  id: OrbitraGuideLavalandSurface
+  name: guide-entry-orbitra-lavaland-surface
+  text: /ServerInfo/Guidebook/_Orbitra/Lavaland/Surface.xml
+
+- type: guideEntry
+  id: OrbitraGuideLavalandSalvage
+  name: guide-entry-orbitra-lavaland-salvage
+  text: /ServerInfo/Guidebook/_Orbitra/Lavaland/Salvage.xml
+
+- type: guideEntry
+  id: OrbitraGuideAtmos
+  name: guide-entry-orbitra-atmos
+  text: /ServerInfo/Guidebook/_Orbitra/Engineering/Atmos.xml
+  children:
+  - OrbitraGuideEva
+
+- type: guideEntry
+  id: OrbitraGuideEva
+  name: guide-entry-orbitra-eva
+  text: /ServerInfo/Guidebook/_Orbitra/Engineering/Eva.xml
+
+- type: guideEntry
+  id: OrbitraGuideIsolation
+  name: guide-entry-orbitra-isolation
+  text: /ServerInfo/Guidebook/_Orbitra/Engineering/Isolation.xml
+
+- type: guideEntry
+  id: OrbitraGuideFieldGear
+  name: guide-entry-orbitra-field-gear
+  text: /ServerInfo/Guidebook/_Orbitra/Research/FieldGear.xml
+
+- type: guideEntry
+  id: OrbitraGuideXenobiology
+  name: guide-entry-orbitra-xenobiology
+  text: /ServerInfo/Guidebook/_Orbitra/Research/Xenobiology.xml
+  children:
+  - OrbitraGuideSlimeExtracts
+
+- type: guideEntry
+  id: OrbitraGuideSlimeExtracts
+  name: guide-entry-orbitra-slime-extracts
+  text: /ServerInfo/Guidebook/_Orbitra/Research/SlimeExtracts.xml
+
+- type: guideEntry
+  id: OrbitraGuideSettings
+  name: guide-entry-orbitra-settings
+  text: /ServerInfo/Guidebook/_Orbitra/Crew/Settings.xml
+
+- type: guideEntry
+  id: OrbitraGuideObservers
+  name: guide-entry-orbitra-observers
+  text: /ServerInfo/Guidebook/_Orbitra/Crew/Observers.xml
