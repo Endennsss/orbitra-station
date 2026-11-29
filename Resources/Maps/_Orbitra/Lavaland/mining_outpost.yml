@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 04/20/2025 02:18:33
-  entityCount: 925
+  entityCount: 919
 maps: []
 grids:
 - 1
@@ -1915,10 +1915,27 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 4.5,-1.5
       parent: 1
-- proto: ClosetEmergencyFilledRandom
+- proto: ClosetEmergency
   entities:
   - uid: 891
     components:
+    - type: EntityTableContainerFill
+      containers:
+        entity_storage: !type:AllSelector
+          children:
+          - !type:NestedSelector
+            tableId: FillEmergencyO2
+          - !type:NestedSelector
+            tableId: FillEmergencyInflatables
+          - id: ClothingMaskBreath
+          - id: MedkitOxygenFilled
+            prob: 0.2
+          - id: ToolboxEmergencyFilled
+            prob: 0.5
+          - id: WeaponFlareGun
+            prob: 0.1
+          - id: BoxMRE
+            prob: 0.1
     - type: Transform
       pos: 11.5,9.5
       parent: 1
@@ -4354,7 +4371,7 @@ entities:
     - type: Transform
       pos: -14.5,-7.5
       parent: 1
-- proto: IntercomCommon
+- proto: IntercomSupply
   entities:
   - uid: 854
     components:
@@ -5067,47 +5084,19 @@ entities:
       parent: 1
     - type: PowerNetworkBattery
       maxChargeRate: 30000
-- proto: SuitStorageSalv
+- proto: TelecomServerFilledCargo
   entities:
-  - uid: 882
-    components:
-    - type: Transform
-      pos: 9.5,9.5
-      parent: 1
-  - uid: 883
-    components:
-    - type: Transform
-      pos: 8.5,9.5
-      parent: 1
-  - uid: 884
-    components:
-    - type: Transform
-      pos: 7.5,9.5
-      parent: 1
   - uid: 885
     components:
     - type: Transform
       pos: 6.5,9.5
       parent: 1
+- proto: SuitStorageBase
+  entities:
   - uid: 886
     components:
     - type: Transform
       pos: 6.5,13.5
-      parent: 1
-  - uid: 887
-    components:
-    - type: Transform
-      pos: 7.5,13.5
-      parent: 1
-  - uid: 888
-    components:
-    - type: Transform
-      pos: 2.5,6.5
-      parent: 1
-  - uid: 889
-    components:
-    - type: Transform
-      pos: 3.5,6.5
       parent: 1
 - proto: SurveillanceCameraRouterGeneral
   entities:

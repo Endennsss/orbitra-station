@@ -41,14 +41,14 @@ public sealed partial class StencilOverlay
         foreach (var (uid, weather, status) in weathers)
         {
             var alpha = _weather.GetWeatherPercent((uid, status));
+            // Orbitra added start - фронт использует свою графику и ту же маску крыш.
+            if (DrawAshFront(worldHandle, uid, status, worldAABB, alpha))
+                continue;
+            // Orbitra added end
             var sprite = _sprite.GetFrame(weather.Sprite, curTime);
 
             // Draw the rain
             worldHandle.UseShader(_protoManager.Index(StencilDraw).Instance());
-            // Orbitra added start - фронт занимает только часть поверхности.
-            if (DrawAshFront(worldHandle, uid, status, worldAABB, sprite, (weather.Color ?? Color.White).WithAlpha(alpha)))
-                continue;
-            // Orbitra added end
             _parallax.DrawParallax(worldHandle,
                 worldAABB,
                 sprite,

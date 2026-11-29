@@ -68,6 +68,10 @@ public sealed class OrbitraLavalandOutpostPowerTest : GameTest
 
             var circuits = apcs.Select(apc => SEntMan.GetComponent<ApcComponent>(apc).Net).ToHashSet();
             Assert.That(circuits, Has.Count.EqualTo(apcs.Length));
+            var telecom = devices.Single(uid => SComp<MetaDataComponent>(uid).EntityPrototype?.ID == "TelecomServerFilledCargo");
+            var telecomPower = SComp<ApcPowerReceiverComponent>(telecom);
+            Assert.That(telecomPower.Powered, Is.True);
+            Assert.That(circuits, Does.Contain(telecomPower.Provider?.Net));
             var cableCircuits = devices
                 .Where(uid => SEntMan.TryGetComponent<CableComponent>(uid, out var cable) && cable.CableType == CableType.Apc)
                 .Select(uid => SEntMan.GetComponent<ApcPowerProviderComponent>(uid).Net)

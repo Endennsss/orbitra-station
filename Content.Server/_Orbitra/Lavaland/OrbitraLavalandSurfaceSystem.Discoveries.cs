@@ -12,6 +12,40 @@ public sealed partial class OrbitraLavalandSurfaceSystem
     private static readonly EntProtoId TrackCable = "OrbitraAshCable";
     private static readonly EntProtoId TrackStretcher = "OrbitraAshStretcherTrack";
     private static readonly ResPath RipleySite = new("/Maps/_Orbitra/Lavaland/ripley.yml");
+    private static readonly EntProtoId[] LooseScrap =
+        ["ScrapSteel", "ScrapGlass", "ScrapBucket", "ScrapCamera", "ScrapMedkit", "ScrapTube", "ScrapJetpack"];
+    private static readonly EntProtoId[] ExpeditionCorpses =
+        ["MobRandomCargoCorpse", "MobRandomEngineerCorpse", "MobRandomMedicCorpse"];
+
+    private void PlaceTrailDebris(EntityUid map, Random random)
+    {
+        var casualtyRoute = random.Next(Directions.Length);
+        for (var i = 0; i < Directions.Length; i++)
+            ScatterOnShoulders(map, Trailhead, Directions[i], i == casualtyRoute, random);
+
+        var sites = Comp<OrbitraAshFrontComponent>(map).Sites;
+        var casualtySector = random.Next(2) == 0 ? Direction.SouthWest : Direction.NorthWest;
+        foreach (var sector in new[] { Direction.NorthWest, Direction.SouthWest })
+        {
+            var junction = new Vector2i(24, sites[sector].Floored().Y);
+            ScatterOnShoulders(map, junction, new Vector2i(-1, 0), sector == casualtySector, random);
+        }
+    }
+
+    private void ScatterOnShoulders(EntityUid map, Vector2i start, Vector2i direction, bool casualty, Random random)
+    {
+        var side = new Vector2i(-direction.Y, direction.X) * (random.Next(2) == 0 ? 1 : -1);
+        for (var i = 0; i < 2; i++)
+        {
+            // Два соседних тайла на обочине сохраняются вместе с находками до конца смены.
+            var tile = start + direction * (random.Next(8, 14) + 10 * i) + side * 2;
+            Trail(map, tile, tile + direction);
+            var objects = casualty && i == 1 ? ExpeditionCorpses : LooseScrap;
+            SpawnAttachedTo(objects[random.Next(objects.Length)], TileCenter(map, tile));
+            SpawnAttachedTo(LooseScrap[random.Next(LooseScrap.Length)], TileCenter(map, tile + direction));
+            side = -side;
+        }
+    }
 
     /// <summary>Находки создаются один раз вместе с планетой. Фронты открывают только следы к ним.</summary>
     private bool PlaceAshFinds(EntityUid map, MapId mapId, Random random)

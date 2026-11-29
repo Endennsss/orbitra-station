@@ -8,7 +8,4 @@ public sealed partial class OrbitraLavalandTerminalComponent : Component
 {
     [DataField(required: true), AutoNetworkedField]
     public LavalandSide Side;
-
-    /// <summary>Парный терминал, через который сервер передаёт сводки на другую сторону маршрута.</summary>
-    public EntityUid? RadioPeer;
 }

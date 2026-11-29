@@ -4,12 +4,14 @@ using System.Numerics;
 using Content.Server._Orbitra.Lavaland;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Cargo.Systems;
+using Content.Server.NPC.HTN;
 using Content.Server.Parallax;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Light.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Weapons.Melee;
 using Robust.Shared.GameObjects;
@@ -34,11 +36,19 @@ public sealed class OrbitraLavalandSurfaceTest
         EntityUid map = default;
         EntityUid outpost = default;
         EntityUid observer = default;
+        var fauna = new Dictionary<Vector2i, string>();
         try
         {
             await server.WaitAssertion(() =>
             {
                 Assert.That(server.System<OrbitraLavalandSurfaceSystem>().TryCreate(seed, out map, out outpost), Is.True);
+                // Запоминаем исходные клетки до первого тика ИИ.
+                var mobs = ent.AllEntityQueryEnumerator<HTNComponent, TransformComponent, MetaDataComponent>();
+                while (mobs.MoveNext(out var uid, out _, out var transform, out var meta))
+                {
+                    if (transform.ParentUid == map && server.System<MobStateSystem>().IsAlive(uid))
+                        fauna.Add(transform.LocalPosition.Floored(), meta.EntityPrototype!.ID);
+                }
                 observer = ent.SpawnAttachedTo("MobHuman", new EntityCoordinates(map, 24.5f, 10.5f));
                 server.PlayerMan.SetAttachedEntity(pair.Player!, observer);
             });
@@ -86,6 +96,22 @@ public sealed class OrbitraLavalandSurfaceTest
                     [loc.GetString("orbitra-lavaland-ripley-site")] = "OrbitraMechRipleyAbandoned",
                 };
                 var paths = ReachableWithCargo(map, terrain, maps);
+                Assert.That(fauna.Values, Is.EquivalentTo(new[]
+                {
+                    "MobGoliath", "MobWatcherLavaland", "MobWatcherMagmawing", "MobBasilisk", "MobBasilisk",
+                    "MobHivelord", "MobIronCrab", "MobQuartzCrab", "MobCoalCrab",
+                }));
+                Assert.That(paths.IsSupersetOf(fauna.Keys), Is.True);
+                var inhabited = new HashSet<Direction>();
+                foreach (var tile in fauna.Keys)
+                {
+                    Assert.That(Vector2.Distance(tile, new Vector2(13, 10)), Is.GreaterThan(16f), tile.ToString());
+                    var (sector, site) = forecastSites.MinBy(candidate => Vector2.DistanceSquared(tile, candidate.Value));
+                    var lateral = sector is Direction.North or Direction.South ? tile.X - site.X : tile.Y - site.Y;
+                    Assert.That(MathF.Abs(lateral), Is.GreaterThan(3f), $"Логово на грузовой тропе в секторе {sector}.");
+                    inhabited.Add(sector);
+                }
+                Assert.That(inhabited, Is.EquivalentTo(forecastSites.Keys));
                 var definitions = server.ResolveDependency<ITileDefinitionManager>();
                 foreach (var grid in maps.GetAllGrids(mapId))
                 {
@@ -106,12 +132,23 @@ public sealed class OrbitraLavalandSurfaceTest
                     Assert.That(names.Add(name), Is.True);
                     var children = ent.GetComponent<TransformComponent>(ruin).ChildEnumerator;
                     var items = new HashSet<string>();
+                    var stockedLockers = 0;
                     while (children.MoveNext(out var child))
                     {
                         if (ent.GetComponent<MetaDataComponent>(child).EntityPrototype is { } prototype)
+                        {
                             items.Add(prototype.ID);
+                            if (prototype.ID == "LockerSyndicateShipGearBasic")
+                                stockedLockers++;
+                        }
                     }
                     Assert.That(items, Does.Contain(loot[name]), name);
+                    if (name == loc.GetString("orbitra-lavaland-ruin-crasheddropship"))
+                    {
+                        Assert.That(stockedLockers, Is.EqualTo(1));
+                        Assert.That(items, Does.Not.Contain("LockerSyndicateShipGearBasicChameleonKit"));
+                        Assert.That(items, Does.Not.Contain("WeaponPistolViper"));
+                    }
                     var origin = server.System<SharedTransformSystem>().GetWorldPosition(ruin.Owner);
                     var walls = ruin.Comp.LocalAABB.Translated(origin);
                     if (name == loc.GetString("orbitra-lavaland-ripley-site"))
@@ -137,19 +174,34 @@ public sealed class OrbitraLavalandSurfaceTest
                 Assert.That(names, Does.Contain(loc.GetString("orbitra-lavaland-ruin-mineshaft")));
                 Assert.That(names, Does.Contain(loc.GetString("orbitra-lavaland-ripley-site")));
 
-                var remaining = new HashSet<string> { "WallRockTin", "WallRockQuartz", "WallRockGold", "WallRockSilver", "WallRockPlasma", "MobGoliath", "MobWatcherLavaland" };
+                var remaining = new HashSet<string> { "WallRockTin", "WallRockQuartz", "WallRockGold", "WallRockSilver", "WallRockPlasma" };
                 var finds = new Dictionary<Vector2i, string>();
+                var scrap = new HashSet<Vector2i>();
+                var corpses = new HashSet<Vector2i>();
                 var inhabitants = ent.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
                 while (inhabitants.MoveNext(out var uid, out var meta, out var transform))
                 {
-                    if (transform.ParentUid != map || meta.EntityPrototype is not { } proto)
+                    if (meta.EntityPrototype is not { } proto)
                         continue;
-                    if (proto.ID is "MobGoliath" or "MobWatcherLavaland")
-                        Assert.That(Vector2.Distance(transform.LocalPosition, new Vector2(13.5f, 10.5f)), Is.GreaterThan(16f), uid.ToString());
+                    if (transform.GridUid == outpost && (proto.ID.StartsWith("ClothingOuterHardsuit") || proto.ID == "ClothingOuterSuitEmergency"))
+                        Assert.Fail($"На аванпосте появился скафандр {proto.ID}.");
+                    if (transform.ParentUid != map)
+                        continue;
                     if (proto.ID is "SubstationBasicEmpty" or "RollerBed")
                         finds[transform.LocalPosition.Floored()] = proto.ID;
+                    if (proto.ID is "ScrapSteel" or "ScrapGlass" or "ScrapBucket" or "ScrapCamera" or "ScrapMedkit" or "ScrapTube" or "ScrapJetpack")
+                        scrap.Add(transform.LocalPosition.Floored());
+                    if (proto.ID is "MobRandomCargoCorpse" or "MobRandomEngineerCorpse" or "MobRandomMedicCorpse")
+                    {
+                        Assert.That(server.System<MobStateSystem>().IsDead(uid), Is.True);
+                        corpses.Add(transform.LocalPosition.Floored());
+                    }
                     remaining.Remove(proto.ID);
                 }
+                Assert.That(scrap, Has.Count.EqualTo(18));
+                Assert.That(corpses, Has.Count.EqualTo(2));
+                Assert.That(scrap.Overlaps(corpses), Is.False);
+                Assert.That(paths.IsSupersetOf(scrap) && paths.IsSupersetOf(corpses), Is.True);
                 Assert.That(remaining, Is.Empty);
                 Assert.That(front.Trails.Keys, Is.EquivalentTo(forecastSites.Keys));
                 foreach (var (sector, trail) in front.Trails)

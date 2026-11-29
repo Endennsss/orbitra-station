@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using Content.Server.Shuttles;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Events;
@@ -7,6 +8,7 @@ using Content.Server.Station.Events;
 using Content.Server.Station.Systems;
 using Content.Shared._Orbitra.Lavaland;
 using Content.Shared.GameTicking;
+using Content.Shared.Radio;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
 using Robust.Shared.EntitySerialization.Systems;
@@ -44,6 +46,25 @@ public sealed partial class OrbitraLavalandFerrySystem : EntitySystem
         SubscribeLocalEvent<OrbitraLavalandFerryComponent, FTLCompletedEvent>(OnLanded);
         SubscribeLocalEvent<OrbitraLavalandStationComponent, EntityTerminatingEvent>(OnStationTerminating);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundCleanup);
+        SubscribeLocalEvent<RadioSendAttemptEvent>(OnRadioSendAttempt);
+    }
+
+    private void OnRadioSendAttempt(ref RadioSendAttemptEvent args)
+    {
+        if (args.Channel.ID != OrbitraLavalandRadioSystem.Supply.Id ||
+            !TryGetRoute(out var route) || route.OutpostTerminal is not {} outpost ||
+            !TerminalInstalled(route.StationTerminal, _stationGrid, route.StationTerminalPosition) ||
+            !TerminalInstalled(outpost, route.Outpost, route.OutpostTerminalPosition))
+            return;
+
+        // Парные терминалы расширяют зону обычного канала снабжения ровно на другую карту маршрута.
+        var source = Transform(args.RadioSource).MapID;
+        var stationMap = Transform(route.StationTerminal).MapID;
+        var outpostMap = Transform(outpost).MapID;
+        if (source == stationMap)
+            args.RelayMap = outpostMap;
+        else if (source == outpostMap)
+            args.RelayMap = stationMap;
     }
 
     private void OnStationInit(ref StationPostInitEvent ev)
@@ -145,6 +166,9 @@ public sealed partial class OrbitraLavalandFerrySystem : EntitySystem
     private bool InstalledOn(EntityUid? uid, EntityUid? grid) =>
         grid != null && TryComp<TransformComponent>(uid, out var transform) && transform.Anchored && transform.GridUid == grid;
 
+    private bool TerminalInstalled(EntityUid uid, EntityUid? grid, Vector2 position) =>
+        InstalledOn(uid, grid) && Transform(uid).LocalPosition == position;
+
     public bool TryGetRoute([NotNullWhen(true)] out OrbitraLavalandRouteComponent? route) =>
         TryComp(_routeEntity, out route);
 
@@ -153,10 +177,8 @@ public sealed partial class OrbitraLavalandFerrySystem : EntitySystem
         if (!TryGetRoute(out route))
             return false;
 
-        return terminal == route.StationTerminal && InstalledOn(terminal, _stationGrid) &&
-               Transform(terminal).LocalPosition == route.StationTerminalPosition ||
-               terminal == route.OutpostTerminal && InstalledOn(terminal, route.Outpost) &&
-               Transform(terminal).LocalPosition == route.OutpostTerminalPosition;
+        return terminal == route.StationTerminal && TerminalInstalled(terminal, _stationGrid, route.StationTerminalPosition) ||
+               terminal == route.OutpostTerminal && TerminalInstalled(terminal, route.Outpost, route.OutpostTerminalPosition);
     }
 
     public LavalandConsoleState GetState(EntityUid terminal)
@@ -233,9 +255,6 @@ public sealed partial class OrbitraLavalandFerrySystem : EntitySystem
         route.OutpostDock = dock;
         route.OutpostTerminal = terminal;
         route.OutpostTerminalPosition = Transform(terminal).LocalPosition;
-        Comp<OrbitraLavalandTerminalComponent>(terminal).RadioPeer = route.StationTerminal;
-        if (TryComp<OrbitraLavalandTerminalComponent>(route.StationTerminal, out var stationTerminal))
-            stationTerminal.RadioPeer = terminal;
         return true;
     }
 

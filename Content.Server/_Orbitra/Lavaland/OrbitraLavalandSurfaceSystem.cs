@@ -29,6 +29,10 @@ public sealed partial class OrbitraLavalandSurfaceSystem : EntitySystem
     private static readonly string[] Ruins = ["crasheddropship", "generator_scrapyard", "miner_tomb", "wrecked_outpost"];
     private static readonly Vector2i[] Directions = [new(1, 0), new(0, 1), new(0, -1)];
     private static readonly string[] FarOres = ["WallRockPlasma", "WallRockGold", "WallRockSilver"];
+    private static readonly EntProtoId[][] RuinFauna =
+        [["MobGoliath"], ["MobWatcherLavaland", "MobWatcherMagmawing"], ["MobBasilisk", "MobBasilisk"]];
+    private static readonly EntProtoId[] TerrariumFauna = ["MobHivelord"];
+    private static readonly EntProtoId[] MineshaftFauna = ["MobIronCrab", "MobQuartzCrab", "MobCoalCrab"];
 
     public bool TryCreate(int seed, out EntityUid map, out EntityUid outpost)
     {
@@ -72,6 +76,12 @@ public sealed partial class OrbitraLavalandSurfaceSystem : EntitySystem
             if (!PlaceAshFinds(surface, mapId, random))
                 return false;
 
+            PlaceTrailDebris(surface, random);
+            var sites = Comp<OrbitraAshFrontComponent>(surface).Sites;
+            var terrariumApproach = sites[Direction.NorthWest].Floored() + new Vector2i(random.Next(20, 29), 0);
+            var mineshaftApproach = sites[Direction.SouthWest].Floored() + new Vector2i(random.Next(20, 29), 0);
+            PlaceFaunaDen(surface, terrariumApproach, new(0, -1), TerrariumFauna);
+            PlaceFaunaDen(surface, mineshaftApproach, new(0, 1), MineshaftFauna);
             var biome = Comp<BiomeComponent>(surface);
             foreach (var marker in new[] { "OreIron", "OreQuartz", "OreGold", "OreSilver", "OrePlasma" })
                 _biomes.AddMarkerLayer(surface, biome, marker);
@@ -124,10 +134,20 @@ public sealed partial class OrbitraLavalandSurfaceSystem : EntitySystem
         var mine = bend + direction * random.Next(12, 20);
         Trail(map, mine, mine + side * 5);
         Vein(map, mine + side * 5, FarOres[index]);
-        var nest = mine + direction * random.Next(12, 17) - side * 5;
-        Reserve(map, new Box2(nest - 2, nest + 3));
-        SpawnAttachedTo(index == 0 ? "MobGoliath" : "MobWatcherLavaland", TileCenter(map, nest));
+        var denApproach = mine + direction * random.Next(12, 17);
+        // Северное и южное логова вынесены на восток, в сторону от грузового пути к западным площадкам.
+        var outward = direction.X == 0 ? new Vector2i(1, 0) : new Vector2i(0, -1);
+        PlaceFaunaDen(map, denApproach, outward, RuinFauna[index]);
         return true;
+    }
+
+    private void PlaceFaunaDen(EntityUid map, Vector2i approach, Vector2i outward, EntProtoId[] fauna)
+    {
+        var first = approach + outward * 8;
+        var spacing = outward * 2;
+        Trail(map, approach, first + spacing * (fauna.Length - 1));
+        for (var i = 0; i < fauna.Length; i++)
+            SpawnAttachedTo(fauna[i], TileCenter(map, first + spacing * i));
     }
 
     private bool PlaceWorksite(EntityUid map, MapId mapId, string name, Direction sector, Vector2i entrance, Vector2i localEntrance)

@@ -8,11 +8,13 @@ using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._Orbitra.Lavaland;
 using Content.Shared.Cargo.Components;
+using Content.Shared.DoAfter;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Light.Components;
 using Content.Shared.Mech.Components;
+using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Timing;
@@ -32,6 +34,51 @@ namespace Content.IntegrationTests.Tests._Orbitra;
 public sealed class OrbitraLavalandFerryTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    [Test]
+    public async Task WrenchOnlyUnfastensTheOrdinaryGenerator()
+    {
+        var map = await Pair.CreateTestMap();
+        var installed = new List<EntityUid>();
+        EntityUid ordinary = default;
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.System<MapLoaderSystem>().TryLoadGrid(map.MapId,
+                new ResPath("/Maps/_Orbitra/Lavaland/mining.yml"), out var ferry, offset: new Vector2(30, 30)), Is.True);
+            var children = SEntMan.GetComponent<TransformComponent>(ferry!.Value).ChildEnumerator;
+            while (children.MoveNext(out var child))
+            {
+                if (SEntMan.GetComponent<MetaDataComponent>(child).EntityPrototype?.ID
+                    is "GeneratorBasic" or "GeneratorBasic15kW" or "GravityGeneratorMini")
+                    installed.Add(child);
+            }
+
+            Assert.That(installed, Has.Count.EqualTo(3));
+            ordinary = SEntMan.SpawnAttachedTo("GeneratorBasic", map.GridCoords);
+            SEntMan.System<SharedMapSystem>().SetTile(map.Grid, map.Tile.GridIndices + new Vector2i(0, 1), map.Tile.Tile);
+            foreach (var generator in installed.Append(ordinary))
+            {
+                var transform = SEntMan.GetComponent<TransformComponent>(generator);
+                Assert.That(transform.Anchored, Is.True);
+                var standing = generator == ordinary
+                    ? map.GridCoords.Offset(Vector2.UnitY)
+                    : new EntityCoordinates(ferry.Value, -2.5f, -5.5f);
+                var user = SEntMan.SpawnAttachedTo("MobHuman", standing);
+                var wrench = SEntMan.SpawnAttachedTo("Wrench", standing);
+                Assert.That(SEntMan.System<SharedHandsSystem>().TryPickup(user, wrench), Is.True);
+                Assert.That(SEntMan.System<SharedInteractionSystem>().InteractUsing(user, wrench, generator, transform.Coordinates), Is.True);
+                Assert.That(SEntMan.HasComponent<ActiveDoAfterComponent>(user), Is.EqualTo(generator == ordinary));
+            }
+        });
+
+        await Pair.RunSeconds(4);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TransformComponent>(ordinary).Anchored, Is.False);
+            foreach (var generator in installed)
+                Assert.That(SEntMan.GetComponent<TransformComponent>(generator).Anchored, Is.True);
+        });
+    }
 
     [Test]
     public async Task FerryGeneratorsRestoreLightsAndRadarWithoutShorePower()
@@ -65,7 +112,10 @@ public sealed class OrbitraLavalandFerryTest : GameTest
                 Assert.That(SEntMan.GetComponent<PoweredLightComponent>(light).CurrentLit, Is.True);
             var radar = devices.Single(uid => SEntMan.HasComponent<RadarConsoleComponent>(uid) &&
                                               SEntMan.HasComponent<ApcPowerReceiverComponent>(uid));
-            Assert.That(SEntMan.System<SharedPowerReceiverSystem>().IsPowered(radar), Is.True);
+            var charger = devices.Single(SEntMan.HasComponent<ChargerComponent>);
+            var power = SEntMan.System<SharedPowerReceiverSystem>();
+            Assert.That(power.IsPowered(radar), Is.True);
+            Assert.That(power.IsPowered(charger), Is.True);
             Assert.That(devices.Any(SEntMan.HasComponent<CargoOrderConsoleComponent>), Is.False);
         });
     }

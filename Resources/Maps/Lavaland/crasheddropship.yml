@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 04/25/2025 05:09:41
-  entityCount: 167
+  entityCount: 166
 maps: []
 grids:
 - 1
@@ -598,6 +598,8 @@ entities:
     - type: Transform
       pos: 6.5,-0.5
       parent: 1
+- proto: LockerSyndicate
+  entities:
   - uid: 98
     components:
     - type: Transform
@@ -613,8 +615,6 @@ entities:
     - type: Transform
       pos: 9.5,-2.5
       parent: 1
-- proto: LockerSyndicateShipGearBasicChameleonKit
-  entities:
   - uid: 97
     components:
     - type: Transform
@@ -1172,15 +1172,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 11.5,0.5
       parent: 1
-- proto: WeaponPistolViper
-  entities:
-  - uid: 144
-    components:
-    - type: Transform
-      pos: 11.373606,-0.2987126
-      parent: 1
-    - type: ChamberMagazineAmmoProvider
-      boltClosed: True
 - proto: WeaponTurretSyndicate
   entities:
   - uid: 155

@@ -80,6 +80,7 @@ public sealed partial class StencilOverlay : Overlay
 
     protected override void DisposeBehavior()
     {
+        _ashShader?.Dispose(); // Orbitra-Edit - освобождаем шейдер фронта вместе с оверлеем.
         _resources.Dispose();
 
         base.DisposeBehavior();

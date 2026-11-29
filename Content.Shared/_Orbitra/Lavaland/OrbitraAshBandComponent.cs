@@ -21,7 +21,7 @@ public readonly record struct OrbitraAshFootprint(Vector2 Center, Vector2 Travel
 {
     public const float HalfWidth = 24f;
     public const float HalfLength = 44f;
-    private const float Feather = 12f;
+    public const float Feather = 12f;
 
     public Box2 Bounds
     {
