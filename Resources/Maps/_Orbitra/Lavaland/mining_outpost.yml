@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 04/20/2025 02:18:33
-  entityCount: 919
+  entityCount: 920
 maps: []
 grids:
 - 1
@@ -82,10 +82,14 @@ entities:
             color: '#FFFFFFFF'
             id: Bot
           decals:
-            109: 12,5
+            109: 2,-1
+        - node:
+            color: '#FFFFFFFF'
+            id: Box
+          decals:
             110: 11,5
-            111: 9,5
-            112: 7,3
+            111: 12,5
+            112: 3,11
         - node:
             color: '#FFFFFFFF'
             id: Delivery
@@ -188,7 +192,7 @@ entities:
             color: '#FFFFFFFF'
             id: LoadingArea
           decals:
-            114: 8,5
+            114: 4,10
             116: 8,-2
         - node:
             color: '#FFFFFFFF'
@@ -748,7 +752,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -25.5,2.5
       parent: 1
-- proto: AirlockVirologyGlass
+- proto: AirlockMedicalGlass
   entities:
   - uid: 853
     components:
@@ -1895,25 +1899,24 @@ entities:
   - uid: 735
     components:
     - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: -12.5,-4.5
+      rot: 3.141592653589793 rad
+      pos: -14.5,-5.5
       parent: 1
   - uid: 736
     components:
     - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: -14.5,-4.5
+      rot: -1.5707963267948966 rad
+      pos: -13.5,-4.5
       parent: 1
   - uid: 737
     components:
     - type: Transform
-      pos: -13.5,-3.5
+      pos: -14.5,-3.5
       parent: 1
   - uid: 875
     components:
     - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 4.5,-1.5
+      pos: -23.5,-2.5
       parent: 1
 - proto: ClosetEmergency
   entities:
@@ -1944,7 +1947,7 @@ entities:
   - uid: 902
     components:
     - type: Transform
-      pos: 3.5,-1.5
+      pos: 1.5,8.5
       parent: 1
 - proto: ConveyorBelt
   entities:
@@ -1997,19 +2000,32 @@ entities:
   - uid: 731
     components:
     - type: Transform
-      pos: -21.5,3.5
+      pos: -11.5,-5.5
       parent: 1
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          ents:
+          - 779
+          - 863
+          - 864
+          showEnts: False
+          occludes: True
+        paper_label: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
 - proto: CrateGenericSteel
   entities:
   - uid: 808
     components:
     - type: Transform
-      pos: 7.5,3.5
+      pos: 7.5,5.5
       parent: 1
   - uid: 809
     components:
     - type: Transform
-      pos: 9.5,5.5
+      pos: 4.5,11.5
       parent: 1
   - uid: 873
     components:
@@ -2020,13 +2036,13 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 3.5,5.5
+      pos: -23.5,3.5
 - proto: CrateSecure
   entities:
   - uid: 729
     components:
     - type: Transform
-      pos: -15.5,5.5
+      pos: -23.5,4.5
       parent: 1
 - proto: DefaultStationBeaconSalvage
   entities:
@@ -2040,18 +2056,22 @@ entities:
   - uid: 862
     components:
     - type: Transform
-      pos: -13.609713,-4.316278
+      pos: -14.5,-4.5
       parent: 1
   - uid: 863
     components:
     - type: Transform
-      pos: -13.484713,-4.066278
-      parent: 1
+      parent: 731
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
   - uid: 864
     components:
     - type: Transform
-      pos: -13.328463,-4.326695
-      parent: 1
+      parent: 731
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
 - proto: ExtinguisherCabinetFilled
   entities:
   - uid: 372
@@ -2275,8 +2295,10 @@ entities:
   - uid: 779
     components:
     - type: Transform
-      pos: -10.5,-4.5
-      parent: 1
+      parent: 731
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
 - proto: GasOutletInjector
   entities:
   - uid: 334
@@ -4450,7 +4472,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 6.5,11.5
+      pos: 6.5,13.5
 - proto: MedkitToxinFilled
   entities:
   - uid: 773
@@ -4476,7 +4498,7 @@ entities:
   - uid: 355
     components:
     - type: Transform
-      pos: 9.5,0.5
+      pos: 12.5,5.5
       parent: 1
   - uid: 356
     components:
@@ -4486,7 +4508,7 @@ entities:
   - uid: 815
     components:
     - type: Transform
-      pos: 12.5,9.5
+      pos: 7.5,-0.5
       parent: 1
 - proto: OreProcessor
   entities:
@@ -4500,7 +4522,7 @@ entities:
   - uid: 728
     components:
     - type: Transform
-      pos: -14.5,5.5
+      pos: -13.5,5.5
       parent: 1
 - proto: PlasticFlapsClear
   entities:
@@ -4667,7 +4689,7 @@ entities:
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
-      pos: 3.5,-1.5
+      pos: 1.5,8.5
       parent: 1
 - proto: ReinforcedWindow
   entities:
@@ -5089,28 +5111,33 @@ entities:
   - uid: 885
     components:
     - type: Transform
-      pos: 6.5,9.5
+      pos: -27.5,4.5
       parent: 1
 - proto: SuitStorageBase
   entities:
   - uid: 886
     components:
     - type: Transform
-      pos: 6.5,13.5
+      pos: 5.5,4.5
       parent: 1
 - proto: SurveillanceCameraRouterGeneral
   entities:
   - uid: 771
     components:
     - type: Transform
-      pos: -25.5,4.5
+      pos: -27.5,3.5
       parent: 1
 - proto: Table
   entities:
+  - uid: 929
+    components:
+    - type: Transform
+      pos: 7.5,13.5
+      parent: 1
   - uid: 86
     components:
     - type: Transform
-      pos: 6.5,11.5
+      pos: 6.5,13.5
       parent: 1
   - uid: 732
     components:
@@ -5128,7 +5155,7 @@ entities:
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
-      pos: -13.5,-4.5
+      pos: -14.5,-4.5
       parent: 1
   - uid: 738
     components:
@@ -5166,7 +5193,7 @@ entities:
   - uid: 807
     components:
     - type: Transform
-      pos: 10.5,5.5
+      pos: 8.5,5.5
       parent: 1
 - proto: ToiletDirtyWater
   entities:
@@ -5181,7 +5208,7 @@ entities:
   - uid: 901
     components:
     - type: Transform
-      pos: 6.5,11.5
+      pos: 8.5,5.5
       parent: 1
 - proto: TwoWayLever
   entities:
@@ -5254,14 +5281,14 @@ entities:
     components:
     - type: Transform
       rot: 3.141592653589793 rad
-      pos: 7.5,5.5
+      pos: 9.5,5.5
       parent: 1
 - proto: VendingMachineCigs
   entities:
   - uid: 776
     components:
     - type: Transform
-      pos: -11.5,-2.5
+      pos: -18.5,-9.5
       parent: 1
 - proto: VendingMachineSalvage
   entities:
@@ -5273,7 +5300,7 @@ entities:
   - uid: 805
     components:
     - type: Transform
-      pos: 5.5,4.5
+      pos: 7.5,3.5
       parent: 1
   - uid: 806
     components:
@@ -5285,14 +5312,14 @@ entities:
   - uid: 775
     components:
     - type: Transform
-      pos: -15.5,-2.5
+      pos: -11.5,-2.5
       parent: 1
 - proto: VendingMachineTankDispenserEVA
   entities:
   - uid: 890
     components:
     - type: Transform
-      pos: 9.5,11.5
+      pos: 7.5,9.5
       parent: 1
 - proto: WallmountTelevision
   entities:
@@ -6108,19 +6135,19 @@ entities:
   - uid: 841
     components:
     - type: Transform
-      pos: -23.5,-2.5
+      pos: 2.5,8.5
       parent: 1
   - uid: 897
     components:
     - type: Transform
-      pos: 4.5,11.5
+      pos: -15.5,-5.5
       parent: 1
 - proto: WeldingFuelTankFull
   entities:
   - uid: 730
     components:
     - type: Transform
-      pos: -12.5,5.5
+      pos: -15.5,5.5
       parent: 1
 - proto: Windoor
   entities:
@@ -6239,7 +6266,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.5,13.5
-- proto: RollerBedSpawnFolded
+- proto: RollerBed
   entities:
   - uid: 907
     components:
@@ -6264,7 +6291,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 6.8,11.7
+      pos: 7.5,13.5
     - type: Paper
       content: orbitra-lavaland-track-note
 ...
