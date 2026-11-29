@@ -2,28 +2,28 @@
   id: OrbitraHumanoidTrauma
   fracture:
     threshold: 28
-    chance: 0.45
+    chance: 0.25
   internalBleeding:
     threshold: 36
-    chance: 0.30
+    chance: 0.16
   shrapnel:
     threshold: 8
-    chance: 0.45
+    chance: 0.25
   dismemberment:
     threshold: 85
-    chance: 0.04
+    chance: 0.02
   organInjury:
     threshold: 30
-    chance: 0.40
+    chance: 0.24
   organFailure:
     threshold: 60
-    chance: 0.10
-  maxBallisticOrganThreshold: 64
+    chance: 0.06
+  maxBallisticOrganThreshold: 96
   torsoOrganWeight: 80
   headOrganWeight: 20
   explosionEarChance: 0.50
   flashEyeDuration: 4
-  flashEyeChance: 0.20
+  flashEyeChance: 0.10
   fragmentProjectiles:
   - BulletPistol
   - BulletPistolIncendiary
@@ -58,6 +58,7 @@
   bloodLoss: 3
   incisionBloodLoss: 2
   bandagedBloodLoss: 1
+  fragmentBleedMultiplier: 0.5
   fragmentDamage:
     types:
       Piercing: 0.1

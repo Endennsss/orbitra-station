@@ -67,6 +67,7 @@ public sealed partial class OrbitraSurgeryWindow
             button.Pressed = _organ == kind;
             button.RemoveStyleClass(condition == SurgeryOrganCondition.Healthy ? "OrbitraSurgeryFinding" : "OrbitraSurgeryRow");
             button.AddStyleClass(condition == SurgeryOrganCondition.Healthy ? "OrbitraSurgeryRow" : "OrbitraSurgeryFinding");
+            button.Label.FontColorOverride = OrbitraSurgerySheetlet.NoticeColor(OrbitraSurgerySheetlet.OrganNotice(condition));
             button.Text = MarkSelected(OrganReading(kind, condition), button.Pressed);
             button.ToolTip = button.Text;
         }

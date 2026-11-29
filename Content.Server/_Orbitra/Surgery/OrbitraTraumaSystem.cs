@@ -36,7 +36,7 @@ public sealed partial class OrbitraTraumaSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<OrbitraSurgicalPatientComponent, DamageChangedEvent>(OnDamageChanged);
+        SubscribeLocalEvent<OrbitraSurgicalPatientComponent, DamageChangedEvent>(OnDamageChanged, before: [typeof(BloodstreamSystem)]);
         SubscribeLocalEvent<OrbitraSurgicalPatientComponent, OrbitraFlashExposureEvent>(OnFlashExposure);
         SubscribeLocalEvent<OrbitraSurgicalPatientComponent, RejuvenateEvent>(OnRejuvenate);
         SubscribeLocalEvent<OrbitraTraumaDressingComponent, OrbitraTraumaDressingDoAfterEvent>(OnDressingFinished);
@@ -76,7 +76,10 @@ public sealed partial class OrbitraTraumaSystem : EntitySystem
         ApplyPhysicalTrauma(ent, physical, blunt, profile);
         if (ballistic && Roll(piercing, profile.Shrapnel)
             && TryPickZone(ent, SurgeryInjury.Shrapnel, limbsOnly: false, out var zone))
+        {
+            args.BleedMultiplier *= Math.Clamp(profile.FragmentBleedMultiplier, 0f, 1f);
             AddInjury(ent, zone, SurgeryInjury.Shrapnel, source!.ID);
+        }
     }
 
     private bool IsFragmentProjectile(EntityPrototype source, OrbitraTraumaPrototype profile)
@@ -295,7 +298,8 @@ public sealed partial class OrbitraTraumaSystem : EntitySystem
             if (expired)
                 NotifyChanged((uid, trauma));
             if (fragments > 0 && !_mobState.IsDead(uid))
-                _damageable.TryChangeDamage(uid, profile.FragmentDamage * fragments, ignoreResistances: true, interruptsDoAfters: false);
+                _damageable.ChangeDamage(uid, profile.FragmentDamage * fragments, ignoreResistances: true,
+                    interruptsDoAfters: false, bleedMultiplier: 0f);
         }
     }
 }

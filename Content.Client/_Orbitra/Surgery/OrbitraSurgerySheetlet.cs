@@ -1,6 +1,7 @@
 using Content.Client._Orbitra.Stylesheets;
 using Content.Client.Stylesheets;
 using Content.Client.Stylesheets.Fonts;
+using Content.Shared._Orbitra.Surgery;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -8,23 +9,30 @@ using static Content.Client.Stylesheets.StylesheetHelpers;
 
 namespace Content.Client._Orbitra.Surgery;
 
+internal enum SurgeryNotice : byte
+{
+    None, Good, Warning, Danger,
+}
+
 /// <summary>Отмечает область осмотра, выбранное действие и находки в хирургической карте.</summary>
 [CommonSheetlet]
 public sealed class OrbitraSurgerySheetlet : Sheetlet<PalettedStylesheet>
 {
-    internal static readonly Color Accent = Color.FromHex("#83D5CB");
-    internal static readonly Color Finding = Color.FromHex("#F0B483");
-    internal static readonly Color Chart = Color.FromHex("#152729");
-    internal static readonly Color Grid = Color.FromHex("#244043");
-    private static readonly Color Border = Color.FromHex("#365452");
+    internal static readonly Color Accent = OrbitraPalettes.Primary.Text;
+    internal static readonly Color Danger = Color.FromHex("#EB9891");
+    internal static readonly Color Warning = Color.FromHex("#DEC07B");
+    internal static readonly Color Good = Color.FromHex("#9ACAA4");
+    internal static readonly Color Chart = OrbitraPalettes.PanelInset;
+    internal static readonly Color Grid = OrbitraPalettes.PanelHighlight;
+    private static readonly Color Border = OrbitraPalettes.PanelBorder;
 
     public override StyleRule[] GetRules(PalettedStylesheet sheet, object config)
     {
         var rules = new List<StyleRule>
         {
-            E<PanelContainer>().Class("OrbitraSurgeryPatient").Panel(new StyleBoxFlat(Color.FromHex("#263B3B"))
+            E<PanelContainer>().Class("OrbitraSurgeryPatient").Panel(new StyleBoxFlat(OrbitraPalettes.PanelHighlight)
                 { BorderColor = Accent, BorderThickness = new Thickness(3, 0, 0, 0) }),
-            E<PanelContainer>().Class("OrbitraSurgeryWork").Panel(new StyleBoxFlat(Color.FromHex("#243233"))
+            E<PanelContainer>().Class("OrbitraSurgeryWork").Panel(new StyleBoxFlat(OrbitraPalettes.PanelBackground)
                 { BorderColor = Border, BorderThickness = new Thickness(0, 1, 0, 0) }),
             E<PanelContainer>().Class("OrbitraSurgeryInset").Panel(new StyleBoxFlat(Chart)
                 { BorderColor = Border, BorderThickness = new Thickness(1) }),
@@ -35,9 +43,35 @@ public sealed class OrbitraSurgerySheetlet : Sheetlet<PalettedStylesheet>
         };
 
         AddRows(rules, "OrbitraSurgeryRow", Border);
-        AddRows(rules, "OrbitraSurgeryFinding", Finding);
+        AddRows(rules, "OrbitraSurgeryFinding", OrbitraPalettes.IconNormal);
         return rules.ToArray();
     }
+
+    internal static SurgeryNotice InjuryNotice(SurgeryInjury injuries)
+    {
+        if ((injuries & (SurgeryInjury.InternalBleeding | SurgeryInjury.Missing)) != 0)
+            return SurgeryNotice.Danger;
+        if ((injuries & (SurgeryInjury.Fracture | SurgeryInjury.Shrapnel)) != 0)
+            return SurgeryNotice.Warning;
+        if ((injuries & (SurgeryInjury.Splinted | SurgeryInjury.Bandaged)) != 0)
+            return SurgeryNotice.Good;
+        return SurgeryNotice.None;
+    }
+
+    internal static SurgeryNotice OrganNotice(SurgeryOrganCondition condition) => condition switch
+    {
+        SurgeryOrganCondition.Nonfunctional or SurgeryOrganCondition.Missing => SurgeryNotice.Danger,
+        SurgeryOrganCondition.Damaged => SurgeryNotice.Warning,
+        _ => SurgeryNotice.None,
+    };
+
+    internal static Color? NoticeColor(SurgeryNotice notice) => notice switch
+    {
+        SurgeryNotice.Danger => Danger,
+        SurgeryNotice.Warning => Warning,
+        SurgeryNotice.Good => Good,
+        _ => null,
+    };
 
     private static void AddRows(List<StyleRule> rules, string style, Color accent)
     {
@@ -55,8 +89,8 @@ public sealed class OrbitraSurgerySheetlet : Sheetlet<PalettedStylesheet>
         var normal = Row(Color.InterpolateBetween(OrbitraPalettes.PanelBackground, accent, 0.08f), accent);
         rules.Add(E<ContainerButton>().Class(classes).Box(normal).MinHeight(30));
         rules.Add(E<ContainerButton>().Class(classes).PseudoNormal().Box(normal));
-        rules.Add(E<ContainerButton>().Class(classes).PseudoHovered().Box(Row(Border, Accent)));
-        rules.Add(E<ContainerButton>().Class(classes).PseudoPressed().Box(Row(Color.FromHex("#345D5A"), Accent)));
+        rules.Add(E<ContainerButton>().Class(classes).PseudoHovered().Box(Row(OrbitraPalettes.ButtonHovered, Accent)));
+        rules.Add(E<ContainerButton>().Class(classes).PseudoPressed().Box(Row(OrbitraPalettes.ButtonPressed, Accent)));
         rules.Add(E<ContainerButton>().Class(classes).PseudoDisabled().Box(Row(OrbitraPalettes.PanelBackground, OrbitraPalettes.PanelBorder)));
     }
 }

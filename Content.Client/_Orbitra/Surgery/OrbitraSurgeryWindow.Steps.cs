@@ -153,7 +153,15 @@ public sealed partial class OrbitraSurgeryWindow
             ("task", _state?.ActiveProcedure is { } active ? TaskName(active, _state.ActiveOrgan) : ""),
             ("zone", (_state?.ActiveZone ?? _zone) is { } region ? ZoneNameFor(region) : ""));
         Status.ToolTip = message;
-        Status.SetMessage(message, _awaitingConfirmation ? OrbitraSurgerySheetlet.Finding : _toolReady && _armed ? OrbitraSurgerySheetlet.Accent : Color.White);
+        var color = hint switch
+        {
+            "orbitra-surgery-confirm-warning" or "orbitra-surgery-organ-confirm" => OrbitraSurgerySheetlet.Danger,
+            "orbitra-surgery-organ-incompatible" or "orbitra-surgery-wrong-limb" or "orbitra-surgery-step-stopped" or
+                "orbitra-surgery-take-tool" or "orbitra-surgery-other-zone" => OrbitraSurgerySheetlet.Warning,
+            "orbitra-surgery-ready" or "orbitra-surgery-complete" => OrbitraSurgerySheetlet.Good,
+            _ => Color.White,
+        };
+        Status.SetMessage(message, color);
     }
 
     private void ArmTask()

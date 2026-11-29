@@ -139,7 +139,7 @@ public sealed partial class OrbitraAnalyzerAnatomy : BoxContainer
             if (row.Summary == summary)
                 continue;
             row.Summary = summary;
-            row.Label.SetMessage(summary, marked ? Color.LightSalmon : null);
+            row.Label.SetMessage(summary, BodyMap.FindingColor(zone));
             row.Button.ToolTip = summary;
         }
 

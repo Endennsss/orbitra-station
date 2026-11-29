@@ -18,6 +18,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Input;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._Orbitra.Surgery;
 
@@ -309,6 +310,38 @@ public sealed class OrbitraHealthAnalyzerTest : GameTest
             Assert.That(map.HasFindings(zone), Is.False);
             Assert.That(ZoneDetails(anatomy), Is.EqualTo(Localized("orbitra-surgery-injury-none")));
         });
+    }
+
+    [Test]
+    public async Task BodyMapReportsMostUrgentFindingUntilItClears()
+    {
+        var map = _analyzer.FindControl<OrbitraAnalyzerAnatomy>("AnalyzerAnatomy").FindControl<OrbitraSurgeryBodyMap>("BodyMap");
+        var zones = HumanZones();
+        var organs = new Dictionary<SurgeryOrgan, SurgeryOrganCondition>();
+        var access = new Dictionary<SurgeryZone, SurgeryAccess>();
+        const SurgeryZone zone = SurgeryZone.Torso;
+        await Client.WaitAssertion(() =>
+        {
+            zones[zone] = SurgeryInjury.InternalBleeding | SurgeryInjury.Bandaged;
+            organs[SurgeryOrgan.Heart] = SurgeryOrganCondition.Nonfunctional;
+            organs[SurgeryOrgan.Liver] = SurgeryOrganCondition.Damaged;
+            Check(OrbitraSurgerySheetlet.Danger);
+            zones[zone] = SurgeryInjury.Bandaged;
+            Check(OrbitraSurgerySheetlet.Danger);
+            organs.Clear();
+            access[zone] = SurgeryAccess.Open;
+            Check(OrbitraSurgerySheetlet.Warning);
+            access.Clear();
+            Check(OrbitraSurgerySheetlet.Good);
+            zones[zone] = SurgeryInjury.None;
+            Check(null);
+        });
+
+        void Check(Color? color)
+        {
+            map.SetReadings(zones, organs, access);
+            Assert.That(map.FindingColor(zone), Is.EqualTo(color));
+        }
     }
 
     [Test]

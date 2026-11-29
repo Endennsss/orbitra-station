@@ -50,10 +50,7 @@ public sealed partial class DamageableSystem : EntitySystem
     private void OnEntityDamageChanged(
         Entity<DamageableComponent> ent,
         DamageSpecifier? damageDelta = null,
-        bool interruptsDoAfters = true,
-        EntityUid? origin = null,
-        bool isExplosion = false, // Orbitra-Edit
-        EntityUid? projectile = null // Orbitra-Edit
+        DamageDealtEvent? hit = null // Orbitra-Edit - свойства конкретного попадания.
     )
     {
         ent.Comp.Damage.GetDamagePerGroup(ProtoMan, ent.Comp.DamagePerGroup);
@@ -86,7 +83,14 @@ public sealed partial class DamageableSystem : EntitySystem
 
         // TODO DAMAGE
         // byref struct event.
-        RaiseLocalEvent(ent, new DamageChangedEvent(ent.Comp, damageDelta, interruptsDoAfters, origin) { IsExplosion = isExplosion, Projectile = projectile }); // Orbitra-Edit
+        // Orbitra edit start - кровотечение и травмы учитывают причину этого изменения.
+        RaiseLocalEvent(ent, new DamageChangedEvent(ent.Comp, damageDelta, hit?.InterruptsDoAfters ?? true, hit?.Origin)
+        {
+            IsExplosion = hit?.IsExplosion ?? false,
+            Projectile = hit?.Projectile,
+            BleedMultiplier = hit?.BleedMultiplier ?? 1f,
+        });
+        // Orbitra edit end
     }
 
     /// <summary>

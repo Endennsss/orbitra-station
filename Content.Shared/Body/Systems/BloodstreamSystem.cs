@@ -198,7 +198,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
         if (_timing.ApplyingState)
             return;
 
-        if (args.DamageDelta is null || !args.DamageIncreased)
+        if (args.DamageDelta is null || !args.DamageIncreased || args.BleedMultiplier <= 0f) // Orbitra-Edit
         {
             return;
         }
@@ -218,6 +218,10 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // Does the calculation of how much bleed rate should be added/removed, then applies it
         var oldBleedAmount = ent.Comp.BleedAmount;
         var total = bloodloss.GetTotal();
+        // Orbitra added start - меняется только вклад новой раны.
+        if (args.BleedMultiplier != 1f)
+            total *= args.BleedMultiplier;
+        // Orbitra added end
         var totalFloat = total.Float();
         TryModifyBleedAmount(ent.AsNullable(), totalFloat);
 

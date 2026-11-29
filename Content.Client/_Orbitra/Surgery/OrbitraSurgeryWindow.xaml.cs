@@ -237,32 +237,46 @@ public sealed partial class OrbitraSurgeryWindow : FancyWindow
 
     private string DescribeZone(SurgeryZone zone)
     {
-        var findings = RegionFindings(zone, true);
+        var findings = RegionFindings(zone, true).ToString();
         return _loc.GetString("orbitra-surgery-zone-status", ("zone", ZoneNameFor(zone)), ("status", findings));
     }
 
-    private string RegionFindings(SurgeryZone zone, bool includeClosed)
+    private FormattedMessage RegionFindings(SurgeryZone zone, bool includeClosed)
     {
-        var names = new List<string>();
+        var message = new FormattedMessage();
+        void Append(string text, SurgeryNotice notice = SurgeryNotice.None)
+        {
+            if (!message.IsEmpty)
+                message.AddText(", ");
+            if (OrbitraSurgerySheetlet.NoticeColor(notice) is { } color)
+            {
+                message.PushColor(color);
+                message.AddText(text);
+                message.Pop();
+            }
+            else
+                message.AddText(text);
+        }
+
         var injuries = InjuryAt(zone);
         foreach (var injury in InjuryOrder)
         {
             if ((injuries & injury) != 0)
-                names.Add(InjuryName(injury));
+                Append(InjuryName(injury), OrbitraSurgerySheetlet.InjuryNotice(injury));
         }
         if (_state != null)
         {
             foreach (var (organ, condition) in _state.Organs)
             {
                 if (OrbitraOrganSystem.ZoneFor(organ) == zone && condition != SurgeryOrganCondition.Healthy)
-                    names.Add(OrganReading(organ, condition));
+                    Append(OrganReading(organ, condition), OrbitraSurgerySheetlet.OrganNotice(condition));
             }
         }
-        if (names.Count == 0)
-            names.Add(InjuryName(SurgeryInjury.None));
+        if (message.IsEmpty)
+            Append(InjuryName(SurgeryInjury.None));
         if (_state?.Injuries.ContainsKey(zone) == true && (includeClosed || _state.GetAccess(zone) != SurgeryAccess.Closed))
-            names.Add(AccessAt(zone));
-        return string.Join(", ", names);
+            Append(AccessAt(zone), _state.GetAccess(zone) == SurgeryAccess.Closed ? SurgeryNotice.None : SurgeryNotice.Warning);
+        return message;
     }
 
     private void RefreshSelection()
@@ -320,7 +334,9 @@ public sealed partial class OrbitraSurgeryWindow : FancyWindow
                 button.AddStyleClass("OrbitraSurgeryFinding");
                 var contents = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 0 };
                 contents.AddChild(new Label { Text = ZoneNameFor(region), StyleClasses = { "OrbitraSurgerySection" } });
-                contents.AddChild(new RichTextLabel { Text = RegionFindings(region, false), HorizontalExpand = true });
+                var finding = new RichTextLabel { HorizontalExpand = true };
+                finding.SetMessage(RegionFindings(region, false));
+                contents.AddChild(finding);
                 button.AddChild(contents);
                 button.OnPressed += _ => SelectZone(region);
                 Diagnoses.AddChild(button);
@@ -347,7 +363,7 @@ public sealed partial class OrbitraSurgeryWindow : FancyWindow
             if (texture != null)
                 row.AddChild(new TextureRect { Texture = texture, SetSize = new Vector2(24), Stretch = TextureRect.StretchMode.KeepAspectCentered });
             var label = new RichTextLabel { HorizontalExpand = true };
-            label.SetMessage(InjuryName(injury), injury is SurgeryInjury.Bandaged or SurgeryInjury.Splinted ? OrbitraSurgerySheetlet.Accent : OrbitraSurgerySheetlet.Finding);
+            label.SetMessage(InjuryName(injury), OrbitraSurgerySheetlet.NoticeColor(OrbitraSurgerySheetlet.InjuryNotice(injury)));
             row.AddChild(label);
             Diagnoses.AddChild(row);
         }

@@ -21,9 +21,7 @@ public sealed partial class OrbitraSurgeryBodyMap : Control
     private readonly RSI _parts;
     private readonly ShaderInstance _grayscale;
     private Dictionary<SurgeryZone, SurgeryInjury>? _injuries;
-    private Dictionary<SurgeryZone, SurgeryAccess>? _access;
-    private bool _headOrganFindings;
-    private bool _torsoOrganFindings;
+    private readonly Dictionary<SurgeryZone, SurgeryNotice> _markers = new();
     private static readonly (SurgeryZone Zone, UIBox2 Bounds, string[] States)[] Regions =
     [
         (SurgeryZone.Head, new(11, 3, 20, 10), ["head_m"]),
@@ -51,20 +49,41 @@ public sealed partial class OrbitraSurgeryBodyMap : Control
         Dictionary<SurgeryOrgan, SurgeryOrganCondition>? organs, Dictionary<SurgeryZone, SurgeryAccess>? access = null)
     {
         _injuries = injuries;
-        _access = access;
-        _headOrganFindings = OrbitraOrganSystem.HasFindings(organs, SurgeryZone.Head);
-        _torsoOrganFindings = OrbitraOrganSystem.HasFindings(organs, SurgeryZone.Torso);
-        if (Hovered is { } zone)
+        _markers.Clear();
+        if (injuries != null)
         {
-            if (injuries?.ContainsKey(zone) != true)
+            foreach (var (zone, injury) in injuries)
+            {
+                Mark(zone, OrbitraSurgerySheetlet.InjuryNotice(injury));
+                if (access != null && access.GetValueOrDefault(zone) != SurgeryAccess.Closed)
+                    Mark(zone, SurgeryNotice.Warning);
+            }
+            if (organs != null)
+            {
+                foreach (var (organ, condition) in organs)
+                {
+                    var zone = OrbitraOrganSystem.ZoneFor(organ);
+                    if (injuries.ContainsKey(zone))
+                        Mark(zone, OrbitraSurgerySheetlet.OrganNotice(condition));
+                }
+            }
+        }
+        if (Hovered is { } hovered)
+        {
+            if (injuries?.ContainsKey(hovered) != true)
                 Hovered = null;
             RefreshTooltip();
         }
     }
 
-    internal bool HasFindings(SurgeryZone zone) => _injuries?.TryGetValue(zone, out var injury) == true &&
-        (injury != SurgeryInjury.None || _access?.TryGetValue(zone, out var access) == true && access != SurgeryAccess.Closed ||
-         zone == SurgeryZone.Head && _headOrganFindings || zone == SurgeryZone.Torso && _torsoOrganFindings);
+    internal bool HasFindings(SurgeryZone zone) => _markers.ContainsKey(zone);
+    internal Color? FindingColor(SurgeryZone zone) => OrbitraSurgerySheetlet.NoticeColor(_markers.GetValueOrDefault(zone));
+
+    private void Mark(SurgeryZone zone, SurgeryNotice notice)
+    {
+        if (notice > _markers.GetValueOrDefault(zone))
+            _markers[zone] = notice;
+    }
 
     private float SpriteScale => Math.Max(1, MathF.Floor(Math.Min(PixelWidth - 16 * UIScale,
         PixelHeight - 12 * UIScale) / _parts.Size.Y));
@@ -145,6 +164,7 @@ public sealed partial class OrbitraSurgeryBodyMap : Control
             handle.DrawLine(new Vector2(x, 0), new Vector2(x, PixelHeight), OrbitraSurgerySheetlet.Grid);
         for (var y = rect.Center.Y % spacing; y < PixelHeight; y += spacing)
             handle.DrawLine(new Vector2(0, y), new Vector2(PixelWidth, y), OrbitraSurgerySheetlet.Grid);
+        handle.UseShader(_grayscale);
         foreach (var (zone, _, states) in Regions)
         {
             if (_injuries == null || !_injuries.TryGetValue(zone, out var injury))
@@ -153,10 +173,8 @@ public sealed partial class OrbitraSurgeryBodyMap : Control
                 continue;
             }
             var missing = (injury & SurgeryInjury.Missing) != 0;
-            var marked = HasFindings(zone);
-            var tinted = missing || Selected == zone || Hovered == zone || marked;
-            var tint = Hovered == zone ? Color.PaleTurquoise : Selected == zone ? OrbitraSurgerySheetlet.Accent :
-                marked ? OrbitraSurgerySheetlet.Finding : Color.White;
+            var tint = Hovered == zone ? OrbitraPalettes.Highlight.Text : Selected == zone ? OrbitraSurgerySheetlet.Accent :
+                HasFindings(zone) ? OrbitraPalettes.IconNormal : Color.White;
             if (missing)
             {
                 foreach (var offset in OutlineOffsets)
@@ -164,28 +182,25 @@ public sealed partial class OrbitraSurgeryBodyMap : Control
                 DrawStates(handle, states, rect, OrbitraSurgerySheetlet.Chart);
                 continue;
             }
-            if (!tinted)
-                handle.UseShader(_grayscale);
             DrawStates(handle, states, rect, tint);
-            if (!tinted)
-                handle.UseShader(null);
         }
+        handle.UseShader(null);
 
         foreach (var (zone, bounds, _) in Regions)
         {
             if (Selected == zone)
                 handle.DrawRect(new UIBox2(rect.TopLeft + bounds.TopLeft * SpriteScale,
-                    rect.TopLeft + bounds.BottomRight * SpriteScale), Color.PaleTurquoise, filled: false);
+                    rect.TopLeft + bounds.BottomRight * SpriteScale), OrbitraPalettes.Highlight.Text, filled: false);
 
-            if (!HasFindings(zone))
+            if (FindingColor(zone) is not { } marker)
                 continue;
             // Выносим знак за пределы фигуры, чтобы выбранный цвет не скрывал травму.
             var right = zone is SurgeryZone.LeftArm or SurgeryZone.LeftLeg or SurgeryZone.Torso;
             var markerY = zone == SurgeryZone.Torso ? 13 : bounds.Center.Y;
             var point = rect.TopLeft + new Vector2(right ? bounds.Right : bounds.Left, markerY) * SpriteScale;
             var sign = new Vector2(rect.Center.X + (right ? 1 : -1) * 13 * SpriteScale, point.Y);
-            handle.DrawLine(point, sign, OrbitraSurgerySheetlet.Finding);
-            handle.DrawCircle(sign, 6 * UIScale, OrbitraSurgerySheetlet.Finding);
+            handle.DrawLine(point, sign, marker);
+            handle.DrawCircle(sign, 6 * UIScale, marker);
             handle.DrawRect(new UIBox2(sign.X - UIScale, sign.Y - 4 * UIScale, sign.X + UIScale, sign.Y + UIScale), OrbitraSurgerySheetlet.Chart);
             handle.DrawRect(new UIBox2(sign.X - UIScale, sign.Y + 2 * UIScale, sign.X + UIScale, sign.Y + 4 * UIScale), OrbitraSurgerySheetlet.Chart);
         }

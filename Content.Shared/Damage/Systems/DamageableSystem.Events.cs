@@ -241,7 +241,7 @@ public sealed partial class DamageableSystem
         }
 
         if (!damageDone.Empty)
-            OnEntityDamageChanged((ent, damageable), damageDone, args.InterruptsDoAfters, args.Origin, args.IsExplosion, args.Projectile); // Orbitra-Edit
+            OnEntityDamageChanged((ent, damageable), damageDone, args); // Orbitra-Edit
     }
 }
 
@@ -295,6 +295,7 @@ public readonly record struct DamageDealtEvent(DamageSpecifier Damage, EntityUid
 {
     public bool IsExplosion { get; init; } // Orbitra-Edit - причина именно этого попадания.
     public EntityUid? Projectile { get; init; } // Orbitra-Edit
+    public float BleedMultiplier { get; init; } = 1f; // Orbitra-Edit - доля кровотечения от этого воздействия.
 }
 
 [Obsolete("Will be replaced with damage-model specific events; general 'took damage' can be served by DamageDealtEvent")]
@@ -302,6 +303,7 @@ public sealed class DamageChangedEvent : EntityEventArgs
 {
     public bool IsExplosion { get; init; } // Orbitra-Edit - причина разового изменения урона.
     public EntityUid? Projectile { get; init; } // Orbitra-Edit
+    public float BleedMultiplier { get; set; } = 1f; // Orbitra-Edit - доля кровотечения от этого воздействия.
 
     /// <summary>
     ///     This is the component whose damage was changed.

@@ -8,6 +8,7 @@ using Content.Server.Explosion.EntitySystems;
 using Content.Server.Medical.HealthAnalyzer;
 using Content.Shared._Orbitra.Surgery;
 using Content.Shared.Administration.Systems;
+using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -38,6 +39,7 @@ public sealed class OrbitraTraumaTest : GameTest
           dismemberment: { threshold: 85, chance: 0 }
           explosionEarChance: 1
           fragmentProjectiles: [PelletClusterLethal]
+          fragmentBleedMultiplier: 0.5
           tickSeconds: 1
           bloodLoss: 4
           bandagedBloodLoss: 1
@@ -81,6 +83,13 @@ public sealed class OrbitraTraumaTest : GameTest
             traumaProfile: OrbitraTestTrauma
           - type: Damageable
             damageModifierSet: OrbitraTestImpactProtection
+
+        - type: entity
+          id: OrbitraTestRetainedFragmentPatient
+          parent: MobHuman
+          components:
+          - type: Bloodstream
+            bleedReductionAmount: 0
 
         - type: entity
           id: OrbitraTestSevereTraumaPatient
@@ -260,8 +269,12 @@ public sealed class OrbitraTraumaTest : GameTest
         await Server.WaitPost(() =>
         {
             var fragment = SEntMan.Spawn("PelletClusterLethal", MapCoordinates.Nullspace);
+            var blood = SComp<BloodstreamComponent>(patient);
+            Server.System<BloodstreamSystem>().TryModifyBleedAmount(patient, -blood.BleedAmount);
+            Server.System<BloodstreamSystem>().TryModifyBleedAmount(patient, 1f);
             Server.System<DamageableSystem>().ChangeDamage(patient, new DamageSpecifier { DamageDict = { ["Piercing"] = 22 } },
                 ignoreResistances: true, projectile: fragment);
+            Assert.That(blood.BleedAmount, Is.EqualTo(3.2f).Within(0.01));
             SEntMan.DeleteEntity(fragment);
         });
         await Server.WaitAssertion(() =>
@@ -269,6 +282,37 @@ public sealed class OrbitraTraumaTest : GameTest
             var injuries = SEntMan.GetComponent<OrbitraTraumaComponent>(patient).Injuries;
             Assert.That(injuries.Values.Single(), Is.EqualTo(SurgeryInjury.Shrapnel));
         });
+    }
+
+    [Test]
+    public async Task RetainedFragmentsHurtWithoutReopeningBleeding()
+    {
+        var map = await Pair.CreateTestMap();
+        var patient = await SpawnAtPosition("OrbitraTestRetainedFragmentPatient", map.GridCoords);
+        var damage = Server.System<DamageableSystem>();
+        var traumaSystem = Server.System<OrbitraTraumaSystem>();
+        await Server.WaitPost(() =>
+        {
+            var trauma = SEntMan.EnsureComponent<OrbitraTraumaComponent>(patient);
+            trauma.Injuries[SurgeryZone.RightArm] = SurgeryInjury.Shrapnel;
+            trauma.Injuries[SurgeryZone.LeftLeg] = SurgeryInjury.Shrapnel;
+        });
+        await Pair.RunTicksSync((int) (7 * SGameTiming.TickRate));
+        await Server.WaitAssertion(() =>
+        {
+            var blood = SComp<BloodstreamComponent>(patient);
+            Assert.That(damage.GetPositiveDamage((patient, SComp<DamageableComponent>(patient)))
+                .DamageDict["Piercing"].Float(), Is.EqualTo(0.4f).Within(0.01));
+            Assert.That(blood.BleedAmount, Is.Zero);
+
+            damage.TryChangeDamage(patient, new DamageSpecifier { DamageDict = { ["Piercing"] = 10 } });
+            Assert.That(blood.BleedAmount, Is.Positive);
+            Assert.That(traumaSystem.TryTreat(patient, SurgeryZone.RightArm, SurgeryInjury.Shrapnel), Is.True);
+            Assert.That(traumaSystem.TryTreat(patient, SurgeryZone.LeftLeg, SurgeryInjury.Shrapnel), Is.True);
+        });
+        await Pair.RunTicksSync((int) (4 * SGameTiming.TickRate));
+        await Server.WaitAssertion(() => Assert.That(damage.GetPositiveDamage((patient, SComp<DamageableComponent>(patient)))
+            .DamageDict["Piercing"].Float(), Is.EqualTo(10.4f).Within(0.01)));
     }
 
     private async Task FireProjectile(EntityUid patient, string projectile)
@@ -300,7 +344,7 @@ public sealed class OrbitraTraumaTest : GameTest
                 Assert.That(conditions.Values, Does.Not.Contain(SurgeryOrganCondition.Missing));
                 var severity = conditions.Values.Sum(value => (int) value);
                 Assert.That(severity - previous, Is.InRange(0, 1));
-                Assert.That(severity, Is.GreaterThanOrEqualTo(shot / 4));
+                Assert.That(severity, Is.GreaterThanOrEqualTo(shot / 6));
                 previous = severity;
             });
         }

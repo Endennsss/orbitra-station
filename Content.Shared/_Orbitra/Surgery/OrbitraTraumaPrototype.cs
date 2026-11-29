@@ -36,6 +36,8 @@ public sealed partial class OrbitraTraumaPrototype : IPrototype
     [DataField] public FixedPoint2 BloodLoss = 3f;
     [DataField] public FixedPoint2 IncisionBloodLoss = 1f;
     [DataField] public FixedPoint2 BandagedBloodLoss = 1f;
+    /// <summary>Доля обычного кровотечения от попадания, оставившего осколок в тканях.</summary>
+    [DataField] public float FragmentBleedMultiplier = 1f;
     [DataField] public DamageSpecifier FragmentDamage = new();
     [DataField] public float DressingSeconds = 120f;
     [DataField] public float SplintSeconds = 300f;

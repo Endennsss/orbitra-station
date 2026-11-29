@@ -125,7 +125,8 @@ public sealed partial class DamageableSystem
         EntityUid? origin = null,
         bool ignoreGlobalModifiers = false,
         bool isExplosion = false, // Orbitra-Edit
-        EntityUid? projectile = null // Orbitra-Edit - источник попадания передаётся вместе с уроном после защиты.
+        EntityUid? projectile = null, // Orbitra-Edit - источник попадания передаётся вместе с уроном после защиты.
+        float bleedMultiplier = 1f // Orbitra-Edit - застрявший осколок не открывает рану повторно.
     )
     {
         var damageDone = new DamageSpecifier();
@@ -161,7 +162,14 @@ public sealed partial class DamageableSystem
         if (!ignoreGlobalModifiers)
             damage = ApplyUniversalAllModifiers(damage);
 
-        var evt = new DamageDealtEvent(damage, origin, interruptsDoAfters) { IsExplosion = isExplosion, Projectile = projectile }; // Orbitra-Edit
+        // Orbitra edit start - передаём свойства конкретного воздействия.
+        var evt = new DamageDealtEvent(damage, origin, interruptsDoAfters)
+        {
+            IsExplosion = isExplosion,
+            Projectile = projectile,
+            BleedMultiplier = bleedMultiplier,
+        };
+        // Orbitra edit end
         RaiseLocalEvent(ent, ref evt);
 
         return damage;
