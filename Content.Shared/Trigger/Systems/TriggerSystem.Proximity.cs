@@ -105,10 +105,10 @@ public sealed partial class TriggerSystem
         var query = EntityQueryEnumerator<TriggerOnProximityComponent>();
         while (query.MoveNext(out var uid, out var trigger))
         {
-            if (curTime >= trigger.NextVisualUpdate)
+            if (trigger.NextVisualUpdate is {} due && curTime >= due) // Orbitra-Edit
             {
                 // Update the visual state once the animation is done.
-                trigger.NextVisualUpdate = TimeSpan.MaxValue;
+                trigger.NextVisualUpdate = null; // Orbitra-Edit: при пробуждении сдвигаются только действующие таймеры.
                 Dirty(uid, trigger);
                 SetProximityAppearance((uid, trigger));
             }
