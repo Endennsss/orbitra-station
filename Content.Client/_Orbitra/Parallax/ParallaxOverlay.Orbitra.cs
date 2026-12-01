@@ -1,6 +1,5 @@
 using System.Numerics;
 using Content.Client._Orbitra.Parallax;
-using Content.Client.Parallax.Data;
 using Content.Shared.Shuttles.Components;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -16,18 +15,15 @@ public sealed partial class ParallaxOverlay
     private OrbitraSkyRenderer? _orbitraSky;
     private OrbitraSkyRenderer OrbitraSky => _orbitraSky ??= new OrbitraSkyRenderer();
 
-    private bool TryDrawOrbitraSky(in OverlayDrawArgs args, Vector2 position)
+    private void DrawWorldSky(in OverlayDrawArgs args)
     {
-        var hyperspace = _entManager.HasComponent<FTLMapComponent>(args.MapUid);
-        if (!hyperspace && _parallax.GetParallax(args.MapUid) != "Default")
-            return false;
-
-        var camera = position - _manager.ParallaxAnchor;
-        if (!hyperspace)
-            return OrbitraSky.TryDrawWorld(args, camera, 0f);
-
-        var (speed, distance) = OrbitraWarpMotion.Sample(GetOrbitraFlight(args), _timing.CurTime);
-        return OrbitraSky.TryDrawWorld(args, camera, speed, warpDistance: distance);
+        var eye = args.Viewport.Eye;
+        var view = new OrbitraSkyView(args.Viewport.Size, args.MapId, eye?.Position.Position ?? Vector2.Zero,
+            eye?.Offset ?? Vector2.Zero, eye?.Rotation ?? Angle.Zero, args.WorldBounds);
+        var warp = _entManager.HasComponent<FTLMapComponent>(args.MapUid)
+            ? OrbitraWarpMotion.Sample(GetOrbitraFlight(args), _timing.CurTime)
+            : ((float Speed, float Distance)?) null;
+        DrawMapSky(args.WorldHandle, view, _parallax.GetParallax(args.MapUid), OrbitraSky, warp);
     }
 
     private FTLComponent? GetOrbitraFlight(in OverlayDrawArgs args)
@@ -41,27 +37,6 @@ public sealed partial class ParallaxOverlay
         }
 
         return flight;
-    }
-
-    private bool TryReplaceOrbitraLayer(in OverlayDrawArgs args, Vector2 position, ParallaxLayerConfig layer, ref OrbitraSkyLayer? drawn)
-    {
-        if (layer.OrbitraSky is not { } sky || sky == OrbitraSkyLayer.Accents)
-            return false;
-
-        if (drawn == sky)
-            return true;
-
-        if (!OrbitraSky.TryDrawWorld(args, position - _manager.ParallaxAnchor, 0f, sky))
-            return false;
-
-        drawn = sky;
-        return true;
-    }
-
-    private void DrawOrbitraAccents(in OverlayDrawArgs args, Vector2 position, ParallaxLayerConfig layer)
-    {
-        if (layer.OrbitraSky == OrbitraSkyLayer.Accents)
-            OrbitraSky.TryDrawWorld(args, position - _manager.ParallaxAnchor, 0f, OrbitraSkyLayer.Accents);
     }
 
     protected override void DisposeBehavior()

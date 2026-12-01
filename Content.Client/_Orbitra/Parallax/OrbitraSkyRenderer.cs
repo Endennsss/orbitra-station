@@ -13,6 +13,9 @@ namespace Content.Client._Orbitra.Parallax;
 // Значения соответствуют режимам шейдера world_sky.
 internal enum OrbitraSkyLayer { Full, Stars, Accents, Distant, Near }
 
+internal readonly record struct OrbitraSkyView(Vector2 Size, MapId Map, Vector2 Position, Vector2 Offset,
+    Angle Rotation, Box2Rotated Bounds);
+
 internal sealed class OrbitraSkyRenderer(bool dockingBackground = false) : IDisposable
 {
     private static readonly ProtoId<ShaderPrototype> WorldShader = "OrbitraWorldSky";
@@ -29,23 +32,22 @@ internal sealed class OrbitraSkyRenderer(bool dockingBackground = false) : IDisp
     private bool _unavailable;
     private TimeSpan _firstFrame;
 
-    public bool TryDrawWorld(in OverlayDrawArgs args, Vector2 cameraPosition, float warpSpeed,
-        OrbitraSkyLayer layer = OrbitraSkyLayer.Full, float warpDistance = 0f)
+    public bool TryDrawWorld(DrawingHandleWorld handle, in OrbitraSkyView view, Vector2 anchor,
+        OrbitraSkyLayer layer, float warpSpeed = 0f, float warpDistance = 0f)
     {
-        var shader = Prepare(args.Viewport.Size, WorldShader, ref _worldShaders[(int) layer]);
+        var shader = Prepare(view.Size, WorldShader, ref _worldShaders[(int) layer]);
         if (shader == null)
             return false;
 
         var reducedMotion = _configuration.GetCVar(CCVars.ReducedMotion);
-        shader.SetParameter("camera_drift", cameraPosition + (args.Viewport.Eye?.Offset ?? Vector2.Zero));
-        shader.SetParameter("camera_rotation", (float) (args.Viewport.Eye?.Rotation.Theta ?? 0));
-        shader.SetParameter("map_seed", GetMapSeed(args.MapId));
+        shader.SetParameter("camera_drift", view.Position + view.Offset - anchor);
+        shader.SetParameter("camera_rotation", (float) view.Rotation.Theta);
+        shader.SetParameter("map_seed", GetMapSeed(view.Map));
         shader.SetParameter("warp_speed", reducedMotion ? 0f : warpSpeed);
         shader.SetParameter("warp_distance", reducedMotion ? 0f : warpDistance);
         shader.SetParameter("sky_layer", (int) layer);
-        var handle = args.WorldHandle;
         handle.UseShader(shader);
-        handle.DrawRect(in args.WorldBounds, Color.White);
+        handle.DrawRect(view.Bounds, Color.White);
         handle.UseShader(null);
         return true;
     }

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Orbitra.Parallax; // Orbitra-Edit
 using Content.Client.Parallax.Managers;
 using Content.Shared.CCVar;
 using Content.Shared.Parallax.Biomes;
@@ -45,26 +46,37 @@ public sealed partial class ParallaxOverlay : Overlay
         if (args.MapId == MapId.Nullspace)
             return;
 
+        DrawWorldSky(args); // Orbitra-Edit
+    }
+
+    // Orbitra edit start
+    internal void DrawMapSky(DrawingHandleWorld worldHandle, in OrbitraSkyView view, string parallax,
+        OrbitraSkyRenderer renderer, (float Speed, float Distance)? warp = null)
+    {
         if (!_configurationManager.GetCVar(CCVars.ParallaxEnabled))
             return;
 
-        var position = args.Viewport.Eye?.Position.Position ?? Vector2.Zero;
-        // Orbitra added start - процедурный фон для обычного космоса.
-        if (TryDrawOrbitraSky(args, position))
+        if ((parallax == "Default" || warp != null) &&
+            renderer.TryDrawWorld(worldHandle, view, _manager.ParallaxAnchor, OrbitraSkyLayer.Full,
+                warp?.Speed ?? 0f, warp?.Distance ?? 0f))
             return;
-        // Orbitra added end
 
-        var worldHandle = args.WorldHandle;
-
-        var layers = _parallax.GetParallaxLayers(args.MapId);
+        var position = view.Position;
+        var worldAabb = view.Bounds.CalcBoundingBox();
+        var layers = _manager.GetParallaxLayers(parallax);
+        // Orbitra edit end
         var realTime = (float) _timing.RealTime.TotalSeconds;
-        Content.Client._Orbitra.Parallax.OrbitraSkyLayer? orbitraLayerDrawn = null; // Orbitra-Edit
+        OrbitraSkyLayer? orbitraLayerDrawn = null; // Orbitra-Edit
 
         foreach (var layer in layers)
         {
             // Orbitra added start - сохраняем порядок авторских слоёв при замене звёзд.
-            if (TryReplaceOrbitraLayer(args, position, layer.Config, ref orbitraLayerDrawn))
+            if (layer.Config.OrbitraSky is { } sky && sky != OrbitraSkyLayer.Accents &&
+                (orbitraLayerDrawn == sky || renderer.TryDrawWorld(worldHandle, view, _manager.ParallaxAnchor, sky)))
+            {
+                orbitraLayerDrawn = sky;
                 continue;
+            }
             // Orbitra added end
 
             ShaderInstance? shader;
@@ -103,7 +115,7 @@ public sealed partial class ParallaxOverlay : Overlay
             if (layer.Config.Tiled)
             {
                 // Remove offset so we can floor.
-                var flooredBL = args.WorldAABB.BottomLeft - originBL;
+                var flooredBL = worldAabb.BottomLeft - originBL;
 
                 // Floor to background size.
                 flooredBL = (flooredBL / size).Floored() * size;
@@ -111,9 +123,9 @@ public sealed partial class ParallaxOverlay : Overlay
                 // Re-offset.
                 flooredBL += originBL;
 
-                for (var x = flooredBL.X; x < args.WorldAABB.Right; x += size.X)
+                for (var x = flooredBL.X; x < worldAabb.Right; x += size.X)
                 {
-                    for (var y = flooredBL.Y; y < args.WorldAABB.Top; y += size.Y)
+                    for (var y = flooredBL.Y; y < worldAabb.Top; y += size.Y)
                     {
                         worldHandle.DrawTextureRect(tex, Box2.FromDimensions(new Vector2(x, y), size));
                     }
@@ -124,7 +136,10 @@ public sealed partial class ParallaxOverlay : Overlay
                 worldHandle.DrawTextureRect(tex, Box2.FromDimensions(originBL, size));
             }
 
-            DrawOrbitraAccents(args, position, layer.Config); // Orbitra-Edit
+            // Orbitra added start
+            if (layer.Config.OrbitraSky == OrbitraSkyLayer.Accents)
+                renderer.TryDrawWorld(worldHandle, view, _manager.ParallaxAnchor, OrbitraSkyLayer.Accents);
+            // Orbitra added end
         }
     }
 }

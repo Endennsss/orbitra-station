@@ -1,0 +1,6 @@
+<Control xmlns="https://spacestation14.io" MouseFilter="Stop">
+    <BoxContainer Name="Caption" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" SeparationOverride="4" Visible="False" MouseFilter="Ignore">
+        <Label Name="Direction" Align="Center" StyleClasses="LabelSubText" MouseFilter="Ignore"/>
+        <Label Name="Planet" Align="Center" StyleClasses="LabelHeadingBigger" MouseFilter="Ignore"/>
+    </BoxContainer>
+</Control>

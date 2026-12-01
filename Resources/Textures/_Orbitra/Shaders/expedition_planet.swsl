@@ -1,0 +1,92 @@
+light_mode unshaded;
+
+uniform highp vec2 seed;
+uniform lowp int biome;
+uniform bool has_air;
+uniform lowp float opacity;
+uniform highp vec4 region;
+uniform highp float phase;
+uniform highp float depth;
+uniform bool foreground;
+
+#include "/Textures/_Orbitra/Shaders/sky_noise.swsl"
+
+// Шум берётся в объёме. У долгот и полюсов нет шва даже при полном обороте шара.
+highp float globeNoise(highp vec3 p) {
+    highp float z = floor(p.z);
+    highp float f = fract(p.z);
+    highp vec2 slice = vec2(17.0, 43.0);
+    return mix(valueNoise(p.xy + z * slice), valueNoise(p.xy + (z + 1.0) * slice), f * f * (3.0 - 2.0 * f));
+}
+
+// Разные наклоны слоёв скрывают оси шумовой решётки при приближении к поверхности.
+highp vec3 rockOctave(highp vec3 p) {
+    return vec3(dot(p, vec3(0.0, 0.8, 0.6)), dot(p, vec3(-0.8, 0.36, -0.48)), dot(p, vec3(-0.6, -0.48, 0.64)));
+}
+
+void fragment() {
+    highp vec2 disc = mix(region.xy, region.zw, UV2);
+    highp float r2 = dot(disc, disc);
+    if (r2 > 1.065 || (r2 >= 1.0 && (!has_air || foreground)))
+        discard;
+
+    highp vec3 n = vec3(disc, sqrt(max(0.0, 1.0 - r2)));
+    highp vec3 sun = normalize(vec3(0.87, 0.24 + 0.16 * seed.y, 0.36));
+    highp float incidence = dot(n, sun);
+    highp vec3 air = biome == 3 ? vec3(0.66, 0.30, 0.12) : vec3(0.26, 0.55, 0.91);
+    highp float daylight = smoothstep(-0.15, 0.67, incidence);
+    if (r2 >= 1.0) {
+        highp float rim = (1.0 - smoothstep(1.0, 1.065, r2)) * exp(-(r2 - 1.0) * 55.0);
+        COLOR = vec4(air, opacity * rim * (0.10 + 0.72 * daylight));
+    } else {
+        highp vec2 spin = rotateSky(n.xz, phase + seed.x * 6.28);
+        highp vec3 p = vec3(spin.x, n.y, spin.y) * 3.4 + vec3(seed * 13.0, 1.73);
+        highp float shelf = globeNoise(p);
+        highp vec3 ridgePos = rockOctave(p) * 2.67 + shelf * vec3(1.7, -1.3, 0.9);
+        highp float folds = globeNoise(ridgePos);
+        highp vec3 finePos = rockOctave(ridgePos) * 3.81 + folds * vec3(-1.1, 0.8, 1.6);
+        highp float fine = globeNoise(finePos);
+        highp float land = 0.64 * shelf + 0.26 * folds + 0.10 * fine;
+        highp vec3 base = mix(vec3(0.080, 0.058, 0.045), vec3(0.48, 0.34, 0.20), land);
+        highp vec3 emission = vec3(0.0);
+        if (biome == 3) {
+            highp float basalt = globeNoise(finePos.yzx * 3.8 + fine);
+            highp float basin = 1.0 - smoothstep(0.31, 0.44, land + 0.037 * (basalt - 0.5));
+            highp float fractures = abs(folds - 0.51 + 0.34 * (fine - 0.5) + 0.072 * (basalt - 0.5));
+            highp float vents = smoothstep(0.34, 0.70, fine + 0.19 * (shelf - 0.5));
+            highp float molten = basin * (0.16 + 0.74 * vents)
+                + (1.0 - smoothstep(0.002, 0.018, fractures)) * vents * 0.46;
+            highp float relief = clamp(0.5 * land + 0.54 * fine + 0.25 * basalt - 0.16, 0.0, 1.0);
+            base = mix(vec3(0.035, 0.030, 0.039), vec3(0.32, 0.24, 0.205), relief);
+            emission = mix(vec3(0.72, 0.062, 0.006), vec3(1.0, 0.32, 0.032), vents * vents) * molten;
+        } else if (biome == 1) {
+            base = mix(vec3(0.018, 0.12, 0.22), mix(vec3(0.065, 0.21, 0.11), vec3(0.49, 0.46, 0.26), folds),
+                smoothstep(0.44, 0.49, land));
+        } else if (biome == 2) {
+            base = mix(vec3(0.09, 0.19, 0.28), vec3(0.81, 0.87, 0.90), smoothstep(0.32, 0.61, land));
+        }
+
+        highp float clouds = 0.0;
+        highp float veil = 0.0;
+        if (has_air) {
+            // Ветер сдвигает облачную оболочку относительно лавовых бассейнов и материков.
+            highp vec2 wind = rotateSky(n.xz, phase * 1.7 + seed.x * 6.28 + 0.047);
+            highp vec3 q = vec3(wind.x, n.y, wind.y);
+            highp vec3 weatherSeed = vec3(seed * 19.0, 4.8);
+            highp float eddy = globeNoise(q * 3.0 + weatherSeed);
+            q.xz = rotateSky(q.xz, (eddy - 0.5) * 0.49 + 0.13 * sin(q.y * 5.2));
+            q = q * vec3(4.6, 8.0, 4.6) + weatherSeed;
+            highp float bank = globeNoise(q);
+            highp float wisps = globeNoise(rockOctave(q) * 3.3 + bank * 2.2);
+            clouds = smoothstep(0.48, 0.74, 0.63 * bank + 0.37 * wisps);
+            base = mix(base, biome == 3 ? vec3(0.50, 0.43, 0.40) : vec3(0.83, 0.87, 0.92), 0.83 * clouds);
+            emission *= 1.0 - 0.88 * clouds;
+            veil = (0.08 + 0.83 * clouds) * smoothstep(0.40, 0.83, depth);
+        }
+        // Граница дня и ночи лежит на сфере. Расплав остаётся виден даже на ночной стороне.
+        highp vec3 light = base * (0.028 + 1.12 * max(0.0, incidence)) + emission;
+        if (has_air)
+            light += air * pow(1.0 - n.z, 3.6) * (0.018 + 0.57 * daylight);
+        COLOR = vec4(light, opacity * (foreground ? veil : 1.0));
+    }
+}

@@ -1,0 +1,4 @@
+- type: shader
+  id: OrbitraExpeditionPlanet
+  kind: source
+  path: /Textures/_Orbitra/Shaders/expedition_planet.swsl
