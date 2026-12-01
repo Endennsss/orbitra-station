@@ -324,7 +324,13 @@ public sealed partial class TileSystem : EntitySystem
 
         //Replace tile with the one it was placed on
         var previousDef = (ContentTileDefinition)_tileDefinitionManager[previousTileId];
-        _maps.SetTile(gridUid, mapGrid, indices, new Tile(previousDef.TileId));
+        // Orbitra edit start
+        // При снятии скошенного пола его обшивка и решётка должны сохранить направление среза.
+        var previousTile = tileDef.OrbitraDiagonalHull && previousDef.OrbitraDiagonalHull
+            ? new Tile(previousDef.TileId, rotationMirroring: tileRef.Tile.RotationMirroring)
+            : new Tile(previousDef.TileId);
+        _maps.SetTile(gridUid, mapGrid, indices, previousTile);
+        // Orbitra edit end
 
         return true;
     }

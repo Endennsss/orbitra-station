@@ -1,0 +1,34 @@
+- type: tile
+  id: OrbitraShuttleFloorCorner
+  parent: FloorShuttleGrey
+  name: orbitra-tiles-shuttle-floor-corner
+  sprite: /Textures/_Orbitra/Tiles/ShuttleCorners/shuttle-grey.png
+  baseTurf: OrbitraPlatingCorner
+  allowRotationMirror: true
+  orbitraDiagonalHull: true
+
+- type: tile
+  id: OrbitraReinforcedFloorCorner
+  parent: FloorReinforced
+  name: orbitra-tiles-reinforced-floor-corner
+  sprite: /Textures/_Orbitra/Tiles/ShuttleCorners/reinforced.png
+  baseTurf: OrbitraPlatingCorner
+  allowRotationMirror: true
+  orbitraDiagonalHull: true
+
+- type: tile
+  id: OrbitraPlatingCorner
+  parent: Plating
+  name: orbitra-tiles-plating-corner
+  sprite: /Textures/_Orbitra/Tiles/ShuttleCorners/plating.png
+  baseTurf: OrbitraLatticeCorner
+  allowRotationMirror: true
+  orbitraDiagonalHull: true
+
+- type: tile
+  id: OrbitraLatticeCorner
+  parent: Lattice
+  name: orbitra-tiles-lattice-corner
+  sprite: /Textures/_Orbitra/Tiles/ShuttleCorners/lattice.png
+  allowRotationMirror: true
+  orbitraDiagonalHull: true

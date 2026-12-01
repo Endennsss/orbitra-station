@@ -1,0 +1,13 @@
+- files:
+  - shuttle-grey.png
+  license: "CC-BY-SA-3.0"
+  copyright: "By Imaginos16 (GitHub), modified by AftrLite (GitHub). Diagonal cut adapted for Orbitra from Tiles/Shuttle/shuttle-gray.png."
+  source: "https://github.com/wall-nerds/wallening/blob/cff5df2e3d45a18afe5619a8c130e1ba50ab4ef5/icons/turf/floors.dmi"
+
+- files:
+  - lattice.png
+  - plating.png
+  - reinforced.png
+  license: "CC0-1.0"
+  copyright: "By AftrLite (GitHub). Diagonal cuts adapted for Orbitra from the original lattice, plating and reinforced tiles."
+  source: "https://github.com/space-wizards/space-station-14"
