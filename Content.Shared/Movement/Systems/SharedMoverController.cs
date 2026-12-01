@@ -626,11 +626,9 @@ public abstract partial class SharedMoverController : VirtualController
         var (walkDir, sprintDir) = GetVelocityInput(entity.Comp, out var orbitraSprint); // Orbitra-Edit
 
         var total = walkDir * walkSpeed + sprintDir * sprintSpeed;
-        // Orbitra edit start - в невесомости вклад Shift соответствует обычному темпу.
+        // Orbitra edit start
         if (orbitraSprint != Vector2.Zero)
-            total += grounded
-                ? GetOrbitraSprintAdjustment(entity, orbitraSprint, walkSpeed, sprintSpeed)
-                : GetOrbitraNormalGaitAdjustment(entity.Comp, orbitraSprint, walkSpeed, sprintSpeed);
+            total += GetOrbitraSprintAdjustment(entity, orbitraSprint, walkSpeed, sprintSpeed, grounded);
         // Orbitra edit end
 
         var parentRotation = GetParentGridAngle(entity.Comp); // Orbitra-Edit

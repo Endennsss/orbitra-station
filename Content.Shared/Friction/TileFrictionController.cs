@@ -33,7 +33,6 @@ namespace Content.Shared.Friction
         [Dependency] private EntityQuery<PullableComponent> _pullableQuery = default!;
         [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
 
-        // For debug purposes only
         [Dependency] private EntityQuery<InputMoverComponent> _moverQuery = default!;
         [Dependency] private EntityQuery<BlockMovementComponent> _blockMoverQuery = default!;
 
@@ -107,7 +106,9 @@ namespace Content.Shared.Friction
                 PhysicsSystem.SetLinearDamping(uid, body, friction);
                 PhysicsSystem.SetAngularDamping(uid, body, friction);
 
-                if (body.BodyType != BodyType.KinematicController)
+                // Orbitra edit start - при блокировке ввода остаточную скорость админ-призрака тоже гасит контроллер.
+                var kinematicMover = body.BodyType == BodyType.Kinematic && _moverQuery.HasComp(uid);
+                if (body.BodyType != BodyType.KinematicController && !kinematicMover)
                 {
                     /*
                      * Extra catch for input movers that may be temporarily unable to move for whatever reason.
@@ -115,9 +116,10 @@ namespace Content.Shared.Friction
                      * as a check for brains and such which have input mover purely for ghosting behavior.
                      */
                     DebugTools.Assert(!_moverQuery.HasComp(uid) || _blockMoverQuery.HasComp(uid),
-                        $"Input mover: {ToPrettyString(uid)} in TileFrictionController is not the correct BodyType, BodyType found: {body.BodyType}, expected: KinematicController.");
+                        $"Input mover: {ToPrettyString(uid)} in TileFrictionController is not the correct BodyType, BodyType found: {body.BodyType}, expected: KinematicController or Kinematic.");
                     continue;
                 }
+                // Orbitra edit end
 
                 // Physics engine doesn't apply damping to Kinematic Controllers so we have to do it here.
                 // BEWARE YE TRAVELLER:

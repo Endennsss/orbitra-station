@@ -4,6 +4,7 @@
 using System.Numerics;
 using Content.Shared._Orbitra.Movement;
 using Content.Shared.Damage.Components;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Standing;
 
@@ -15,6 +16,7 @@ public abstract partial class SharedMoverController
     protected const float OrbitraSprintStaminaLimit = 0.55f;
 
     [Dependency] private StandingStateSystem _orbitraStanding = default!;
+    [Dependency] private EntityQuery<GhostComponent> _orbitraGhostQuery = default!;
     [Dependency] protected EntityQuery<OrbitraMobilityComponent> OrbitraMobilityQuery = default!;
     [Dependency] protected EntityQuery<StaminaComponent> OrbitraSprintStaminaQuery = default!;
 
@@ -38,8 +40,14 @@ public abstract partial class SharedMoverController
         direction * (float.Lerp(walkSpeed, sprintSpeed, mover.OrbitraNormalSprintWeight) - sprintSpeed);
 
     private Vector2 GetOrbitraSprintAdjustment(Entity<InputMoverComponent> entity, Vector2 direction,
-        float walkSpeed, float sprintSpeed)
+        float walkSpeed, float sprintSpeed, bool grounded)
     {
+        // У призрака Shift выбирает полную скорость полёта даже в невесомости.
+        if (!grounded)
+            return _orbitraGhostQuery.HasComp(entity)
+                ? Vector2.Zero
+                : GetOrbitraNormalGaitAdjustment(entity.Comp, direction, walkSpeed, sprintSpeed);
+
         if (!OrbitraMobilityQuery.HasComp(entity) || !OrbitraSprintStaminaQuery.TryComp(entity, out var stamina))
             return Vector2.Zero;
 
