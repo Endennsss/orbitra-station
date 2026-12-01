@@ -1,4 +1,5 @@
 using Content.Client.Shuttles.UI;
+using Content.Shared._Orbitra.Expeditions; // Orbitra-Edit
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Events;
 using JetBrains.Annotations;
@@ -20,13 +21,27 @@ public sealed class ShuttleConsoleBoundUserInterface : BoundUserInterface
     protected override void Open()
     {
         base.Open();
+        // Orbitra added start - при появлении консоли в PVS открытие может прийти и от состояния, и при запуске компонента.
+        if (_window != null)
+            return;
+        // Orbitra added end
         _window = this.CreateWindow<ShuttleConsoleWindow>();
 
+        _window.NavContainer.Survey.Requested += message => SendMessage(message); // Orbitra-Edit
         _window.RequestFTL += OnFTLRequest;
         _window.RequestBeaconFTL += OnFTLBeaconRequest;
         _window.DockRequest += OnDockRequest;
         _window.UndockRequest += OnUndockRequest;
     }
+
+    // Orbitra added start
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is OrbitraSurveyAshoreMessage warning)
+            _window?.NavContainer.Survey.ShowWarning(warning.Id, warning.Visit);
+    }
+    // Orbitra added end
 
     private void OnUndockRequest(NetEntity entity)
     {

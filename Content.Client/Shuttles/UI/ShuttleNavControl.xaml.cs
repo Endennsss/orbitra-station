@@ -78,7 +78,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             return;
         }
 
-        var a = InverseScalePosition(args.RelativePosition);
+        var a = InverseScalePosition(OrbitraHelm ? args.RelativePixelPosition : args.RelativePosition); // Orbitra-Edit
         var relativeWorldPos = new Vector2(a.X, -a.Y);
         relativeWorldPos = _rotation.Value.RotateVec(relativeWorldPos);
         var coords = _coordinates.Value.Offset(relativeWorldPos);
@@ -96,7 +96,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             return EntityCoordinates.Invalid;
         }
 
-        var pos = screen.Position / UIScale - GlobalPosition;
+        var pos = OrbitraHelm ? screen.Position - GlobalPixelPosition : screen.Position / UIScale - GlobalPosition; // Orbitra-Edit
 
         var a = InverseScalePosition(pos);
         var relativeWorldPos = new Vector2(a.X, -a.Y);
@@ -188,6 +188,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         var viewAABB = viewBounds.CalcBoundingBox();
 
         _grids.Clear();
+        _helmLabels.Clear(); // Orbitra-Edit
         _maps.FindGridsIntersecting(xform.MapID, new Box2(mapPos.Position - MaxRadarRangeVector, mapPos.Position + MaxRadarRangeVector), ref _grids, approx: true, includeMap: false);
 
         // Draw other grids... differently
@@ -228,9 +229,11 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
                     ("distance", $"{gridDistance:0.0}"));
                 var coordsText = $"({gridCenterMapPos.X:0.0}, {gridCenterMapPos.Y:0.0})";
 
-                // yes 1.0 scale is intended here.
-                var labelDimensions = handle.GetDimensions(Font, labelText, 1f);
-                var coordsDimensions = handle.GetDimensions(Font, coordsText, 0.7f);
+                // Orbitra edit start
+                var labelScale = OrbitraHelm ? UIScale : 1f;
+                var labelDimensions = handle.GetDimensions(Font, labelText, labelScale);
+                var coordsDimensions = handle.GetDimensions(Font, coordsText, labelScale * 0.7f);
+                // Orbitra edit end
 
                 // y-offset the control to always render below the grid (vertically)
                 var yOffset = Math.Max(gridBounds.Height, gridBounds.Width) * MinimapScale / 1.8f;
@@ -257,14 +260,15 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
                 var controlExtents = PixelSize - new Vector2(labelDimensions.X, labelDimensions.Y); //new Vector2(labelDimensions.X * 2f, labelDimensions.Y);
                 labelUiPosition = Vector2.Clamp(labelUiPosition, Vector2.Zero, controlExtents);
 
-                // draw IFF label
-                handle.DrawString(Font, labelUiPosition, labelText, labelColor);
-
-                // only draw coords label if close enough
-                if (offsetMax < 1)
+                // Orbitra edit start
+                if (!OrbitraHelm || PlaceHelmLabel(ref labelUiPosition, ref coordUiPosition, labelDimensions,
+                        offsetMax < 1 ? coordsDimensions : Vector2.Zero))
                 {
-                    handle.DrawString(Font, coordUiPosition, coordsText, 0.7f, coordColor);
+                    handle.DrawString(Font, labelUiPosition, labelText, labelScale, labelColor);
+                    if (offsetMax < 1)
+                        handle.DrawString(Font, coordUiPosition, coordsText, 0.7f * labelScale, coordColor);
                 }
+                // Orbitra edit end
             }
 
             // Detailed view
@@ -291,6 +295,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             }
         }
 
+        DrawOrbitraSurvey(handle, xform.GridUid, mapPos, worldToShuttle * shuttleToView); // Orbitra-Edit
     }
 
     /// <summary>

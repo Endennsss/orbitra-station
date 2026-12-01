@@ -1,0 +1,10 @@
+<BoxContainer xmlns="https://spacestation14.io"
+              xmlns:ui="clr-namespace:Content.Client._Orbitra.UserInterface"
+              Orientation="Vertical" SeparationOverride="6" HorizontalExpand="True">
+    <ui:OrbitraOptionButton Name="Journal" HorizontalExpand="True" StyleClasses="OrbitraHelmKey"/>
+    <PanelContainer StyleClasses="OrbitraHelmGauge">
+        <RichTextLabel Name="PositionText" Margin="4 2"/>
+    </PanelContainer>
+    <RichTextLabel Name="Advice"/>
+    <Button Name="Command" HorizontalExpand="True" StyleClasses="OrbitraHelmKey"/>
+</BoxContainer>

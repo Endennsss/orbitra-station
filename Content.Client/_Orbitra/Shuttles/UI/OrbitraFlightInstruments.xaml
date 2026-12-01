@@ -1,0 +1,30 @@
+<BoxContainer xmlns="https://spacestation14.io" SeparationOverride="4">
+    <BoxContainer HorizontalExpand="True" SeparationOverride="4">
+        <PanelContainer StyleClasses="OrbitraHelmGauge" HorizontalExpand="True">
+            <BoxContainer Orientation="Vertical" Margin="8 3" SeparationOverride="0">
+                <Label Text="{Loc 'orbitra-helm-position'}" StyleClasses="OrbitraHelmCaption"/>
+                <Label Name="PositionReading" Text="—" StyleClasses="OrbitraHelmReading" ClipText="True"/>
+            </BoxContainer>
+        </PanelContainer>
+        <PanelContainer StyleClasses="OrbitraHelmGauge" HorizontalExpand="True">
+            <BoxContainer Orientation="Vertical" Margin="8 3" SeparationOverride="0">
+                <Label Text="{Loc 'orbitra-helm-heading'}" StyleClasses="OrbitraHelmCaption"/>
+                <Label Name="HeadingReading" Text="—" StyleClasses="OrbitraHelmReading" ClipText="True"/>
+            </BoxContainer>
+        </PanelContainer>
+    </BoxContainer>
+    <BoxContainer HorizontalExpand="True" SeparationOverride="4">
+        <PanelContainer StyleClasses="OrbitraHelmGauge" HorizontalExpand="True">
+            <BoxContainer Orientation="Vertical" Margin="8 3" SeparationOverride="0">
+                <Label Text="{Loc 'orbitra-helm-velocity'}" StyleClasses="OrbitraHelmCaption"/>
+                <Label Name="VelocityReading" Text="—" StyleClasses="OrbitraHelmReading" ClipText="True"/>
+            </BoxContainer>
+        </PanelContainer>
+        <PanelContainer StyleClasses="OrbitraHelmGauge" HorizontalExpand="True">
+            <BoxContainer Orientation="Vertical" Margin="8 3" SeparationOverride="0">
+                <Label Text="{Loc 'orbitra-helm-turn'}" StyleClasses="OrbitraHelmCaption"/>
+                <Label Name="TurnReading" Text="—" StyleClasses="OrbitraHelmReading" ClipText="True"/>
+            </BoxContainer>
+        </PanelContainer>
+    </BoxContainer>
+</BoxContainer>

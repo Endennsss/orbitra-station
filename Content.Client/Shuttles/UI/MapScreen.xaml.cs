@@ -1,6 +1,8 @@
 using System.Linq;
+using Content.Client._Orbitra.Shuttles.UI; // Orbitra-Edit
 using System.Numerics;
 using Content.Client.Shuttles.Systems;
+using Content.Shared._Orbitra.Expeditions; // Orbitra-Edit
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -24,7 +26,7 @@ using Robust.Shared.Utility;
 namespace Content.Client.Shuttles.UI;
 
 [GenerateTypedNameReferences]
-public sealed partial class MapScreen : BoxContainer
+public sealed partial class MapScreen : OrbitraHelmLayout // Orbitra-Edit
 {
     [Dependency] private IEntityManager _entManager = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -69,6 +71,7 @@ public sealed partial class MapScreen : BoxContainer
     public MapScreen()
     {
         RobustXamlLoader.Load(this);
+        ScopeBar.Connect(MapRadar); // Orbitra-Edit
         IoCManager.InjectDependencies(this);
 
         _audio = _entManager.System<SharedAudioSystem>();
@@ -113,10 +116,16 @@ public sealed partial class MapScreen : BoxContainer
         MapRadar.InFtl = true;
         MapFTLState.Text = Loc.GetString($"shuttle-console-ftl-state-{_state.ToString()}");
 
+        // Orbitra added start
+        var mainDrive = _entManager.HasComponent<OrbitraExpeditionShipComponent>(_shuttleEntity);
+        MainDriveStatus.Visible = mainDrive;
+        MapFTLState.Visible = FTLBar.Visible = !mainDrive;
+        // Orbitra added end
+
         switch (_state)
         {
             case FTLState.Available:
-                SetFTLAllowed(true);
+                SetFTLAllowed(!mainDrive); // Orbitra-Edit
                 _ftlStyle.BackgroundColor = Color.FromHex("#80C71F");
                 MapRadar.InFtl = false;
                 break;
@@ -278,13 +287,18 @@ public sealed partial class MapScreen : BoxContainer
             heading.MinHeight = 32f;
             heading.AddStyleClass(ContainerButton.StyleClassButton);
             heading.HorizontalAlignment = HAlignment.Stretch;
-            heading.Label.HorizontalAlignment = HAlignment.Center;
+            // Orbitra edit start
+            heading.AddStyleClass(OrbitraHelmSheetlet.Key);
+            heading.Label.ClipText = true;
+            heading.ToolTip = mapName;
+            heading.Label.HorizontalAlignment = HAlignment.Stretch;
+            // Orbitra edit end
             heading.Label.HorizontalExpand = true;
             heading.HorizontalExpand = true;
 
             var gridContents = new BoxContainer()
             {
-                Orientation = LayoutOrientation.Vertical,
+                Orientation = BoxContainer.LayoutOrientation.Vertical, // Orbitra-Edit
                 VerticalExpand = true,
             };
 
@@ -449,6 +463,11 @@ public sealed partial class MapScreen : BoxContainer
         var gridButton = new Button()
         {
             Text = mapObj.Name,
+            // Orbitra added start
+            ClipText = true,
+            ToolTip = mapObj.Name,
+            StyleClasses = { OrbitraHelmSheetlet.Key },
+            // Orbitra added end
             HorizontalExpand = true,
         };
 
@@ -458,7 +477,7 @@ public sealed partial class MapScreen : BoxContainer
             {
                 new Control()
                 {
-                    MinWidth = 32f,
+                    MinWidth = 12f, // Orbitra-Edit
                 },
                 gridButton
             }

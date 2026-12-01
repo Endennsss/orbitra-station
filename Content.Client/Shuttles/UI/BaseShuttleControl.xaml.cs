@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client._Orbitra.Shuttles.UI; // Orbitra-Edit
+using Content.Client._Orbitra.Stylesheets; // Orbitra-Edit
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Maps; // Orbitra-Edit
 using Content.Shared.Shuttles.Components;
@@ -79,19 +80,33 @@ public partial class BaseShuttleControl : MapGridControl
         var cornerDistance = MathF.Sqrt(WorldRange * WorldRange + WorldRange * WorldRange);
 
         var origin = ScalePosition(-new Vector2(Offset.X, -Offset.Y));
+        var nextLabelRadius = 56f * UIScale; // Orbitra-Edit
 
         for (var radius = minDistance; radius <= maxDistance; radius *= EquatorialMultiplier)
         {
             if (radius > cornerDistance)
                 continue;
 
-            var color = Color.ToSrgb(gridLines).WithAlpha(0.05f);
+            var color = OrbitraHelm ? OrbitraHelmSheetlet.RangeRing : Color.ToSrgb(gridLines).WithAlpha(0.05f); // Orbitra-Edit
             var scaledRadius = MinimapScale * radius;
+            // Orbitra edit start
+            handle.DrawCircle(origin, scaledRadius, color, false);
+            if (OrbitraHelm && scaledRadius < nextLabelRadius)
+                continue;
+
             var text = $"{radius:0}m";
             var textDimensions = handle.GetDimensions(Font, text, UIScale);
+            var label = ScalePosition(new Vector2(0f, -radius)) - new Vector2(0f, textDimensions.Y);
+            if (OrbitraHelm)
+            {
+                if (label.Y < 0)
+                    continue;
 
-            handle.DrawCircle(origin, scaledRadius, color, false);
-            handle.DrawString(Font, ScalePosition(new Vector2(0f, -radius)) - new Vector2(0f, textDimensions.Y), text, UIScale, color);
+                label.X += 4f * UIScale;
+                nextLabelRadius = scaledRadius + textDimensions.Y + 6f * UIScale;
+            }
+            handle.DrawString(Font, label, text, UIScale, OrbitraHelm ? OrbitraPalettes.IconNormal : color);
+            // Orbitra edit end
         }
 
         const int gridLinesRadial = 8;
@@ -101,7 +116,7 @@ public partial class BaseShuttleControl : MapGridControl
             Angle angle = (Math.PI / gridLinesRadial) * i;
             // TODO: Handle distance properly.
             var aExtent = angle.ToVec() * ScaledMinimapRadius * 1.42f;
-            var lineColor = Color.MediumSpringGreen.WithAlpha(0.02f);
+            var lineColor = OrbitraHelm ? OrbitraHelmSheetlet.Graticule.WithAlpha(0.5f) : Color.MediumSpringGreen.WithAlpha(0.02f); // Orbitra-Edit
             handle.DrawLine(origin - aExtent, origin + aExtent, lineColor);
         }
     }

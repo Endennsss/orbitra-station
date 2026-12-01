@@ -27,6 +27,12 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        // Orbitra added start
+        ApplyOrbitraChrome();
+        HeaderClass = "OrbitraHelmHeader";
+        ContentsContainer.Margin = new Thickness(3);
+        FitHelmToViewport();
+        // Orbitra added end
 
         // Mode switching
         NavModeButton.OnPressed += NavPressed;
@@ -103,13 +109,16 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
         switch (mode)
         {
             case ShuttleConsoleMode.Nav:
+                NavModeButton.Pressed = true; // Orbitra-Edit
                 NavContainer.Visible = true;
                 break;
             case ShuttleConsoleMode.Map:
+                MapModeButton.Pressed = true; // Orbitra-Edit
                 MapContainer.Visible = true;
                 MapContainer.Startup();
                 break;
             case ShuttleConsoleMode.Dock:
+                DockModeButton.Pressed = true; // Orbitra-Edit
                 DockContainer.Visible = true;
                 break;
             default:
@@ -137,6 +146,7 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
     public void UpdateState(EntityUid owner, ShuttleBoundUserInterfaceState cState)
     {
         var coordinates = _entManager.GetCoordinates(cState.NavState.Coordinates);
+        Instruments.Shuttle = coordinates?.EntityId; // Orbitra-Edit
         NavContainer.SetShuttle(coordinates?.EntityId);
         NavContainer.SetConsole(owner);
         MapContainer.SetShuttle(coordinates?.EntityId);

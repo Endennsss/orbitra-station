@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._Orbitra.Shuttles.UI; // Orbitra-Edit
 using System.Numerics;
 using System.Text;
 using Content.Shared.Shuttles.BUIStates;
@@ -12,7 +13,7 @@ using Robust.Shared.Utility;
 namespace Content.Client.Shuttles.UI;
 
 [GenerateTypedNameReferences]
-public sealed partial class DockingScreen : BoxContainer
+public sealed partial class DockingScreen : OrbitraHelmLayout // Orbitra-Edit
 {
     [Dependency] private IEntityManager _entManager = default!;
     private readonly SharedShuttleSystem _shuttles;
@@ -33,6 +34,7 @@ public sealed partial class DockingScreen : BoxContainer
     public DockingScreen()
     {
         RobustXamlLoader.Load(this);
+        ScopeBar.Connect(DockingControl); // Orbitra-Edit
         IoCManager.InjectDependencies(this);
         _shuttles = _entManager.System<SharedShuttleSystem>();
 
@@ -71,6 +73,7 @@ public sealed partial class DockingScreen : BoxContainer
         DockPorts.RemoveAllChildren();
         _ourDockButtons.Clear();
 
+        NoDocks.Visible = true; // Orbitra-Edit
         if (shuttle == null)
         {
             DockingControl.SetViewedDock(null);
@@ -80,7 +83,12 @@ public sealed partial class DockingScreen : BoxContainer
         var shuttleNent = _entManager.GetNetEntity(shuttle.Value);
 
         if (!Docks.TryGetValue(shuttleNent, out var shuttleDocks) || shuttleDocks.Count <= 0)
+        {
+            DockingControl.SetViewedDock(null); // Orbitra-Edit
             return;
+        }
+
+        NoDocks.Visible = false; // Orbitra-Edit
 
         var dockText = new StringBuilder();
         var buttonGroup = new ButtonGroup();
@@ -99,7 +107,11 @@ public sealed partial class DockingScreen : BoxContainer
                 Text = dockText.ToString(),
                 ToggleMode = true,
                 Group = buttonGroup,
-                Margin = new Thickness(0f, 3f),
+                // Orbitra edit start
+                ClipText = true,
+                ToolTip = dock.Name,
+                StyleClasses = { OrbitraHelmSheetlet.Key },
+                // Orbitra edit end
             };
 
             button.OnMouseEntered += args =>

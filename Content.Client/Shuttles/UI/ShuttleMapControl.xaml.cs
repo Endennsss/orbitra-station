@@ -241,7 +241,8 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
         var mapObjects = _mapObjects;
         DrawRecenter();
 
-        if (InFtl || mapObjects.Count == 0)
+        var planets = GetChartedPlanets(); // Orbitra-Edit
+        if (InFtl || mapObjects.Count == 0 && planets is not { Count: > 0 }) // Orbitra-Edit
         {
             DrawBacking(handle);
             DrawNoSignal(handle);
@@ -249,6 +250,7 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
         }
 
         DrawParallax(handle);
+        DrawChartedPlanets(handle, planets); // Orbitra-Edit
 
         var viewedMapUid = _mapSystem.GetMapOrInvalid(ViewingMap);
         var matty = Matrix3Helpers.CreateInverseTransform(Offset, Angle.Zero);
@@ -336,12 +338,17 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
             }
         }
 
+        var plotOwnShip = planets is { Count: > 0 }; // Orbitra-Edit
         foreach (var mapObj in viewportObjects)
         {
             if (mapObj is not GridMapObject gridObj || !EntManager.TryGetComponent(gridObj.Entity, out MapGridComponent? mapGrid))
                 continue;
 
             Entity<MapGridComponent> grid = (gridObj.Entity, mapGrid);
+            // Orbitra added start
+            if (grid.Owner == _shuttleEntity)
+                plotOwnShip = false;
+            // Orbitra added end
             IFFComponent? iffComp = null;
 
             // Rudimentary IFF for now, if IFF hiding on then we don't show on the map at all
@@ -404,6 +411,11 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
                 handle.DrawString(_font, gridUiPos + textWidth with { X = -textWidth.X / 2f, Y = textWidth.Y * UIScale }, iffText, adjustedColor);
             }
         }
+
+        // Orbitra added start
+        if (plotOwnShip)
+            DrawOrbitalShipFix(handle);
+        // Orbitra added end
 
         var mousePos = _inputs.MouseScreenPosition;
         var mouseLocalPos = GetLocalPosition(mousePos);

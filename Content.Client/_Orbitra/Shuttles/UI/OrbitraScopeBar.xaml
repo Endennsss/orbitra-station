@@ -1,0 +1,6 @@
+<BoxContainer xmlns="https://spacestation14.io" SeparationOverride="5" Margin="4 2" MinHeight="30">
+    <Label Name="Caption" StyleClasses="OrbitraHelmSection" HorizontalExpand="True" ClipText="True"/>
+    <Button Name="ZoomOut" Text="−" SetWidth="30" StyleClasses="OrbitraHelmKey" ToolTip="{Loc 'orbitra-helm-zoom-out'}"/>
+    <Label Name="Range" MinWidth="52" Align="Center" StyleClasses="OrbitraHelmCaption" ToolTip="{Loc 'orbitra-helm-range'}"/>
+    <Button Name="ZoomIn" Text="+" SetWidth="30" StyleClasses="OrbitraHelmKey" ToolTip="{Loc 'orbitra-helm-zoom-in'}"/>
+</BoxContainer>
