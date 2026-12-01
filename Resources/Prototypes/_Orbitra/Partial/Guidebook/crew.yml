@@ -6,6 +6,7 @@
 - type: !PartialOnly guideEntry
   id: Salvage
   children:
+  - OrbitraGuideExpeditions
   - OrbitraGuideLavaland
 
 - type: !PartialOnly guideEntry
