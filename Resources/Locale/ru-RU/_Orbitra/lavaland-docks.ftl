@@ -1,5 +1,5 @@
-ent-OrbitraLavalandStationDock = стыковочный шлюз шахтёрского шаттла
-    .desc = Соединяет причал с шахтёрским шаттлом.
+ent-OrbitraLavalandStationDock = стыковочный шлюз экспедиции
+    .desc = Укреплённый шлюз для посадки экипажа и погрузки ящиков.
     .suffix = Станция
 ent-OrbitraLavalandOutpostDock = { ent-OrbitraLavalandStationDock }
     .desc = { ent-OrbitraLavalandStationDock.desc }
@@ -7,5 +7,5 @@ ent-OrbitraLavalandOutpostDock = { ent-OrbitraLavalandStationDock }
 ent-OrbitraLavalandFerryDock = { ent-OrbitraLavalandStationDock }
     .desc = { ent-OrbitraLavalandStationDock.desc }
     .suffix = Шаттл
-ent-OrbitraLavalandReturnSign = указатель обратного рейса
-    .desc = Шахтёрский шаттл стыкуется у северного шлюза. Терминал рядом с ним вызывает рейс до станции.
+ent-OrbitraLavalandReturnSign = указатель посадочной площадки
+    .desc = Посадочная площадка находится за северным шлюзом. С терминала рядом с ним можно запросить эвакуацию по каналу «Снабжение».

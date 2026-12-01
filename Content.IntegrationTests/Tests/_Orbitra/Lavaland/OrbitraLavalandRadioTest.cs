@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._Orbitra.Lavaland;
@@ -22,16 +23,16 @@ public sealed class OrbitraLavalandRadioTest : GameTest
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
 
     [Test]
-    public async Task FerryWarningsAndCrewReachCargoHeadsetsOnBothMapsOnce()
+    public async Task PickupRequestsAndCrewReachSupplyHeadsetsOnBothMapsOnce()
     {
         var home = await Pair.CreateTestMap();
         var session = ServerSession!;
         var previous = session.AttachedEntity;
         var historyStart = 0;
-        var departure = string.Empty;
+        var pickup = string.Empty;
         var sender = string.Empty;
         var channel = string.Empty;
-        const string StationUplink = "Outpost to station";
+        var rescue = string.Empty;
         const string OutpostDownlink = "Station to outpost";
         const string SameMap = "Both terminals on station";
         const string Passenger = "Passenger headset";
@@ -53,29 +54,42 @@ public sealed class OrbitraLavalandRadioTest : GameTest
                 var ferry = Server.System<OrbitraLavalandFerrySystem>();
                 var radio = Server.System<OrbitraLavalandRadioSystem>();
                 var loc = Server.Resolve<ILocalizationManager>();
-                var dockCoords = new EntityCoordinates(home.Grid, .5f, .5f);
                 maps.SetTile(home.Grid, new Vector2i(0, 1), new Tile(1));
                 maps.SetTile(home.Grid, new Vector2i(1, 1), new Tile(1));
                 var telecom = SEntMan.SpawnAttachedTo("TelecomServerFilled", new EntityCoordinates(home.Grid, 1.5f, 1.5f));
                 SComp<ApcPowerReceiverComponent>(telecom).NeedsPower = false;
-                SEntMan.SpawnAttachedTo("OrbitraLavalandStationDock", dockCoords);
                 station = SEntMan.SpawnAttachedTo("OrbitraLavalandStationTerminal", terminalCoords);
                 listener = SSpawnAtPosition("MobHuman", terminalCoords);
                 Server.PlayerMan.SetAttachedEntity(session, listener);
                 var headset = SSpawnAtPosition("ClothingHeadsetCargo", terminalCoords);
                 Assert.That(inventory.TryEquip(listener, headset, "ears", force: true), Is.True);
-                Assert.That(ferry.TryInitializeStation(home.Grid), Is.True);
-                ferry.Request(station, listener);
+                var ship = maps.CreateGridEntity(home.MapId);
+                maps.SetTile(ship, Vector2i.Zero, home.Tile.Tile);
+                xform.SetWorldPosition(ship, new Vector2(100, 100));
+                ferry.RegisterExpedition(home.Grid, home.Grid, ship);
+                var dispatch = (station, SComp<OrbitraLavalandTerminalComponent>(station));
+                var state = ferry.GetState(dispatch);
+                Assert.That(state.Location, Is.EqualTo(LavalandShipLocation.StationSpace));
+                Assert.That(state.ShipPosition, Is.EqualTo(new Vector2i(100, 100)));
+                var homePosition = xform.GetWorldPosition(station).Floored();
+                Assert.That(state.HomePosition, Is.EqualTo(homePosition));
+                var duplicate = SEntMan.SpawnAttachedTo("OrbitraLavalandStationTerminal", terminalCoords);
+                Assert.That(ferry.TryRequestPickup((duplicate, SComp<OrbitraLavalandTerminalComponent>(duplicate)), listener), Is.False);
+                Assert.That(ferry.TryRequestPickup(dispatch, listener), Is.True);
+                Assert.That(ferry.TryRequestPickup(dispatch, listener), Is.False);
+                Assert.That(ferry.TryGetLandingSurface(home.Grid, out _, out _), Is.False);
+                Assert.That(ferry.TryGetLandingSurface(home.Grid, out _, out _, create: true), Is.True);
                 Assert.That(ferry.TryGetRoute(out var route), Is.True);
-                Assert.That(route!.Status, Is.EqualTo(LavalandFerryStatus.Boarding));
-                outpost = route.OutpostTerminal!.Value;
+                outpost = route!.OutpostTerminal!.Value;
                 var outpostCoords = SComp<TransformComponent>(outpost).Coordinates;
                 Assert.That(SComp<TransformComponent>(outpost).MapID, Is.Not.EqualTo(home.MapId));
-                departure = loc.GetString("orbitra-lavaland-warning-station", ("seconds", 10));
+                pickup = loc.GetString("orbitra-lavaland-pickup-station", ("x", homePosition.X), ("y", homePosition.Y));
                 sender = SComp<MetaDataComponent>(station).EntityName;
                 channel = loc.GetString("chat-radio-supply");
 
-                radio.Broadcast(outpost, StationUplink);
+                var stranded = SSpawnAtPosition("MobHuman", outpostCoords);
+                Assert.That(ferry.TryRequestPickup((outpost, SComp<OrbitraLavalandTerminalComponent>(outpost)), stranded), Is.True);
+                rescue = loc.GetString("orbitra-lavaland-pickup-outpost", ("x", 9), ("y", 28));
                 xform.SetCoordinates(listener, outpostCoords);
                 radio.Broadcast(station, OutpostDownlink);
             });
@@ -122,7 +136,7 @@ public sealed class OrbitraLavalandRadioTest : GameTest
             {
                 var history = Client.Resolve<IUserInterfaceManager>().GetUIController<ChatUIController>().History;
                 var messages = history.Skip(historyStart).Select(entry => entry.Msg).ToArray();
-                foreach (var text in new[] { departure, StationUplink, OutpostDownlink, SameMap })
+                foreach (var text in new[] { pickup, rescue, OutpostDownlink, SameMap })
                 {
                     var received = messages.Where(msg => msg.Message == text).ToArray();
                     Assert.That(received, Has.Length.EqualTo(1), text);

@@ -1,0 +1,28 @@
+ICR Chisel
+
+Карта expedition.yml адаптирована из проекта Frontier Station 14.
+Автор планировки — Blackszedows. Сопровождающий исходной карты — erhardsteinhauer.
+Исходная карта: https://github.com/new-frontiers-14/frontier-station-14/blob/5be37d18c2b620b2e22cf5bfa9585528d6dfcff3/Resources/Maps/_NF/Shuttles/chisel.yml
+Лицензия исходной версии: https://github.com/new-frontiers-14/frontier-station-14/blob/5be37d18c2b620b2e22cf5bfa9585528d6dfcff3/LICENSE.TXT
+
+MIT License
+
+Copyright (c) 2017-2024 New Frontiers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -42,6 +42,12 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
     private readonly MetaDataSystem _metaData;
     private readonly SharedMapSystem _map;
 
+    // Orbitra added start: владелец задачи убирает недостроенную карту при отказе.
+    internal int? OrbitraLayoutSeed { get; init; }
+    private bool OrbitraPersistent => OrbitraLayoutSeed.HasValue;
+    internal EntityUid? GeneratedMap { get; private set; }
+    // Orbitra added end
+
     public readonly EntityUid Station;
     public readonly EntityUid? CoordinatesDisk;
     private readonly SalvageMissionParams _missionParams;
@@ -85,26 +91,32 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
     {
         _sawmill.Debug("salvage", $"Spawning salvage mission with seed {_missionParams.Seed}");
         var mapUid = _map.CreateMap(out var mapId, runMapInit: false);
+        GeneratedMap = mapUid; // Orbitra-Edit: сохраняем карту до первой операции, которая может прерваться.
         MetaDataComponent? metadata = null;
         var grid = _entManager.EnsureComponent<MapGridComponent>(mapUid);
         var random = new RobustRandom();
         random.SetSeed(_missionParams.Seed);
-        var destComp = _entManager.AddComponent<FTLDestinationComponent>(mapUid);
-        destComp.BeaconsOnly = true;
-        destComp.RequireCoordinateDisk = true;
-        destComp.Enabled = true;
+        // Orbitra edit start: постоянная поверхность доступна только через физический рейс.
         _metaData.SetEntityName(
             mapUid,
             _entManager.System<SharedSalvageSystem>().GetFTLName(_prototypeManager.Index(SalvageSystem.PlanetNames), _missionParams.Seed));
-        _entManager.AddComponent<FTLBeaconComponent>(mapUid);
-
-        // Saving the mission mapUid to a CD is made optional, in case one is somehow made in a process without a CD entity
-        if (CoordinatesDisk.HasValue)
+        if (!OrbitraPersistent)
         {
-            var cd = _entManager.EnsureComponent<ShuttleDestinationCoordinatesComponent>(CoordinatesDisk.Value);
-            cd.Destination = mapUid;
-            _entManager.Dirty(CoordinatesDisk.Value, cd);
+            var destComp = _entManager.AddComponent<FTLDestinationComponent>(mapUid);
+            destComp.BeaconsOnly = true;
+            destComp.RequireCoordinateDisk = true;
+            destComp.Enabled = true;
+            _entManager.AddComponent<FTLBeaconComponent>(mapUid);
+
+            // Срочную миссию можно создать без диска.
+            if (CoordinatesDisk.HasValue)
+            {
+                var cd = _entManager.EnsureComponent<ShuttleDestinationCoordinatesComponent>(CoordinatesDisk.Value);
+                cd.Destination = mapUid;
+                _entManager.Dirty(CoordinatesDisk.Value, cd);
+            }
         }
+        // Orbitra edit end
 
         // Setup mission configs
         // As we go through the config the rating will deplete so we'll go for most important to least important.
@@ -150,16 +162,23 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         _map.SetPaused(mapUid, true);
 
         // Setup expedition
-        var expedition = _entManager.AddComponent<SalvageExpeditionComponent>(mapUid);
-        expedition.Station = Station;
-        expedition.EndTime = _timing.CurTime + mission.Duration;
-        expedition.MissionParams = _missionParams;
+        // Orbitra edit start: таймер, музыка и автоэвакуация принадлежат срочным миссиям.
+        SalvageExpeditionComponent? expedition = null;
+        if (!OrbitraPersistent)
+        {
+            expedition = _entManager.AddComponent<SalvageExpeditionComponent>(mapUid);
+            expedition.Station = Station;
+            expedition.EndTime = _timing.CurTime + mission.Duration;
+            expedition.MissionParams = _missionParams;
+        }
+        // Orbitra edit end
 
         var landingPadRadius = 24;
         var minDungeonOffset = landingPadRadius + 4;
 
         // We'll use the dungeon rotation as the spawn angle
-        var dungeonRotation = _dungeon.GetDungeonRotation(_missionParams.Seed);
+        var dungeonSeed = OrbitraLayoutSeed ?? _missionParams.Seed; // Orbitra-Edit: при повторной генерации меняется только план руин.
+        var dungeonRotation = _dungeon.GetDungeonRotation(dungeonSeed); // Orbitra-Edit
 
         var maxDungeonOffset = minDungeonOffset + 12;
         var dungeonOffsetDistance = minDungeonOffset + (maxDungeonOffset - minDungeonOffset) * random.NextFloat();
@@ -168,17 +187,17 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         var dungeonMod = _prototypeManager.Index<SalvageDungeonModPrototype>(mission.Dungeon);
         var dungeonConfig = _prototypeManager.Index(dungeonMod.Proto);
         var dungeons = await WaitAsyncTask(_dungeon.GenerateDungeonAsync(dungeonConfig, mapUid, grid, (Vector2i)dungeonOffset,
-            _missionParams.Seed));
+            dungeonSeed)); // Orbitra-Edit
 
-        var dungeon = dungeons.First();
-
-        // Aborty
-        if (dungeon.Rooms.Count == 0)
-        {
+        // Orbitra edit start: отменённая генерация тоже может вернуть пустой список.
+        if (dungeons.Count == 0 || dungeons[0].Rooms.Count == 0)
             return false;
-        }
 
-        expedition.DungeonLocation = dungeonOffset;
+        var dungeon = dungeons[0];
+        // Orbitra edit end
+
+        if (expedition != null) // Orbitra-Edit
+            expedition.DungeonLocation = dungeonOffset;
 
         List<Vector2i> reservedTiles = new();
 

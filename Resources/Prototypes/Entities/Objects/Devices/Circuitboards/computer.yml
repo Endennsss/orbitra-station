@@ -213,13 +213,15 @@
 - type: entity
   parent: BaseComputerCircuitboard
   id: SalvageExpeditionsComputerCircuitboard
-  name: salvage expeditions computer board
-  description: A computer printed circuit board for a salvage expeditions computer.
+  # Orbitra edit start
+  name: expedition helm board
+  description: A pilot console board with a planetary survey receiver.
+  # Orbitra edit end
   components:
     - type: Sprite
       state: cpu_supply
     - type: ComputerBoard
-      prototype: ComputerSalvageExpedition
+      prototype: OrbitraExpeditionPilotConsole # Orbitra-Edit
     - type: StealTarget
       stealGroup:
       - SalvageExpeditionsComputerCircuitboard

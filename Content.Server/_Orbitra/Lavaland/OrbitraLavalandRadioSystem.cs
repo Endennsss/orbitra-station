@@ -4,7 +4,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._Orbitra.Lavaland;
 
-/// <summary>Передаёт сводки терминалов шахтёрского шаттла по каналу снабжения.</summary>
+/// <summary>Передаёт сводки экспедиции и запросы эвакуации по каналу снабжения.</summary>
 public sealed partial class OrbitraLavalandRadioSystem : EntitySystem
 {
     [Dependency] private RadioSystem _radio = default!;

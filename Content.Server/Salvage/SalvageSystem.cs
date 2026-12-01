@@ -60,7 +60,7 @@ namespace Content.Server.Salvage
 
         public override void Update(float frameTime)
         {
-            UpdateExpeditions();
+            // Orbitra-Edit: вместо списка временных миссий станция ведёт каталог сигналов.
             UpdateMagnet();
             UpdateRunner();
         }

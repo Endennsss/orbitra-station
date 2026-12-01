@@ -1,6 +1,4 @@
 using Content.Shared._Orbitra.Lavaland;
-using Content.Shared.ActionBlocker;
-using Content.Shared.Ghost.Components;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Orbitra.Lavaland;
@@ -9,7 +7,6 @@ namespace Content.Server._Orbitra.Lavaland;
 public sealed partial class OrbitraLavalandTerminalSystem : EntitySystem
 {
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private ActionBlockerSystem _action = default!;
     [Dependency] private OrbitraLavalandFerrySystem _ferry = default!;
     [Dependency] private IGameTiming _timing = default!;
 
@@ -32,11 +29,8 @@ public sealed partial class OrbitraLavalandTerminalSystem : EntitySystem
 
     private void OnRequest(Entity<OrbitraLavalandTerminalComponent> ent, ref OrbitraLavalandRequestMessage args)
     {
-        if (HasComp<GhostComponent>(args.Actor) || !_action.CanInteract(args.Actor, ent))
-            return;
-
-        _ferry.Request(ent, args.Actor);
-        Publish(ent);
+        if (_ferry.TryRequestPickup(ent, args.Actor))
+            Publish(ent);
     }
 
     public override void Update(float frameTime)
@@ -47,15 +41,15 @@ public sealed partial class OrbitraLavalandTerminalSystem : EntitySystem
 
         _nextRefresh = _timing.CurTime + TimeSpan.FromSeconds(0.5);
         var terminals = EntityQueryEnumerator<OrbitraLavalandTerminalComponent>();
-        while (terminals.MoveNext(out var uid, out _))
+        while (terminals.MoveNext(out var uid, out var terminal))
         {
             if (_ui.IsUiOpen(uid, OrbitraLavalandUiKey.Key))
-                Publish(uid);
+                Publish((uid, terminal));
         }
     }
 
-    private void Publish(EntityUid uid)
+    private void Publish(Entity<OrbitraLavalandTerminalComponent> terminal)
     {
-        _ui.SetUiState(uid, OrbitraLavalandUiKey.Key, _ferry.GetState(uid));
+        _ui.SetUiState(terminal.Owner, OrbitraLavalandUiKey.Key, _ferry.GetState(terminal));
     }
 }

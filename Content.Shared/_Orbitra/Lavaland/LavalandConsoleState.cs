@@ -10,25 +10,13 @@ public enum LavalandSide : byte
 }
 
 [Serializable, NetSerializable]
-public enum LavalandFerryStatus : byte
+public enum LavalandShipLocation : byte
 {
-    Preparing,
-    Docked,
-    Boarding,
-    Transit,
-    Blocked,
-    Unavailable,
-}
-
-[Serializable, NetSerializable]
-public enum LavalandBlockReason : byte
-{
-    None,
-    Occupied,
-    Obstructed,
-    MissingDock,
-    Undocked,
-    SurfaceUnavailable,
+    Unknown,
+    CargoDock,
+    StationSpace,
+    Lavaland,
+    Away,
 }
 
 [Serializable, NetSerializable]
@@ -40,22 +28,18 @@ public enum OrbitraLavalandUiKey : byte
 [Serializable, NetSerializable]
 public sealed class OrbitraLavalandRequestMessage : BoundUserInterfaceMessage;
 
-/// <summary>Абсолютный игровой срок позволяет клиенту отсчитывать секунды между сменами состояния рейса.</summary>
 [Serializable, NetSerializable]
-public sealed class LavalandConsoleState(LavalandFerryStatus status, LavalandSide location,
-    LavalandSide destination, TimeSpan? deadline, bool canRequest,
-    LavalandBlockReason blockReason = LavalandBlockReason.None) : BoundUserInterfaceState
+public sealed class LavalandConsoleState(LavalandShipLocation location, Vector2i? homePosition,
+    Vector2i? shipPosition, bool canRequest) : BoundUserInterfaceState
 {
-    public readonly LavalandFerryStatus Status = status;
-    public readonly LavalandSide Location = location;
-    public readonly LavalandSide Destination = destination;
-    public readonly TimeSpan? Deadline = deadline;
+    public readonly LavalandShipLocation Location = location;
+    public readonly Vector2i? HomePosition = homePosition;
+    public readonly Vector2i? ShipPosition = shipPosition;
     public readonly bool CanRequest = canRequest;
-    public readonly LavalandBlockReason BlockReason = blockReason;
 
     public override bool Equals(object? obj) => obj is LavalandConsoleState other &&
-        Status == other.Status && Location == other.Location && Destination == other.Destination &&
-        Deadline == other.Deadline && CanRequest == other.CanRequest && BlockReason == other.BlockReason;
+        Location == other.Location && HomePosition == other.HomePosition &&
+        ShipPosition == other.ShipPosition && CanRequest == other.CanRequest;
 
-    public override int GetHashCode() => HashCode.Combine(Status, Location, Destination, Deadline, CanRequest, BlockReason);
+    public override int GetHashCode() => HashCode.Combine(Location, HomePosition, ShipPosition, CanRequest);
 }

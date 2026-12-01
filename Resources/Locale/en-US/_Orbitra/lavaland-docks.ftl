@@ -1,5 +1,5 @@
-ent-OrbitraLavalandStationDock = mining ferry docking airlock
-    .desc = Connects the mining ferry to its berth.
+ent-OrbitraLavalandStationDock = expedition docking airlock
+    .desc = A reinforced airlock for loading crew and cargo.
     .suffix = Station
 ent-OrbitraLavalandOutpostDock = { ent-OrbitraLavalandStationDock }
     .desc = { ent-OrbitraLavalandStationDock.desc }
@@ -7,5 +7,5 @@ ent-OrbitraLavalandOutpostDock = { ent-OrbitraLavalandStationDock }
 ent-OrbitraLavalandFerryDock = { ent-OrbitraLavalandStationDock }
     .desc = { ent-OrbitraLavalandStationDock.desc }
     .suffix = Shuttle
-ent-OrbitraLavalandReturnSign = station ferry sign
-    .desc = The northern airlock leads to the mining ferry. Use the terminal next to it to call the return flight.
+ent-OrbitraLavalandReturnSign = expedition landing area sign
+    .desc = The landing area lies beyond the north airlock. Use the terminal to request pickup on Supply.

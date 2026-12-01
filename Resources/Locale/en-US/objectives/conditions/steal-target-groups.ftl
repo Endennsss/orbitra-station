@@ -39,7 +39,8 @@ steal-target-groups-clothing-headset-alt-medical = chief medical officer's over-
 steal-target-groups-research-and-development-server-machine-circuitboard = R&D server machine board
 steal-target-groups-fire-axe = fireaxe
 steal-target-groups-ame-part-flatpack =  AME flatpack
-steal-target-groups-salvage-expeditions-computer-circuitboard = salvage expeditions computer board
+# Orbitra-Edit
+steal-target-groups-salvage-expeditions-computer-circuitboard = expedition helm board
 steal-target-groups-cargo-shuttle-console-circuitboard = cargo shuttle console board
 steal-target-groups-bible = bible
 steal-target-groups-clothing-neck-goldmedal = gold medal of crewmanship

@@ -1039,38 +1039,7 @@
     energy: 4.0
     color: "#b89f25"
 
-- type: entity
-  id: ComputerSalvageExpedition
-  parent: BaseComputerAiAccess
-  name: salvage expeditions computer
-  description: Used to accept salvage missions, if you're tough enough.
-  components:
-  - type: ComputerVisuals
-    stateScreen: mining
-    stateKeys: tech_key
-  - type: Appearance
-  - type: SalvageExpeditionConsole
-  - type: ActivatableUI
-    key: enum.SalvageConsoleUiKey.Expedition
-  - type: ActivatableUIRequiresPower
-  - type: UserInterface
-    interfaces:
-      enum.SalvageConsoleUiKey.Expedition:
-        type: SalvageExpeditionConsoleBoundUserInterface
-      enum.WiresUiKey.Key:
-        type: WiresBoundUserInterface
-  - type: Computer
-    board: SalvageExpeditionsComputerCircuitboard
-  - type: PointLight
-    radius: 1.5
-    energy: 4.0
-    color: "#b89f25"
-  - type: AccessReader
-    access: [["Salvage"]]
-  - type: StealTarget
-    stealGroup:
-    - SalvageExpeditionsComputerCircuitboard
-
+# Orbitra-Edit: экспедициями управляют с бортовой консоли OrbitraExpeditionPilotConsole.
 - type: entity
   parent: BaseComputer
   id: ComputerSurveillanceCameraMonitor

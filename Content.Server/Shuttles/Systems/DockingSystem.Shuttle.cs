@@ -48,8 +48,7 @@ public sealed partial class DockingSystem
         bool isMap,
         out Matrix3x2 matty,
         out Box2 shuttleDockedAABB,
-        out Angle gridRotation,
-        bool allowDepartingDock = false) // Orbitra-Edit
+        out Angle gridRotation)
     {
         shuttleDockedAABB = Box2.UnitCentered;
         gridRotation = Angle.Zero;
@@ -58,7 +57,7 @@ public sealed partial class DockingSystem
         var shuttleDockXform = Transform(shuttleDockUid);
         var gridDockXform = Transform(gridDockUid);
 
-        if ((shuttleDock.Docked && !allowDepartingDock) || // Orbitra-Edit: маршрут проверяет место посадки до отстыковки.
+        if (shuttleDock.Docked ||
             gridDock.Docked ||
             !shuttleDockXform.Anchored ||
             !gridDockXform.Anchored)
@@ -160,8 +159,7 @@ public sealed partial class DockingSystem
         EntityUid shuttleUid,
         EntityUid targetGrid,
         List<Entity<DockingComponent>> shuttleDocks,
-        List<Entity<DockingComponent>> gridDocks,
-        bool allowDepartingDock = false) // Orbitra-Edit
+        List<Entity<DockingComponent>> gridDocks)
     {
         var validDockConfigs = new List<DockingConfig>();
 
@@ -196,8 +194,7 @@ public sealed partial class DockingSystem
                             isMap,
                             out var matty,
                             out var dockedAABB,
-                            out var targetAngle,
-                            allowDepartingDock)) // Orbitra-Edit
+                            out var targetAngle))
                     {
                         continue;
                     }

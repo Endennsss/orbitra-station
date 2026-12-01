@@ -32,8 +32,10 @@ ent-CargoBountyComputerCircuitboard = Консоль запросов (конс�
     .desc = Консольная плата для консоли запросов.
 ent-SalvageJobBoardComputerCircuitboard = Доска заданий по утилизации (консольная плата)
     .desc = Консольная плата для доски заданий по утилизации.
-ent-SalvageExpeditionsComputerCircuitboard = Консоль утилизаторских экспедиций (консольная плата)
-    .desc = Консольная плата для консоли утилизаторских экспедиций.
+# Orbitra edit start
+ent-SalvageExpeditionsComputerCircuitboard = плата штурвала экспедиционного шаттла
+    .desc = На плате рядом с навигационной схемой распаян приёмник дальних сигналов.
+# Orbitra edit end
 ent-CargoShuttleConsoleCircuitboard = Консоль управления грузовым шаттлом (консольная плата)
     .desc = Консольная плата для консоли управления грузовым шаттлом.
 ent-SurveillanceCameraMonitorCircuitboard = Монитор камер наблюдения (консольная плата)

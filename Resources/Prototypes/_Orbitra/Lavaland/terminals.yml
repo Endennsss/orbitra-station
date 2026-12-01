@@ -2,8 +2,8 @@
   parent: BaseStructure
   abstract: true
   id: OrbitraLavalandTerminalBase
-  name: mining ferry terminal
-  description: Dispatches the mining ferry between cargo and the Lavaland outpost.
+  name: expedition dispatch terminal
+  description: Tracks the expedition ship and sends pickup requests on the Supply channel.
   components:
   - type: TelecomExempt
   - type: Sprite

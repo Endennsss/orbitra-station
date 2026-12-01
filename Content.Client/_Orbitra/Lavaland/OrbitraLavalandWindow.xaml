@@ -1,7 +1,7 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       xmlns:orbitra="clr-namespace:Content.Client._Orbitra.UserInterface"
-                      Title="{Loc 'orbitra-lavaland-terminal-title'}" MinSize="320 205" SetSize="385 235">
+                      Title="{Loc 'orbitra-lavaland-terminal-title'}" MinSize="335 215" SetSize="395 245">
     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8">
         <PanelContainer StyleClasses="OrbitraWindowHeader" HorizontalExpand="True">
             <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
@@ -9,10 +9,10 @@
                 <RichTextLabel Name="Location" StyleClasses="LabelHeading" HorizontalExpand="True"/>
             </BoxContainer>
         </PanelContainer>
-        <RichTextLabel Name="Status" HorizontalExpand="True"/>
-        <Label Name="Countdown" Access="Internal" Visible="False"/>
+        <Label Name="Home" Access="Internal"/>
+        <RichTextLabel Name="Instructions" HorizontalExpand="True"/>
         <Control VerticalExpand="True"/>
         <orbitra:OrbitraButton Name="RequestButton" Access="Internal" HorizontalExpand="True" Disabled="True"
-                               Text="{Loc 'orbitra-lavaland-call'}"/>
+                               Text="{Loc 'orbitra-lavaland-request-pickup'}"/>
     </BoxContainer>
 </controls:FancyWindow>

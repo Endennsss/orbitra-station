@@ -1185,3 +1185,5 @@ PlushieArachind: PlushieArachnid
 
 # Orbitra-Edit - удалены косметические зоны пыли
 OrbitraAmbientDustZone: null
+
+ComputerSalvageExpedition: null # Orbitra-Edit: маршрут выбирают на борту экспедиционного шаттла.

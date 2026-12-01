@@ -74,7 +74,8 @@ steal-target-groups-fire-axe = пожарный топор
 
 steal-target-groups-ame-part-flatpack =  упаковка ДАМ
 
-steal-target-groups-salvage-expeditions-computer-circuitboard = плата консоли утилизаторских экспедиций
+# Orbitra-Edit
+steal-target-groups-salvage-expeditions-computer-circuitboard = плата штурвала экспедиционного шаттла
 
 steal-target-groups-cargo-shuttle-console-circuitboard = плата консоли управления грузовым шаттлом
 

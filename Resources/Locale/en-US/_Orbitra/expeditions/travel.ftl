@@ -1,0 +1,9 @@
+orbitra-expedition-travel-busy = A flight maneuver is already in progress.
+orbitra-expedition-travel-unavailable = Flight control cannot establish a route from here.
+orbitra-expedition-travel-preparing = Surface mapping in progress. Try landing again shortly.
+orbitra-expedition-travel-range = Move within 110 m of the orbital marker.
+orbitra-expedition-travel-speed = Reduce speed to 5 m/s or less.
+orbitra-expedition-travel-docked = Undock before starting the maneuver.
+orbitra-expedition-travel-obstructed = The flight corridor is obstructed. Clear the destination before trying again.
+orbitra-expedition-travel-use-pilot = The expedition ship uses thrusters in space and flight controls for landing and takeoff.
+orbitra-expedition-travel-disembarked = A crewmember disembarked. Request takeoff again to confirm departure.

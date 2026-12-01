@@ -1,0 +1,43 @@
+- type: entity
+  id: OrbitraExpeditionPilotConsole
+  parent: ComputerShuttle
+  name: expedition helm
+  description: A pilot console displaying charted planets and surface approach data.
+  components:
+  - type: OrbitraExpeditionConsole
+  - type: Computer
+    board: SalvageExpeditionsComputerCircuitboard
+  - type: StealTarget
+    stealGroup:
+    - SalvageExpeditionsComputerCircuitboard
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideExpeditions
+    - ShuttleCraft
+
+- type: entity
+  id: OrbitraExpeditionStationDock
+  parent: AirlockGlassShuttle
+  name: expedition docking airlock
+  description: Blue markings identify the expedition shuttle berth.
+  components:
+  - type: OrbitraExpeditionBerth
+  - type: Sprite
+    color: "#B3DAFF"
+  - type: GuideHelp
+    guides:
+    - OrbitraGuideExpeditions
+
+- type: entity
+  id: OrbitraExpeditionSign
+  parent: SignShipDock
+  name: expedition shuttle sign
+  description: A blue shuttle marks the way to the planetary survey ship.
+  components:
+  - type: Sprite
+    color: "#85D4FF"
+
+- type: guideEntry
+  id: OrbitraGuideExpeditions
+  name: guide-entry-orbitra-expeditions
+  text: /ServerInfo/Guidebook/_Orbitra/Expeditions/Flight.xml

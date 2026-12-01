@@ -24,6 +24,7 @@ public sealed partial class OrbitraLavalandSurfaceSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
 
     private static readonly ProtoId<BiomeTemplatePrototype> LavaBiome = "Lava";
+    internal static readonly Box2 LandingPad = new(-3, 16, 21, 40);
     private static readonly Vector2i Exit = new(13, 10);
     private static readonly Vector2i Trailhead = new(35, 10);
     private static readonly string[] Ruins = ["crasheddropship", "generator_scrapyard", "miner_tomb", "wrecked_outpost"];
@@ -53,7 +54,7 @@ public sealed partial class OrbitraLavalandSurfaceSystem : EntitySystem
 
             // Резервируем базальт до первого визита, пока биом ещё не разместил лаву и камни.
             Reserve(surface, station.Value.Comp.LocalAABB.Enlarged(2));
-            Reserve(surface, new Box2(-9, 14, 28, 38));
+            Reserve(surface, new Box2(-9, 14, 28, 38).Union(LandingPad));
             Reserve(surface, new Box2(Exit - 16, Exit + 17));
             Trail(surface, Exit, Trailhead);
             Vein(surface, new Vector2i(30, 13), "WallRockTin");

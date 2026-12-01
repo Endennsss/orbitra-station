@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/29/2026 11:32:55
-  entityCount: 11855
+  entityCount: 11854 # Orbitra-Edit
 maps:
 - 27
 grids:
@@ -33981,14 +33981,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 4.5,9.5
-- proto: ComputerSalvageExpedition
-  entities:
-  - uid: 6399
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: -10.5,35.5
 - proto: ComputerSalvageJobBoard
   entities:
   - uid: 6401

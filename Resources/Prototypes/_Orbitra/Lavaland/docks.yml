@@ -1,17 +1,19 @@
 - type: entity
   parent: AirlockGlassShuttle
   id: OrbitraLavalandStationDock
-  name: mining ferry docking airlock
-  description: Connects the mining ferry to its berth.
+  name: expedition docking airlock
+  description: A reinforced airlock for loading crew and cargo.
   suffix: Station
   components:
   - type: OrbitraLavalandReservedDock
+  - type: OrbitraExpeditionBerth
+    fallback: true
 
 - type: entity
   parent: AirlockGlassShuttle
   id: OrbitraLavalandOutpostDock
-  name: mining ferry docking airlock
-  description: Connects the mining ferry to its berth.
+  name: expedition docking airlock
+  description: A reinforced airlock for loading crew and cargo.
   suffix: Outpost
   components:
   - type: OrbitraLavalandReservedDock
@@ -19,8 +21,8 @@
 - type: entity
   parent: AirlockShuttle
   id: OrbitraLavalandFerryDock
-  name: mining ferry docking airlock
-  description: Connects the mining ferry to its berth.
+  name: expedition docking airlock
+  description: A reinforced airlock for loading crew and cargo.
   suffix: Shuttle
   components:
   - type: OrbitraLavalandReservedDock
@@ -28,5 +30,5 @@
 - type: entity
   parent: SignShipDock
   id: OrbitraLavalandReturnSign
-  name: station ferry sign
-  description: The northern airlock leads to the mining ferry. Use the terminal next to it to call the return flight.
+  name: expedition landing area sign
+  description: The landing area lies beyond the north airlock. Use the terminal to request pickup on Supply.

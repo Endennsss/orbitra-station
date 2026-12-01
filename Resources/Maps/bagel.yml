@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/06/2026 05:35:29
-  entityCount: 26424 # Orbitra-Edit
+  entityCount: 26480 # Orbitra-Edit
 maps:
 - 943
 grids:
@@ -454,7 +454,7 @@ entities:
           version: 7
         4,-1:
           ind: 4,-1
-          tiles: fQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH0AAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfQAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB9AAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfQAAAAAAAH0AAAAAAgB9AAAAAAEAfQAAAAAAAH0AAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH0AAAAAAgB9AAAAAAAAfQAAAAABAH0AAAAAAQB9AAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB9AAAAAAAAfQAAAAABAH0AAAAAAAB9AAAAAAIAfQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== # Orbitra-Edit
+          tiles: fQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH0AAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfQAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB9AAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfQAAAAAAAH0AAAAAAgB9AAAAAAEAfQAAAAAAAH0AAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH0AAAAAAgB9AAAAAAAAfQAAAAABAH0AAAAAAQB9AAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB9AAAAAAAAfQAAAAABAH0AAAAAAAB9AAAAAAIAfQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAADwAAAAAAAA8AAAAAAAAPAAAAAAAADwAAAAAAAA8AAAAAAAAPAAAAAAAADwAAAAAAAA8AAAAAAAAPAAAAAAAADwAAAAAAAA8AAAAAAAAPAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAA8AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAAAAAPAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAADwAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAA8AAAAAAAAfgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAH4AAAAAAAB+AAAAAAAAPAAAAAAAAH4AAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== # Orbitra-Edit
           version: 7
         5,-3:
           ind: 5,-3
@@ -3390,6 +3390,26 @@ entities:
             1: 17236
           14,14:
             1: 835
+          # Orbitra added start
+          16,-2:
+            0: 34816
+          # Orbitra added end
+          # Orbitra added start
+          16,-1:
+            0: 34952
+          # Orbitra added end
+          # Orbitra added start
+          17,-2:
+            0: 3840
+          # Orbitra added end
+          # Orbitra added start
+          18,-2:
+            0: 3840
+          # Orbitra added end
+          # Orbitra added start
+          19,-2:
+            0: 1792
+          # Orbitra added end
         chunkSize: 4
     - type: OccluderTree
     - type: Shuttle
@@ -71042,14 +71062,6 @@ entities:
       parent: 60
       rot: 1.5707963267948966 rad
       pos: -44.5,5.5
-- proto: ComputerSalvageExpedition
-  entities:
-  - uid: 5288
-    components:
-    - type: Transform
-      parent: 60
-      rot: -1.5707963267948966 rad
-      pos: 42.5,-0.5
 - proto: ComputerSalvageJobBoard
   entities:
   - uid: 22153
@@ -168083,11 +168095,6 @@ entities:
     - type: Transform
       parent: 60
       pos: 66.5,-0.5
-  - uid: 26411
-    components:
-    - type: Transform
-      parent: 60
-      pos: 67.5,-0.5
   - uid: 26412
     components:
     - type: Transform
@@ -168103,5 +168110,312 @@ entities:
     - type: Transform
       parent: 60
       pos: 69.5,2.5
+# Orbitra added end
+# Orbitra added start
+- proto: OrbitraExpeditionStationDock
+  entities:
+  - uid: 26427
+    components:
+    - type: Transform
+      parent: 60
+      rot: 1.5707963267948966 rad
+      pos: 79.5,-5.5
+- proto: AirlockMiningGlass
+  entities:
+  - uid: 26428
+    components:
+    - type: Transform
+      parent: 60
+      pos: 67.5,-0.5
+- proto: WallShuttle
+  entities:
+  - uid: 26429
+    components:
+    - type: Transform
+      parent: 60
+      pos: 66.5,-5.5
+  - uid: 26433
+    components:
+    - type: Transform
+      parent: 60
+      pos: 66.5,-1.5
+  - uid: 26437
+    components:
+    - type: Transform
+      parent: 60
+      pos: 68.5,-3.5
+  - uid: 26441
+    components:
+    - type: Transform
+      parent: 60
+      pos: 69.5,-4.5
+  - uid: 26445
+    components:
+    - type: Transform
+      parent: 60
+      pos: 71.5,-4.5
+  - uid: 26449
+    components:
+    - type: Transform
+      parent: 60
+      pos: 73.5,-4.5
+  - uid: 26453
+    components:
+    - type: Transform
+      parent: 60
+      pos: 75.5,-4.5
+  - uid: 26457
+    components:
+    - type: Transform
+      parent: 60
+      pos: 77.5,-4.5
+  - uid: 26461
+    components:
+    - type: Transform
+      parent: 60
+      pos: 79.5,-4.5
+- proto: ShuttleWindow
+  entities:
+  - uid: 26430
+    components:
+    - type: Transform
+      parent: 60
+      pos: 66.5,-4.5
+  - uid: 26431
+    components:
+    - type: Transform
+      parent: 60
+      pos: 66.5,-3.5
+  - uid: 26432
+    components:
+    - type: Transform
+      parent: 60
+      pos: 66.5,-2.5
+  - uid: 26434
+    components:
+    - type: Transform
+      parent: 60
+      pos: 67.5,-6.5
+  - uid: 26435
+    components:
+    - type: Transform
+      parent: 60
+      pos: 68.5,-6.5
+  - uid: 26436
+    components:
+    - type: Transform
+      parent: 60
+      pos: 68.5,-4.5
+  - uid: 26438
+    components:
+    - type: Transform
+      parent: 60
+      pos: 68.5,-2.5
+  - uid: 26439
+    components:
+    - type: Transform
+      parent: 60
+      pos: 68.5,-1.5
+  - uid: 26440
+    components:
+    - type: Transform
+      parent: 60
+      pos: 69.5,-6.5
+  - uid: 26442
+    components:
+    - type: Transform
+      parent: 60
+      pos: 70.5,-6.5
+  - uid: 26443
+    components:
+    - type: Transform
+      parent: 60
+      pos: 70.5,-4.5
+  - uid: 26444
+    components:
+    - type: Transform
+      parent: 60
+      pos: 71.5,-6.5
+  - uid: 26446
+    components:
+    - type: Transform
+      parent: 60
+      pos: 72.5,-6.5
+  - uid: 26447
+    components:
+    - type: Transform
+      parent: 60
+      pos: 72.5,-4.5
+  - uid: 26448
+    components:
+    - type: Transform
+      parent: 60
+      pos: 73.5,-6.5
+  - uid: 26450
+    components:
+    - type: Transform
+      parent: 60
+      pos: 74.5,-6.5
+  - uid: 26451
+    components:
+    - type: Transform
+      parent: 60
+      pos: 74.5,-4.5
+  - uid: 26452
+    components:
+    - type: Transform
+      parent: 60
+      pos: 75.5,-6.5
+  - uid: 26454
+    components:
+    - type: Transform
+      parent: 60
+      pos: 76.5,-6.5
+  - uid: 26455
+    components:
+    - type: Transform
+      parent: 60
+      pos: 76.5,-4.5
+  - uid: 26456
+    components:
+    - type: Transform
+      parent: 60
+      pos: 77.5,-6.5
+  - uid: 26458
+    components:
+    - type: Transform
+      parent: 60
+      pos: 78.5,-6.5
+  - uid: 26459
+    components:
+    - type: Transform
+      parent: 60
+      pos: 78.5,-4.5
+  - uid: 26460
+    components:
+    - type: Transform
+      parent: 60
+      pos: 79.5,-6.5
+- proto: CableApcExtension
+  entities:
+  - uid: 26462
+    components:
+    - type: Transform
+      parent: 60
+      pos: 67.5,-5.5
+  - uid: 26463
+    components:
+    - type: Transform
+      parent: 60
+      pos: 67.5,-4.5
+  - uid: 26464
+    components:
+    - type: Transform
+      parent: 60
+      pos: 67.5,-3.5
+  - uid: 26465
+    components:
+    - type: Transform
+      parent: 60
+      pos: 67.5,-2.5
+  - uid: 26466
+    components:
+    - type: Transform
+      parent: 60
+      pos: 67.5,-1.5
+  - uid: 26467
+    components:
+    - type: Transform
+      parent: 60
+      pos: 67.5,-0.5
+  - uid: 26468
+    components:
+    - type: Transform
+      parent: 60
+      pos: 67.5,0.5
+  - uid: 26469
+    components:
+    - type: Transform
+      parent: 60
+      pos: 68.5,-5.5
+  - uid: 26470
+    components:
+    - type: Transform
+      parent: 60
+      pos: 69.5,-5.5
+  - uid: 26471
+    components:
+    - type: Transform
+      parent: 60
+      pos: 70.5,-5.5
+  - uid: 26472
+    components:
+    - type: Transform
+      parent: 60
+      pos: 71.5,-5.5
+  - uid: 26473
+    components:
+    - type: Transform
+      parent: 60
+      pos: 72.5,-5.5
+  - uid: 26474
+    components:
+    - type: Transform
+      parent: 60
+      pos: 73.5,-5.5
+  - uid: 26475
+    components:
+    - type: Transform
+      parent: 60
+      pos: 74.5,-5.5
+  - uid: 26476
+    components:
+    - type: Transform
+      parent: 60
+      pos: 75.5,-5.5
+  - uid: 26477
+    components:
+    - type: Transform
+      parent: 60
+      pos: 76.5,-5.5
+  - uid: 26478
+    components:
+    - type: Transform
+      parent: 60
+      pos: 77.5,-5.5
+  - uid: 26479
+    components:
+    - type: Transform
+      parent: 60
+      pos: 78.5,-5.5
+  - uid: 26480
+    components:
+    - type: Transform
+      parent: 60
+      pos: 79.5,-5.5
+- proto: OrbitraExpeditionSign
+  entities:
+  - uid: 26481
+    components:
+    - type: Transform
+      parent: 60
+      pos: 66.5,-1.5
+- proto: PoweredLEDSmallLight
+  entities:
+  - uid: 26482
+    components:
+    - type: Transform
+      parent: 60
+      pos: 67.5,-1.5
+  - uid: 26483
+    components:
+    - type: Transform
+      parent: 60
+      pos: 70.5,-5.5
+  - uid: 26484
+    components:
+    - type: Transform
+      parent: 60
+      pos: 75.5,-5.5
 # Orbitra added end
 ...

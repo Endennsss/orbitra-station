@@ -1,0 +1,9 @@
+orbitra-expedition-travel-busy = Корабль уже выполняет манёвр.
+orbitra-expedition-travel-unavailable = Система управления полётом не может проложить маршрут отсюда.
+orbitra-expedition-travel-preparing = Идёт картографирование поверхности. Повторите запрос на посадку чуть позже.
+orbitra-expedition-travel-range = Подойдите к орбитальной отметке на расстояние до 110 м.
+orbitra-expedition-travel-speed = Снизьте скорость до 5 м/с.
+orbitra-expedition-travel-docked = Перед манёвром отстыкуйтесь.
+orbitra-expedition-travel-obstructed = Коридор занят. Освободите место прибытия и повторите запрос.
+orbitra-expedition-travel-use-pilot = Экспедиционный корабль летает на тяге двигателей. Посадка и взлёт доступны с пульта экспедиции.
+orbitra-expedition-travel-disembarked = Кто-то вышел на поверхность. Повторите запрос на взлёт и подтвердите вылет.
