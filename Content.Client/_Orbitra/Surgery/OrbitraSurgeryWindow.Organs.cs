@@ -64,7 +64,7 @@ public sealed partial class OrbitraSurgeryWindow
                 continue;
             OrganPanel.Visible = true;
             button.Disabled = _state.FieldTable || _state.Busy;
-            button.Pressed = _organ == kind;
+            OrbitraSurgerySheetlet.SetSelected(button, _organ == kind);
             button.RemoveStyleClass(condition == SurgeryOrganCondition.Healthy ? "OrbitraSurgeryFinding" : "OrbitraSurgeryRow");
             button.AddStyleClass(condition == SurgeryOrganCondition.Healthy ? "OrbitraSurgeryRow" : "OrbitraSurgeryFinding");
             button.Label.FontColorOverride = OrbitraSurgerySheetlet.NoticeColor(OrbitraSurgerySheetlet.OrganNotice(condition));

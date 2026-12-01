@@ -173,7 +173,7 @@ public sealed partial class OrbitraSurgeryBodyMap : Control
                 continue;
             }
             var missing = (injury & SurgeryInjury.Missing) != 0;
-            var tint = Hovered == zone ? OrbitraPalettes.Highlight.Text : Selected == zone ? OrbitraSurgerySheetlet.Accent :
+            var tint = Selected == zone ? OrbitraSurgerySheetlet.Selection : Hovered == zone ? OrbitraPalettes.Highlight.Text :
                 HasFindings(zone) ? OrbitraPalettes.IconNormal : Color.White;
             if (missing)
             {
@@ -190,7 +190,7 @@ public sealed partial class OrbitraSurgeryBodyMap : Control
         {
             if (Selected == zone)
                 handle.DrawRect(new UIBox2(rect.TopLeft + bounds.TopLeft * SpriteScale,
-                    rect.TopLeft + bounds.BottomRight * SpriteScale), OrbitraPalettes.Highlight.Text, filled: false);
+                    rect.TopLeft + bounds.BottomRight * SpriteScale), OrbitraSurgerySheetlet.Selection, filled: false);
 
             if (FindingColor(zone) is not { } marker)
                 continue;

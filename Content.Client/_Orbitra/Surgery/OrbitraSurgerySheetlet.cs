@@ -19,6 +19,8 @@ internal enum SurgeryNotice : byte
 public sealed class OrbitraSurgerySheetlet : Sheetlet<PalettedStylesheet>
 {
     internal static readonly Color Accent = OrbitraPalettes.Primary.Text;
+    internal static readonly Color Selection = Color.FromHex("#80B4F2");
+    private const string SelectedRow = "OrbitraSurgerySelected";
     internal static readonly Color Danger = Color.FromHex("#EB9891");
     internal static readonly Color Warning = Color.FromHex("#DEC07B");
     internal static readonly Color Good = Color.FromHex("#9ACAA4");
@@ -44,7 +46,17 @@ public sealed class OrbitraSurgerySheetlet : Sheetlet<PalettedStylesheet>
 
         AddRows(rules, "OrbitraSurgeryRow", Border);
         AddRows(rules, "OrbitraSurgeryFinding", OrbitraPalettes.IconNormal);
+        AddSelectionRules(rules, "OrbitraCompactRow", 4, 4);
         return rules.ToArray();
+    }
+
+    internal static void SetSelected(ContainerButton button, bool selected)
+    {
+        button.Pressed = selected;
+        if (selected)
+            button.AddStyleClass(SelectedRow);
+        else
+            button.RemoveStyleClass(SelectedRow);
     }
 
     internal static SurgeryNotice InjuryNotice(SurgeryInjury injuries)
@@ -73,18 +85,18 @@ public sealed class OrbitraSurgerySheetlet : Sheetlet<PalettedStylesheet>
         _ => null,
     };
 
+    private static StyleBoxFlat Row(Color background, Color edge, int left = 6, int right = 5) => new(background)
+    {
+        BorderColor = edge,
+        BorderThickness = new Thickness(2, 0, 0, 0),
+        ContentMarginLeftOverride = left,
+        ContentMarginRightOverride = right,
+        ContentMarginTopOverride = 2,
+        ContentMarginBottomOverride = 2,
+    };
+
     private static void AddRows(List<StyleRule> rules, string style, Color accent)
     {
-        StyleBoxFlat Row(Color background, Color edge) => new(background)
-        {
-            BorderColor = edge,
-            BorderThickness = new Thickness(2, 0, 0, 0),
-            ContentMarginLeftOverride = 6,
-            ContentMarginRightOverride = 5,
-            ContentMarginTopOverride = 2,
-            ContentMarginBottomOverride = 2,
-        };
-
         var classes = new[] { style, ContainerButton.StyleClassButton };
         var normal = Row(Color.InterpolateBetween(OrbitraPalettes.PanelBackground, accent, 0.08f), accent);
         rules.Add(E<ContainerButton>().Class(classes).Box(normal).MinHeight(30));
@@ -92,5 +104,14 @@ public sealed class OrbitraSurgerySheetlet : Sheetlet<PalettedStylesheet>
         rules.Add(E<ContainerButton>().Class(classes).PseudoHovered().Box(Row(OrbitraPalettes.ButtonHovered, Accent)));
         rules.Add(E<ContainerButton>().Class(classes).PseudoPressed().Box(Row(OrbitraPalettes.ButtonPressed, Accent)));
         rules.Add(E<ContainerButton>().Class(classes).PseudoDisabled().Box(Row(OrbitraPalettes.PanelBackground, OrbitraPalettes.PanelBorder)));
+        AddSelectionRules(rules, style);
+    }
+
+    private static void AddSelectionRules(List<StyleRule> rules, string style, int left = 6, int right = 5)
+    {
+        var classes = new[] { style, ContainerButton.StyleClassButton, SelectedRow };
+        var fill = Color.InterpolateBetween(OrbitraPalettes.PanelBackground, Selection, 0.24f);
+        rules.Add(E<ContainerButton>().Class(classes).PseudoPressed().Box(Row(fill, Selection, left, right)));
+        rules.Add(E<ContainerButton>().Class(classes).PseudoDisabled().Box(Row(OrbitraPalettes.ButtonDisabled, Selection, left, right)));
     }
 }

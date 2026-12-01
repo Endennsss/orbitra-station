@@ -298,7 +298,7 @@ public sealed partial class OrbitraSurgeryWindow : FancyWindow
             button.AddStyleClass(marked ? "OrbitraSurgeryFinding" : "OrbitraSurgeryRow");
             button.Text = MarkSelected(name, zone == _zone);
             button.ToolTip = DescribeZone(zone);
-            button.Pressed = zone == _zone;
+            OrbitraSurgerySheetlet.SetSelected(button, zone == _zone);
             button.Disabled = !hasPatient || !_state!.Injuries.ContainsKey(zone);
         }
         var supported = hasPatient && _state!.Injuries.Count > 0;
@@ -421,7 +421,7 @@ public sealed partial class OrbitraSurgeryWindow : FancyWindow
             button.Visible = Available(procedure);
             any |= button.Visible;
             button.Disabled = _state?.Busy == true;
-            button.Pressed = procedure == _procedure;
+            OrbitraSurgerySheetlet.SetSelected(button, procedure == _procedure);
             button.Text = MarkSelected(ProcedureName(procedure), button.Pressed);
             button.ToolTip = ProcedureName(procedure);
         }

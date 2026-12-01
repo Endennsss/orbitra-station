@@ -74,7 +74,7 @@ public sealed partial class OrbitraAnalyzerAnatomy : BoxContainer
     {
         foreach (var row in _rows.Values)
         {
-            row.Button.Pressed = false;
+            OrbitraSurgerySheetlet.SetSelected(row.Button, false);
             row.Button.Visible = false;
             row.Button.ToolTip = null;
             row.Label.Clear();
@@ -225,7 +225,7 @@ public sealed partial class OrbitraAnalyzerAnatomy : BoxContainer
             return;
         BodyMap.Selected = zone;
         foreach (var (region, row) in _rows)
-            row.Button.Pressed = region == zone;
+            OrbitraSurgerySheetlet.SetSelected(row.Button, region == zone);
         if (ZoneName.Text != _rows[zone].Name)
             ZoneName.Text = _rows[zone].Name;
         var details = DescribeFindings(zone, injuries);
