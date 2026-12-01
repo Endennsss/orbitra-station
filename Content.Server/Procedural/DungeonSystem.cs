@@ -253,14 +253,17 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
 
         _dungeonJobs.Add(job, cancelToken);
         _dungeonJobQueue.EnqueueJob(job);
-        await job.AsTask;
-
-        if (job.Exception != null)
+        // Orbitra edit start: после завершения задаче больше не нужна отмена при рестарте.
+        try
         {
-            throw job.Exception;
+            return (await job.AsTask)!;
         }
-
-        return job.Result!;
+        finally
+        {
+            _dungeonJobs.Remove(job);
+            cancelToken.Dispose();
+        }
+        // Orbitra edit end
     }
 
     public Angle GetDungeonRotation(int seed)
