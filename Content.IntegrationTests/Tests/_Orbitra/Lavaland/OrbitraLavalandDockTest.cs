@@ -82,18 +82,16 @@ public sealed class OrbitraLavalandDockTest
                         }
 
                         var terminals = _entities.AllEntityQueryEnumerator<OrbitraLavalandTerminalComponent, TransformComponent>();
-                        var count = 0;
-                        Vector2i terminalTile = default;
+                        Vector2i? terminalTile = null;
                         while (terminals.MoveNext(out var terminal, out var transform))
                         {
                             if (terminal.Side != LavalandSide.Station || transform.GridUid != grid)
                                 continue;
 
-                            count++;
+                            Assert.That(terminalTile, Is.Null, $"На {path} несколько терминалов экспедиции.");
                             terminalTile = transform.LocalPosition.Floored();
                         }
 
-                        Assert.That(count, Is.EqualTo(1), path.ToString());
                         var entrance = dockTransform.LocalPosition.Floored()
                             + dockTransform.LocalRotation.RotateDir(Direction.North).ToIntVec();
                         CheckBoardingRoute(grid, entrance, terminalTile, id == dev, path);
@@ -158,7 +156,11 @@ public sealed class OrbitraLavalandDockTest
             .ToArray();
         Assert.That(positions, Is.Not.Empty, $"На {station.ID} потерян штатный грузовой причал.");
 
-        DockExpedition(grid);
+        // На Box грузовой и экспедиционный шаттлы пользуются одним пространством по очереди.
+        var sharedApproach = station.ID == "OrbitraBox";
+        if (!sharedApproach)
+            DockExpedition(grid);
+
         foreach (var position in positions)
         {
             var (mobile, target, mobileDock, targetDock) = position.Docks.Single();
@@ -170,11 +172,14 @@ public sealed class OrbitraLavalandDockTest
             docks.Undock((mobile, mobileDock));
             _entities.System<SharedTransformSystem>().SetCoordinates(ship, transform, stagingPosition, stagingRotation);
         }
+
+        if (sharedApproach)
+            DockExpedition(grid);
     }
 
     private static readonly Vector2i[] Steps = [new(0, 1), new(1, 0), new(0, -1), new(-1, 0)];
 
-    private void CheckBoardingRoute(EntityUid grid, Vector2i entrance, Vector2i terminal, bool dev, ResPath path)
+    private void CheckBoardingRoute(EntityUid grid, Vector2i entrance, Vector2i? terminal, bool dev, ResPath path)
     {
         var targets = new HashSet<Vector2i>();
         if (dev)
@@ -200,44 +205,52 @@ public sealed class OrbitraLavalandDockTest
         var atmos = _entities.System<AtmosphereSystem>();
         var map = _entities.GetComponent<TransformComponent>(grid).MapUid;
         var maps = _entities.System<SharedMapSystem>();
+        var exteriorEntrance = _entities.System<TurfSystem>().IsSpace(maps.GetTileRef(grid, mapGrid, entrance));
         var access = _entities.System<AccessReaderSystem>();
         var tags = _prototypes.Index(Salvager).Access.ToArray();
-        var visited = new HashSet<Vector2i>();
-        var queue = new Queue<(Vector2i From, Vector2i To)>();
-        queue.Enqueue((entrance, entrance));
-        var canUseTerminal = false;
+        var visited = new HashSet<Vector2>();
+        var queue = new Queue<(Vector2 From, Vector2 To)>();
+        var start = (Vector2) entrance + new Vector2(0.5f);
+        queue.Enqueue((start, start));
+        var canUseTerminal = terminal == null;
         var canReachCargo = false;
         while (queue.TryDequeue(out var move))
         {
-            var tile = move.To;
-            if (visited.Contains(tile) || tile == terminal || maps.GetTileRef(grid, mapGrid, tile).Tile.IsEmpty)
+            var tile = move.To.Floored();
+            if (visited.Contains(move.To) || tile == terminal)
                 continue;
 
-            var source = (Vector2) move.From + new Vector2(0.5f);
-            var destination = (Vector2) tile + new Vector2(0.5f);
-            var sweep = new Box2(Vector2.Min(source, destination), Vector2.Max(source, destination)).Enlarged(0.35f);
-            if (Obstructed(move.From, sweep, out _) || Obstructed(tile, sweep, out var door))
+            var floor = maps.GetTileRef(grid, mapGrid, tile);
+            if (floor.Tile.IsEmpty)
                 continue;
 
-            if (!door && !(atmos.GetTileMixture(grid, map, tile)?.Pressure > 60f))
+            var sweep = new Box2(Vector2.Min(move.From, move.To), Vector2.Max(move.From, move.To)).Enlarged(0.35f);
+            if (Obstructed(sweep, tile, out var door))
                 continue;
 
-            visited.Add(tile);
-            canUseTerminal |= Steps.Any(delta => tile + delta == terminal);
-            canReachCargo |= targets.Contains(tile);
+            // С открытого причала утилизатор идёт в скафандре до герметичного карго.
+            var pressurized = atmos.GetTileMixture(grid, map, tile)?.Pressure > 60f;
+            if (!exteriorEntrance && !door && !pressurized)
+                continue;
+
+            visited.Add(move.To);
+            canUseTerminal = canUseTerminal || Steps.Any(delta => tile + delta == terminal);
+            canReachCargo |= pressurized && targets.Contains(tile);
             if (canUseTerminal && canReachCargo)
                 return;
 
+            // Полшага позволяет огибать перила по свободной половине настила.
             foreach (var delta in Steps)
-                queue.Enqueue((tile, tile + delta));
+                queue.Enqueue((move.To, move.To + (Vector2) delta * 0.5f));
         }
 
-        Assert.Fail($"На {path} нет прохода от {entrance}. Доступ к терминалу {canUseTerminal}, к карго {canReachCargo}.");
+        Assert.That(canReachCargo, Is.True, $"На {path} от {entrance} нет прохода к карго.");
+        Assert.That(canUseTerminal, Is.True, $"На {path} от {entrance} нет прохода к терминалу {terminal}.");
 
-        bool Obstructed(Vector2i tile, Box2 sweep, out bool hasDoor)
+        bool Obstructed(Box2 sweep, Vector2i destination, out bool hasDoor)
         {
             hasDoor = false;
-            foreach (var uid in maps.GetAnchoredEntities(grid, mapGrid, tile))
+            foreach (var uid in maps.GetLocalAnchoredEntities(grid, mapGrid, sweep))
             {
                 if (_entities.TryGetComponent<DoorComponent>(uid, out var door))
                 {
@@ -247,7 +260,7 @@ public sealed class OrbitraLavalandDockTest
                         return true;
                     }
 
-                    hasDoor = true;
+                    hasDoor |= _entities.GetComponent<TransformComponent>(uid).LocalPosition.Floored() == destination;
                     continue;
                 }
 

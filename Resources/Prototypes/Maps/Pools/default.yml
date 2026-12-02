@@ -1,13 +1,10 @@
 - type: gameMapPool
   id: DefaultMapPool
   maps:
-  - Bagel
-  - Box
-  - Elkridge
-  - Marathon
-  - Packed
-  - Plasma
-  - Exo
-  - Snowball
-  - Sushi
-  - Tram2
+  # Orbitra edit start - редакции станций для основной ротации
+  - OrbitraBox
+  - OrbitraElkridge
+  - OrbitraPacked
+  - OrbitraPlasma
+  - OrbitraSnowball
+  # Orbitra edit end
