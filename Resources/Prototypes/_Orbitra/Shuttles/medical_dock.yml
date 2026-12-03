@@ -1,0 +1,12 @@
+- type: entity
+  id: OrbitraMedicalStationDock
+  parent: AirlockGlassShuttle
+  name: medical docking airlock
+  description: Mint-green markings identify the medical shuttle berth.
+  components:
+  - type: OrbitraMedicalBerth
+  - type: ContainerFill
+    containers:
+      board: [ DoorElectronicsMedical ]
+  - type: Sprite
+    color: "#AEF5DA"
