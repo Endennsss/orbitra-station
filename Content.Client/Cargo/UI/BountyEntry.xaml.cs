@@ -18,15 +18,32 @@ public sealed partial class BountyEntry : BoxContainer
     public Action? OnLabelButtonPressed;
     public Action? OnSkipButtonPressed;
 
-    public TimeSpan EndTime;
-    public TimeSpan UntilNextSkip;
+    // Orbitra added start - состояние раскрытия сохраняется при обновлении списка.
+    public event Action<bool>? BriefToggled;
+    public bool Expanded
+    {
+        set => DescriptionLabel.Visible = BriefToggle.Pressed = value;
+    }
+
+    [Dependency] private IGameTiming _timing = default!;
+    private readonly TimeSpan _nextSkip;
+    private int _lastSecond = -1;
+    // Orbitra added end
 
     public BountyEntry(CargoBountyData bounty, TimeSpan untilNextSkip)
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
-        UntilNextSkip = untilNextSkip;
+        // Orbitra edit start - таймер продолжает идти на вкладке истории.
+        _nextSkip = _timing.CurTime + untilNextSkip;
+        UpdateSkipButton();
+        BriefToggle.OnToggled += args =>
+        {
+            DescriptionLabel.Visible = args.Pressed;
+            BriefToggled?.Invoke(args.Pressed);
+        };
+        // Orbitra edit end
 
         if (!_prototype.Resolve<CargoBountyPrototype>(bounty.Bounty, out var bountyPrototype))
             return;
@@ -40,30 +57,30 @@ public sealed partial class BountyEntry : BoxContainer
         }
         ManifestLabel.SetMarkup(Loc.GetString("bounty-console-manifest-label", ("item", string.Join(", ", items))));
         RewardLabel.SetMarkup(Loc.GetString("bounty-console-reward-label", ("reward", bountyPrototype.Reward)));
-        DescriptionLabel.SetMarkup(Loc.GetString("bounty-console-description-label", ("description", Loc.GetString(bountyPrototype.Description))));
+        DescriptionLabel.SetMessage(Loc.GetString(bountyPrototype.Description)); // Orbitra-Edit
         IdLabel.SetMarkup(Loc.GetString("bounty-console-id-label", ("id", bounty.Id)));
 
         PrintButton.OnPressed += _ => OnLabelButtonPressed?.Invoke();
         SkipButton.OnPressed += _ => OnSkipButtonPressed?.Invoke();
     }
 
-    private void UpdateSkipButton(float deltaSeconds)
+    // Orbitra edit start - обновляем подпись только при смене секунды.
+    private void UpdateSkipButton()
     {
-        UntilNextSkip -= TimeSpan.FromSeconds(deltaSeconds);
-        if (UntilNextSkip > TimeSpan.Zero)
-        {
-            SkipButton.Label.Text = UntilNextSkip.ToString("mm\\:ss");
-            SkipButton.Disabled = true;
+        var seconds = Math.Max(0, (int) Math.Ceiling((_nextSkip - _timing.CurTime).TotalSeconds));
+        if (seconds == _lastSecond)
             return;
-        }
-
-        SkipButton.Label.Text = Loc.GetString("bounty-console-skip-button-text");
-        SkipButton.Disabled = false;
+        _lastSecond = seconds;
+        SkipButton.Disabled = seconds > 0;
+        SkipButton.Text = seconds > 0
+            ? Loc.GetString("orbitra-console-bounty-skip-in", ("time", TimeSpan.FromSeconds(seconds).ToString(@"mm\:ss")))
+            : Loc.GetString("bounty-console-skip-button-text");
     }
+    // Orbitra edit end
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        UpdateSkipButton(args.DeltaSeconds);
+        UpdateSkipButton(); // Orbitra-Edit
     }
 }

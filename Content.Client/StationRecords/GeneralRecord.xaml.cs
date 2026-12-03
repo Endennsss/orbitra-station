@@ -14,18 +14,21 @@ public sealed partial class GeneralRecord : Control
     public GeneralRecord(GeneralStationRecord record, bool canDelete, uint? id, IPrototypeManager prototypeManager)
     {
         RobustXamlLoader.Load(this);
-        RecordName.Text = record.Name;
+        RecordName.Text = RecordName.ToolTip = record.Name; // Orbitra-Edit
+        // Orbitra edit start - локализованные данные и подсказки для длинных полей.
         Age.Text = Loc.GetString("general-station-record-console-record-age", ("age", record.Age.ToString()));
-        Title.Text = Loc.GetString("general-station-record-console-record-title",
+        Title.Text = Title.ToolTip = Loc.GetString("general-station-record-console-record-title",
             ("job", record.JobTitle));
         var species = Loc.GetString(prototypeManager.Index<SpeciesPrototype>(record.Species).Name);
-        Species.Text = Loc.GetString("general-station-record-console-record-species", ("species", species));
+        Species.Text = Species.ToolTip = Loc.GetString("general-station-record-console-record-species", ("species", species));
         Gender.Text = Loc.GetString("general-station-record-console-record-gender",
-            ("gender", record.Gender.ToString()));
-        Fingerprint.Text = Loc.GetString("general-station-record-console-record-fingerprint",
+            ("gender", Loc.GetString($"orbitra-console-gender-{record.Gender.ToString().ToLowerInvariant()}")));
+        Fingerprint.Text = Fingerprint.ToolTip = Loc.GetString("general-station-record-console-record-fingerprint",
             ("fingerprint", record.Fingerprint ?? Loc.GetString("generic-not-available-shorthand")));
-        Dna.Text = Loc.GetString("general-station-record-console-record-dna",
+        Dna.Text = Dna.ToolTip = Loc.GetString("general-station-record-console-record-dna",
             ("dna", record.DNA ?? Loc.GetString("generic-not-available-shorthand")));
+
+        // Orbitra edit end
 
         if (canDelete && id != null)
         {

@@ -19,6 +19,7 @@ public sealed partial class ArticleEditorPanel : Control
     public event Action<string, string>? ArticleDraftUpdated;
 
     private bool _preview;
+    private bool _loadingDraft; // Orbitra-Edit
 
     public ArticleEditorPanel()
     {
@@ -47,37 +48,60 @@ public sealed partial class ArticleEditorPanel : Control
         ButtonPublish.OnPressed += OnPublish;
         ButtonSaveDraft.OnPressed += OnDraftSaved;
 
-        TitleField.OnTextChanged += args => OnTextChanged(args.Text.Length, args.Control, SharedNewsSystem.MaxTitleLength);
-        ContentField.OnTextChanged += args => OnTextChanged(Rope.CalcTotalLength(args.TextRope), args.Control, SharedNewsSystem.MaxContentLength);
+        // Orbitra edit start - доступность публикации зависит сразу от обоих полей.
+        TitleField.OnTextChanged += _ => OnDraftChanged();
+        ContentField.OnTextChanged += _ => OnDraftChanged();
+        OnDraftChanged();
     }
 
-    private void OnTextChanged(long length, Control control, long maxLength)
+    public void LoadDraft(string title, string content)
     {
-        if (length > maxLength)
+        // При загрузке с сервера не отправляем обратно незавершённую пару полей.
+        _loadingDraft = true;
+        try
         {
-            control.ModulateSelfOverride = Color.Red;
-            control.ToolTip = Loc.GetString("news-writer-text-length-exceeded");
-
-            ButtonPublish.Disabled = true;
-            ButtonPreview.Disabled = true;
+            if (TitleField.Text != title)
+                TitleField.Text = title;
+            if (Rope.Collapse(ContentField.TextRope) != content)
+                ContentField.TextRope = new Rope.Leaf(content);
         }
-        else
+        finally
         {
-            control.ModulateSelfOverride = null;
-            control.ToolTip = string.Empty;
-
-            ButtonPublish.Disabled = false;
-            ButtonPreview.Disabled = false;
+            _loadingDraft = false;
         }
-
-        // save draft regardless; they can edit down the length later
-        ArticleDraftUpdated?.Invoke(TitleField.Text, Rope.Collapse(ContentField.TextRope));
+        ValidateDraft(content);
     }
+
+    private void OnDraftChanged()
+    {
+        if (_loadingDraft)
+            return;
+
+        var content = Rope.Collapse(ContentField.TextRope);
+        ValidateDraft(content);
+        ArticleDraftUpdated?.Invoke(TitleField.Text, content);
+    }
+
+    private void ValidateDraft(string content)
+    {
+        var titleTooLong = TitleField.Text.Length > SharedNewsSystem.MaxTitleLength;
+        var bodyTooLong = content.Length > SharedNewsSystem.MaxContentLength;
+        TitleLength.Text = $"{TitleField.Text.Length}/{SharedNewsSystem.MaxTitleLength}";
+        TitleLength.FontColorOverride = titleTooLong ? Color.Salmon : null;
+        TitleField.ToolTip = titleTooLong ? Loc.GetString("news-writer-text-length-exceeded") : null;
+        ContentField.ToolTip = bodyTooLong ? Loc.GetString("news-writer-text-length-exceeded") : null;
+        TitleField.ModulateSelfOverride = titleTooLong ? Color.Salmon : null;
+        ContentField.ModulateSelfOverride = bodyTooLong ? Color.Salmon : null;
+        ButtonPublish.Disabled = titleTooLong || bodyTooLong || string.IsNullOrWhiteSpace(TitleField.Text) || string.IsNullOrWhiteSpace(content);
+        ButtonPreview.Disabled = !_preview && (bodyTooLong || string.IsNullOrWhiteSpace(content));
+    }
+    // Orbitra edit end
 
     private void OnPreview(BaseButton.ButtonEventArgs eventArgs)
     {
         _preview = !_preview;
 
+        ButtonPreview.Text = Loc.GetString(_preview ? "orbitra-console-news-edit" : "news-write-ui-preview-text"); // Orbitra-Edit
         TextEditPanel.Visible = !_preview;
         PreviewPanel.Visible = _preview;
 
@@ -107,11 +131,11 @@ public sealed partial class ArticleEditorPanel : Control
     private void Reset()
     {
         _preview = false;
+        ButtonPreview.Text = Loc.GetString("news-write-ui-preview-text"); // Orbitra-Edit
         TextEditPanel.Visible = true;
         PreviewPanel.Visible = false;
         PreviewLabel.SetMarkup("");
-        TitleField.Text = "";
-        ContentField.TextRope = Rope.Leaf.Empty;
+        LoadDraft(string.Empty, string.Empty); // Orbitra-Edit
         ArticleDraftUpdated?.Invoke(string.Empty, string.Empty);
     }
 

@@ -1,10 +1,8 @@
-using Content.Client.Stylesheets;
 using Content.Shared.Power;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Utility;
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
+using Content.Client._Orbitra.UserInterface; // Orbitra-Edit
 using System.Numerics;
 
 namespace Content.Client.Power;
@@ -17,82 +15,31 @@ public sealed partial class PowerMonitoringWindow
     private bool _autoScrollActive = false;
     private bool _autoScrollAwaitsUpdate = false;
 
-    private void UpdateWindowConsoleEntry
-        (BoxContainer masterContainer,
-        int index,
-        PowerMonitoringConsoleEntry entry,
-        PowerMonitoringConsoleEntry[] focusSources,
-        PowerMonitoringConsoleEntry[] focusLoads)
-    {
-        UpdateWindowConsoleEntry(masterContainer, index, entry);
-
-        var windowEntry = masterContainer.GetChild(index) as PowerMonitoringWindowEntry;
-
-        // If we exit here, something was added to the container that shouldn't have been added
-        if (windowEntry == null)
-            return;
-
-        // Update sources and loads
-        UpdateEntrySourcesOrLoads(masterContainer, windowEntry.SourcesContainer, focusSources, _sourceIcon);
-        UpdateEntrySourcesOrLoads(masterContainer, windowEntry.LoadsContainer, focusLoads, _loadIconPath);
-
-        windowEntry.MainContainer.Visible = true;
-    }
-
-    private void UpdateWindowConsoleEntry(BoxContainer masterContainer, int index, PowerMonitoringConsoleEntry entry)
-    {
-        PowerMonitoringWindowEntry? windowEntry;
-
-        // Add missing children
-        if (index >= masterContainer.ChildCount)
-        {
-            // Add basic entry
-            windowEntry = new PowerMonitoringWindowEntry(entry);
-            masterContainer.AddChild(windowEntry);
-
-            // Selection action
-            windowEntry.Button.OnButtonUp += args =>
-            {
-                windowEntry.SourcesContainer.RemoveAllChildren();
-                windowEntry.LoadsContainer.RemoveAllChildren();
-                ButtonAction(windowEntry, masterContainer);
-            };
-        }
-
-        else
-        {
-            windowEntry = masterContainer.GetChild(index) as PowerMonitoringWindowEntry;
-        }
-
-        // If we exit here, something was added to the container that shouldn't have been added
-        if (windowEntry == null)
-            return;
-
-        windowEntry.NetEntity = entry.NetEntity;
-        windowEntry.Entry = entry;
-        windowEntry.MainContainer.Visible = false;
-
-        UpdateWindowEntryButton(entry.NetEntity, windowEntry.Button, entry);
-    }
-
     public void UpdateWindowEntryButton(NetEntity netEntity, PowerMonitoringButton button, PowerMonitoringConsoleEntry entry)
     {
-        if (!netEntity.IsValid())
+        // Orbitra edit start
+        button.Pressed = netEntity == _focusEntity;
+        if (entry.MetaData == null || !netEntity.IsValid())
+        {
+            button.Disabled = true;
+            button.TextureRect.Texture = null;
+            button.NameLocalized.Text = Loc.GetString("orbitra-engineering-device-pending");
+            button.ToolTip = button.NameLocalized.Text;
+            button.PowerValue.Text = string.Empty;
+            button.BatteryPercentage.Visible = button.BatteryLevel.Visible = false;
             return;
-
-        if (entry.MetaData == null)
-            return;
-
-        // Update button style
-        if (netEntity == _focusEntity)
-            button.AddStyleClass(StyleClass.Positive);
-
-        else
-            button.RemoveStyleClass(StyleClass.Positive);
+        }
+        button.Disabled = false;
+        // Orbitra edit end
 
         // Update sprite
         if (entry.MetaData.Value.SpritePath != string.Empty && entry.MetaData.Value.SpriteState != string.Empty)
             button.TextureRect.Texture = _spriteSystem.Frame0(new SpriteSpecifier.Rsi(new ResPath(entry.MetaData.Value.SpritePath), entry.MetaData.Value.SpriteState));
+
+        // Orbitra added start
+        else
+            button.TextureRect.Texture = null;
+        // Orbitra added end
 
         // Update name
         // no Loc.GetString, as the name already gets localized in PowerMonitoringConsoleSystem
@@ -127,67 +74,18 @@ public sealed partial class PowerMonitoringWindow
         }
     }
 
-    private void UpdateEntrySourcesOrLoads(BoxContainer masterContainer, BoxContainer currentContainer, PowerMonitoringConsoleEntry[]? entries, SpriteSpecifier.Texture icon)
-    {
-        if (currentContainer == null)
-            return;
-
-        if (entries == null || entries.Length == 0)
-        {
-            currentContainer.RemoveAllChildren();
-            return;
-        }
-
-        // Remove excess children
-        while (currentContainer.ChildCount > entries.Length)
-        {
-            currentContainer.RemoveChild(currentContainer.GetChild(currentContainer.ChildCount - 1));
-        }
-
-        // Add missing children
-        while (currentContainer.ChildCount < entries.Length)
-        {
-            var entry = entries[currentContainer.ChildCount];
-            var subEntry = new PowerMonitoringWindowSubEntry(entry);
-            currentContainer.AddChild(subEntry);
-
-            // Selection action
-            subEntry.Button.OnButtonUp += args => { ButtonAction(subEntry, masterContainer); };
-        }
-
-        if (!_entManager.TryGetComponent<PowerMonitoringConsoleComponent>(Entity, out var console))
-            return;
-
-        // Update all children
-        foreach (var child in currentContainer.Children)
-        {
-            if (child is not PowerMonitoringWindowSubEntry)
-                continue;
-
-            var castChild = (PowerMonitoringWindowSubEntry) child;
-
-            if (castChild == null)
-                continue;
-
-            if (castChild.Icon != null)
-                castChild.Icon.Texture = _spriteSystem.Frame0(icon);
-
-            var entry = entries[child.GetPositionInParent()];
-
-            castChild.NetEntity = entry.NetEntity;
-            castChild.Entry = entry;
-
-            UpdateWindowEntryButton(entry.NetEntity, castChild.Button, entries.ElementAt(child.GetPositionInParent()));
-        }
-    }
-
     private void ButtonAction(PowerMonitoringWindowBaseEntry entry, BoxContainer masterContainer)
     {
         // Toggle off button?
         if (entry.NetEntity == _focusEntity)
         {
-            entry.Button.RemoveStyleClass(StyleClass.Positive);
+            // Orbitra edit start
+            entry.Button.Pressed = false;
             _focusEntity = null;
+            if (entry is PowerMonitoringWindowEntry selected)
+                selected.MainContainer.Visible = false;
+            FilterDevices();
+            // Orbitra edit end
 
             // Request an update from the power monitoring system
             SendPowerMonitoringConsoleMessageAction?.Invoke(null, entry.Entry.Group);
@@ -196,7 +94,7 @@ public sealed partial class PowerMonitoringWindow
         }
 
         // Otherwise, toggle on
-        entry.Button.AddStyleClass(StyleClass.Positive);
+        entry.Button.Pressed = true; // Orbitra-Edit
 
         ActivateAutoScrollToFocus();
 
@@ -207,7 +105,10 @@ public sealed partial class PowerMonitoringWindow
             {
                 if (sibling.NetEntity == _focusEntity)
                 {
-                    sibling.Button.RemoveStyleClass(StyleClass.Positive);
+                    // Orbitra edit start
+                    sibling.Button.Pressed = false;
+                    sibling.MainContainer.Visible = false;
+                    // Orbitra edit end
                     break;
                 }
             }
@@ -216,16 +117,12 @@ public sealed partial class PowerMonitoringWindow
         // Center the nav map on selected entity
         _focusEntity = entry.NetEntity;
 
-        if (!NavMap.TrackedEntities.TryGetValue(entry.NetEntity, out var blip))
-            return;
+        // Orbitra edit start
+        if (NavMap.TrackedEntities.TryGetValue(entry.NetEntity, out var blip))
+            NavMap.CenterToCoordinates(blip.Coordinates);
 
-        NavMap.CenterToCoordinates(blip.Coordinates);
-
-        // Switch tabs
-        SwitchTabsBasedOnPowerMonitoringConsoleGroup(entry.Entry.Group);
-
-        // Send an update from the power monitoring system
-        SendPowerMonitoringConsoleMessageAction?.Invoke(_focusEntity, entry.Entry.Group);
+        SelectGroupAndRequestFocus(entry.Entry.Group);
+        // Orbitra edit end
     }
 
     private void ActivateAutoScrollToFocus()
@@ -234,56 +131,12 @@ public sealed partial class PowerMonitoringWindow
         _autoScrollAwaitsUpdate = true;
     }
 
-    private bool TryGetNextScrollPosition([NotNullWhen(true)] out float? nextScrollPosition)
-    {
-        nextScrollPosition = null;
-
-        var scroll = MasterTabContainer.Children.ElementAt(MasterTabContainer.CurrentTab) as ScrollContainer;
-        if (scroll == null)
-            return false;
-
-        var container = scroll.Children.ElementAt(0) as BoxContainer;
-        if (container == null || container.Children.Count() == 0)
-            return false;
-
-        // Exit if the heights of the children haven't been initialized yet
-        if (!container.Children.Any(x => x.Height > 0))
-            return false;
-
-        nextScrollPosition = 0;
-
-        foreach (var control in container.Children)
-        {
-            if (control == null || control is not PowerMonitoringWindowEntry)
-                continue;
-
-            if (((PowerMonitoringWindowEntry) control).NetEntity == _focusEntity)
-                return true;
-
-            nextScrollPosition += control.Height;
-        }
-
-        // Failed to find control
-        nextScrollPosition = null;
-
-        return false;
-    }
-
     private void AutoScrollToFocus()
     {
-        if (!_autoScrollActive)
-            return;
-
-        var scroll = MasterTabContainer.Children.ElementAt(MasterTabContainer.CurrentTab) as ScrollContainer;
-        if (scroll == null)
-            return;
-
-        if (!TryGetNextScrollPosition(out float? nextScrollPosition))
-            return;
-
-        scroll.VScrollTarget = nextScrollPosition.Value;
-
-        if (MathHelper.CloseToPercent(scroll.VScroll, scroll.VScrollTarget))
+        // Orbitra edit start
+        if (_autoScrollActive && OrbitraEngineeringConsole.ScrollToSelection(CurrentDeviceList,
+                c => c is PowerMonitoringWindowEntry row && row.NetEntity == _focusEntity))
+        // Orbitra edit end
             _autoScrollActive = false;
     }
 
@@ -362,7 +215,6 @@ public sealed class PowerMonitoringWindowEntry : PowerMonitoringWindowBaseEntry
         HorizontalExpand = true;
 
         // Update selection button
-        Button.StyleClasses.Add("OpenLeft");
         AddChild(Button);
 
         // Grid container to hold sub containers
@@ -415,7 +267,6 @@ public sealed class PowerMonitoringWindowSubEntry : PowerMonitoringWindowBaseEnt
         AddChild(Icon);
 
         // Selection button
-        Button.StyleClasses.Add("OpenBoth");
         AddChild(Button);
     }
 }
@@ -428,6 +279,7 @@ public abstract class PowerMonitoringWindowBaseEntry : BoxContainer
 
     public PowerMonitoringWindowBaseEntry(PowerMonitoringConsoleEntry entry)
     {
+        NetEntity = entry.NetEntity; // Orbitra-Edit
         Entry = entry;
 
         // Add selection button (properties set by derivative classes)
@@ -435,7 +287,7 @@ public abstract class PowerMonitoringWindowBaseEntry : BoxContainer
     }
 }
 
-public sealed class PowerMonitoringButton : Button
+public sealed class PowerMonitoringButton : OrbitraButton // Orbitra-Edit
 {
     public BoxContainer MainContainer;
     public TextureRect TextureRect;
@@ -449,6 +301,10 @@ public sealed class PowerMonitoringButton : Button
 
     public PowerMonitoringButton()
     {
+        // Orbitra added start
+        ToggleMode = true;
+        AddStyleClass("OrbitraConsoleRow");
+        // Orbitra added end
         HorizontalExpand = true;
         VerticalExpand = true;
         Margin = new Thickness(0f, 1f, 0f, 1f);

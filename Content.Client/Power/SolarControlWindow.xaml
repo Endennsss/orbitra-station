@@ -1,32 +1,48 @@
-﻿<DefaultWindow xmlns="https://spacestation14.io"
-            xmlns:power="clr-namespace:Content.Client.Power"
-            Title="{Loc 'solar-control-window-title'}"
-            Resizable="False">
-    <BoxContainer Orientation="Horizontal">
-        <GridContainer Columns="2">
-            <!--
-                little secret: the reason I put the values
-                in the first column is because otherwise the UI
-                layouter autoresizes the window to be too small
-            -->
-
-            <Label Text="{Loc 'solar-control-window-output-power'}"/><Label Text=""/>
-            <Label Name="OutputPower"/><Label Text="{Loc 'solar-control-window-watts'}"/>
-
-            <Label Text="{Loc 'solar-control-window-sun-angle'}"/><Label Text=""/>
-            <Label Name="SunAngle"/><Label Text="{Loc 'solar-control-window-degrees'}"/>
-
-
-            <Label Text="{Loc 'solar-control-window-panel-angle'}"/><Label Text=""/>
-            <LineEdit Name="PanelRotation" HorizontalExpand="True"/><Label Text="{Loc 'solar-control-window-degrees'}"/>
-
-            <Label Text="{Loc 'solar-control-window-panel-angular-velocity'}"/><Label Text=""/>
-            <LineEdit Name="PanelVelocity" HorizontalExpand="True"/><Label Text="{Loc 'solar-control-window-degrees-per-minute'}"/>
-
-
-            <Label Text="{Loc 'solar-control-window-press-enter-to-confirm'}"/><Label Text=""/>
-        </GridContainer>
-        <power:SolarControlNotARadar Name="NotARadar"/>
-    </BoxContainer>
-</DefaultWindow>
-
+<!-- Orbitra edit start -->
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:o="clr-namespace:Content.Client._Orbitra.UserInterface"
+                      xmlns:power="clr-namespace:Content.Client.Power"
+                      Title="{Loc 'solar-control-window-title'}" SetSize="760 444" MinSize="310 295" Resizable="True">
+    <o:OrbitraConsolePages Name="Pages" Margin="8" Breakpoint="660"
+                          DetailLabel="{Loc 'orbitra-engineering-solar-diagram'}">
+        <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="6">
+                <Label Text="{Loc 'orbitra-engineering-solar-readings'}" StyleClasses="OrbitraLobbyHeading"/>
+                <BoxContainer SeparationOverride="12">
+                    <Label Text="{Loc 'solar-control-window-output-power'}"/>
+                    <Label Name="OutputPower" HorizontalExpand="True" Align="Right"/>
+                </BoxContainer>
+                <BoxContainer SeparationOverride="12">
+                    <Label Text="{Loc 'solar-control-window-sun-angle'}"/>
+                    <Label Name="SunAngle" HorizontalExpand="True" Align="Right"/>
+                </BoxContainer>
+                <BoxContainer SeparationOverride="12">
+                    <Label Text="{Loc 'orbitra-engineering-solar-error'}"/>
+                    <Label Name="AngleError" HorizontalExpand="True" Align="Right"/>
+                </BoxContainer>
+                <controls:Separator StyleClasses="LowDivider"/>
+                <Label Text="{Loc 'solar-control-window-panel-angle'}"/>
+                <BoxContainer>
+                    <LineEdit Name="PanelRotation" HorizontalExpand="True"/>
+                    <Label Text="{Loc 'solar-control-window-degrees'}"/>
+                </BoxContainer>
+                <Label Text="{Loc 'solar-control-window-panel-angular-velocity'}"/>
+                <BoxContainer>
+                    <LineEdit Name="PanelVelocity" HorizontalExpand="True"/>
+                    <Label Text="{Loc 'solar-control-window-degrees-per-minute'}"/>
+                </BoxContainer>
+                <o:OrbitraButton Name="Apply" Text="{Loc 'orbitra-engineering-apply'}" Disabled="True"/>
+                <RichTextLabel Name="InputStatus"/>
+            </BoxContainer>
+        </ScrollContainer>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="6">
+            <power:SolarControlNotARadar Name="NotARadar" HorizontalExpand="True" VerticalExpand="True"/>
+            <WrapContainer SeparationOverride="12" CrossSeparationOverride="4">
+                <Label Text="{Loc 'orbitra-engineering-solar-panel-line'}"/>
+                <Label Text="{Loc 'orbitra-engineering-solar-sun-line'}" FontColorOverride="#FFD868"/>
+            </WrapContainer>
+        </BoxContainer>
+    </o:OrbitraConsolePages>
+</controls:FancyWindow>
+<!-- Orbitra edit end -->

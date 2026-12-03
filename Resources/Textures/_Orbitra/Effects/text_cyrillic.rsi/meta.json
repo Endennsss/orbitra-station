@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "Original Cyrillic display glyphs for Orbitra Station.",
+  "size": {
+    "x": 4,
+    "y": 6
+  },
+  "states": [
+    {
+      "name": "ru-be"
+    },
+    {
+      "name": "ru-ghe"
+    },
+    {
+      "name": "ru-de"
+    },
+    {
+      "name": "ru-yo"
+    },
+    {
+      "name": "ru-zhe"
+    },
+    {
+      "name": "ru-ze"
+    },
+    {
+      "name": "ru-i"
+    },
+    {
+      "name": "ru-ishort"
+    },
+    {
+      "name": "ru-el"
+    },
+    {
+      "name": "ru-pe"
+    },
+    {
+      "name": "ru-u"
+    },
+    {
+      "name": "ru-ef"
+    },
+    {
+      "name": "ru-tse"
+    },
+    {
+      "name": "ru-che"
+    },
+    {
+      "name": "ru-sha"
+    },
+    {
+      "name": "ru-shcha"
+    },
+    {
+      "name": "ru-hard"
+    },
+    {
+      "name": "ru-yeru"
+    },
+    {
+      "name": "ru-soft"
+    },
+    {
+      "name": "ru-e"
+    },
+    {
+      "name": "ru-yu"
+    },
+    {
+      "name": "ru-ya"
+    }
+  ]
+}

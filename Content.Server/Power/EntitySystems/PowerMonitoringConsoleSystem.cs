@@ -427,7 +427,13 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
                 totalLoads,
                 allEntries.ToArray(),
                 sourcesForFocus.ToArray(),
-                loadsForFocus.ToArray()));
+            // Orbitra edit start
+                loadsForFocus.ToArray())
+            {
+                FocusDevice = GetNetEntity(component.Focus),
+                Group = component.FocusGroup,
+            });
+            // Orbitra edit end
     }
 
     private PowerStats GetPowerStats(EntityUid uid, PowerMonitoringDeviceComponent device)

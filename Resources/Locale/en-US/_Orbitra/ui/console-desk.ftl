@@ -1,0 +1,16 @@
+orbitra-console-back = Back
+orbitra-console-details = Details
+orbitra-console-cargo-queue = Order queue
+orbitra-console-cargo-no-orders = No approved orders yet.
+orbitra-console-cargo-no-requests = No requests awaiting approval.
+orbitra-console-cargo-no-matches = No products match these filters.
+orbitra-console-bounty-empty = No contracts available.
+orbitra-console-bounty-brief = Delivery terms
+orbitra-console-news-edition = Station wire
+orbitra-console-news-empty = No articles in this edition yet.
+orbitra-console-news-create = Write an article
+orbitra-console-news-read = Read article
+orbitra-console-news-draft = Continue draft
+orbitra-console-news-wait = Next article in { $time }
+orbitra-console-bounty-skip-in = Skip in { $time }
+orbitra-console-news-edit = Edit text

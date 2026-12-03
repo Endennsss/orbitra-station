@@ -70,11 +70,11 @@ public partial class MapGridControl : LayoutContainer
 
     public Vector2 MaxRadarRangeVector => new Vector2(MaxRadarRange, MaxRadarRange);
 
-    protected Vector2 MidPointVector => OrbitraHelm ? (Vector2) PixelSize / 2f : new Vector2(MidPoint, MidPoint); // Orbitra-Edit
+    protected Vector2 MidPointVector => FitOrbitraViewport ? (Vector2) PixelSize / 2f : new Vector2(MidPoint, MidPoint); // Orbitra-Edit
 
     protected int MidPoint => SizeFull / 2;
     protected int SizeFull => (int) ((UIDisplayRadius + MinimapMargin) * 2 * UIScale);
-    protected int ScaledMinimapRadius => OrbitraHelm ? HelmRadius : (int) (UIDisplayRadius * UIScale); // Orbitra-Edit
+    protected int ScaledMinimapRadius => FitOrbitraViewport ? ViewportRadius : (int) (UIDisplayRadius * UIScale); // Orbitra-Edit
     protected float MinimapScale => WorldRange != 0 ? ScaledMinimapRadius / WorldRange : 0f;
 
     public event Action<float>? WorldRangeChanged;
@@ -134,7 +134,7 @@ public partial class MapGridControl : LayoutContainer
             return;
 
         Recentering = false;
-        var radius = OrbitraHelm ? HelmRadius / UIScale : MidPoint; // Orbitra-Edit
+        var radius = FitOrbitraViewport ? ViewportRadius / UIScale : MidPoint; // Orbitra-Edit
         Offset -= new Vector2(args.Relative.X, -args.Relative.Y) / radius * WorldRange; // Orbitra-Edit
     }
 

@@ -37,6 +37,8 @@ namespace Content.Shared.Solar
     [Serializable, NetSerializable]
     public sealed class SolarControlConsoleAdjustMessage : BoundUserInterfaceMessage
     {
+        public const float MaxVelocityDegreesPerSecond = 1f; // Orbitra-Edit
+
         /// <summary>
         /// New target rotation of the panels in radians.
         /// </summary>

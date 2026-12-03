@@ -1,4 +1,3 @@
-using Content.Client.Stylesheets;
 using Content.Client.Stylesheets.Palette;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -71,9 +70,6 @@ public sealed partial class AtmosAlarmEntryContainer : BoxContainer
         NetEntity = entry.NetEntity;
         Coordinates = _entManager.GetCoordinates(entry.Coordinates);
 
-        // Load fonts
-        var normalFont = new VectorFont(_cache.GetResource<FontResource>("/Fonts/NotoSansDisplay/NotoSansDisplay-Regular.ttf"), 11);
-
         // Update alarm state
         if (!_alarmStrings.TryGetValue(entry.AlarmState, out var alarmString))
             alarmString = "atmos-alerts-window-invalid-state";
@@ -83,6 +79,8 @@ public sealed partial class AtmosAlarmEntryContainer : BoxContainer
 
         // Update alarm name
         AlarmNameLabel.Text = Loc.GetString("atmos-alerts-window-alarm-label", ("name", entry.EntityName), ("address", entry.Address));
+
+        FocusButton.ToolTip = AlarmNameLabel.Text; // Orbitra-Edit
 
         // Focus updates
         FocusContainer.Visible = isFocus;
@@ -94,8 +92,10 @@ public sealed partial class AtmosAlarmEntryContainer : BoxContainer
 
         if (isFocus && entry.Group == AtmosAlertsComputerGroup.AirAlarm)
         {
-            MainDataContainer.Visible = (entry.AlarmState != AtmosAlarmType.Invalid);
-            NoDataLabel.Visible = (entry.AlarmState == AtmosAlarmType.Invalid);
+            // Orbitra edit start
+            MainDataContainer.Visible = entry.AlarmState != AtmosAlarmType.Invalid && focusData != null;
+            NoDataLabel.Visible = !MainDataContainer.Visible;
+            // Orbitra edit end
 
             if (focusData != null)
             {
@@ -135,7 +135,7 @@ public sealed partial class AtmosAlarmEntryContainer : BoxContainer
                     var gasLabel = new Label()
                     {
                         Text = Loc.GetString("atmos-alerts-window-other-gases-value-nil"),
-                        FontOverride = normalFont,
+                        FontOverride = TemperatureLabel.FontOverride, // Orbitra-Edit
                         FontColorOverride = Palettes.Neutral.Base,
                         HorizontalAlignment = HAlignment.Center,
                         VerticalAlignment = VAlignment.Center,
@@ -158,7 +158,7 @@ public sealed partial class AtmosAlarmEntryContainer : BoxContainer
                         var gasLabel = new Label()
                         {
                             Text = Loc.GetString("atmos-alerts-window-other-gases-value", ("shorthand", gasAbbreviation), ("value", gasPercent)),
-                            FontOverride = normalFont,
+                            FontOverride = TemperatureLabel.FontOverride, // Orbitra-Edit
                             FontColorOverride = GetAlarmStateColor(alert),
                             HorizontalAlignment = HAlignment.Center,
                             VerticalAlignment = VAlignment.Center,
@@ -172,17 +172,24 @@ public sealed partial class AtmosAlarmEntryContainer : BoxContainer
                 }
             }
         }
+        // Orbitra added start
+        else
+        {
+            MainDataContainer.Visible = false;
+            NoDataLabel.Visible = false;
+        }
+        // Orbitra added end
     }
 
     public void SetAsFocus()
     {
-        FocusButton.AddStyleClass(StyleClass.Positive);
+        FocusButton.Pressed = true; // Orbitra-Edit
         ArrowTexture.TexturePath = "/Textures/Interface/Nano/inverted_triangle.svg.png";
     }
 
     public void RemoveAsFocus()
     {
-        FocusButton.RemoveStyleClass(StyleClass.Positive);
+        FocusButton.Pressed = false; // Orbitra-Edit
         ArrowTexture.TexturePath = "/Textures/Interface/Nano/triangle_right.png";
         FocusContainer.Visible = false;
     }

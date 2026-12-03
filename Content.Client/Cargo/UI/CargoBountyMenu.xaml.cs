@@ -12,6 +12,8 @@ public sealed partial class CargoBountyMenu : FancyWindow
     public Action<string>? OnLabelButtonPressed;
     public Action<string>? OnSkipButtonPressed;
 
+    private readonly HashSet<string> _expanded = new(); // Orbitra-Edit
+
     public CargoBountyMenu()
     {
         RobustXamlLoader.Load(this);
@@ -22,21 +24,29 @@ public sealed partial class CargoBountyMenu : FancyWindow
 
     public void UpdateEntries(List<CargoBountyData> bounties, List<CargoBountyHistoryData> history, TimeSpan untilNextSkip)
     {
-        BountyEntriesContainer.Children.Clear();
+        // Orbitra edit start - старые идентификаторы больше не занимают память.
+        _expanded.RemoveWhere(id => !bounties.Exists(bounty => bounty.Id == id));
+        EmptyContracts.Visible = bounties.Count == 0;
+        BountyEntriesContainer.DisposeAllChildren();
+        // Orbitra edit end
         foreach (var b in bounties)
         {
-            var entry = new BountyEntry(b, untilNextSkip);
+            // Orbitra edit start - сохраняем открытые условия контракта при печати и пропуске.
+            var entry = new BountyEntry(b, untilNextSkip) { Expanded = _expanded.Contains(b.Id) };
+            entry.BriefToggled += open =>
+            {
+                if (open)
+                    _expanded.Add(b.Id);
+                else
+                    _expanded.Remove(b.Id);
+            };
+            // Orbitra edit end
             entry.OnLabelButtonPressed += () => OnLabelButtonPressed?.Invoke(b.Id);
             entry.OnSkipButtonPressed += () => OnSkipButtonPressed?.Invoke(b.Id);
 
             BountyEntriesContainer.AddChild(entry);
         }
-        BountyEntriesContainer.AddChild(new Control
-        {
-            MinHeight = 10
-        });
-
-        BountyHistoryContainer.Children.Clear();
+        BountyHistoryContainer.DisposeAllChildren(); // Orbitra-Edit
         if (history.Count == 0)
         {
             NoHistoryLabel.Visible = true;

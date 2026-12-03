@@ -10,9 +10,19 @@ public partial class MapGridControl
     internal void EnableOrbitraHelm()
     {
         OrbitraHelm = true;
-        SetSize = new Vector2(float.NaN);
+        FitOrbitraViewport = true;
         MinSize = Vector2.Zero;
     }
 
-    private int HelmRadius => Math.Max(1, Math.Max(PixelWidth, PixelHeight) / 2 - (int) (MinimapMargin * UIScale));
+    protected bool FitOrbitraViewport
+    {
+        get;
+        set
+        {
+            field = value;
+            SetSize = value ? new Vector2(float.NaN) : new Vector2(SizeFull);
+        }
+    }
+
+    private int ViewportRadius => Math.Max(1, Math.Max(PixelWidth, PixelHeight) / 2 - (int) (MinimapMargin * UIScale));
 }

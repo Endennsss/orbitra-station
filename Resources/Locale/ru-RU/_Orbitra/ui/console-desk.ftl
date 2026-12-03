@@ -1,0 +1,16 @@
+orbitra-console-back = Назад
+orbitra-console-details = Подробнее
+orbitra-console-cargo-queue = Очередь заказов
+orbitra-console-cargo-no-orders = Одобренных заказов пока нет.
+orbitra-console-cargo-no-requests = Нет заявок на согласование.
+orbitra-console-cargo-no-matches = По этому запросу товаров нет.
+orbitra-console-bounty-empty = Доступных контрактов пока нет.
+orbitra-console-bounty-brief = Условия поставки
+orbitra-console-news-edition = Лента станции
+orbitra-console-news-empty = В этом выпуске пока нет статей.
+orbitra-console-news-create = Написать статью
+orbitra-console-news-read = Читать статью
+orbitra-console-news-draft = Продолжить черновик
+orbitra-console-news-wait = Новая статья через { $time }
+orbitra-console-bounty-skip-in = Пропуск через { $time }
+orbitra-console-news-edit = К тексту

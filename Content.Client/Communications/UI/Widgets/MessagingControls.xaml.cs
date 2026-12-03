@@ -127,6 +127,7 @@ public sealed partial class MessagingControls : TabContainer
         var topCount = strings.Length > 0 ? strings[0].Length : 0;
         var bottomCount = strings.Length > 1 ? strings[1].Length : 0;
 
+        ScreenOverflow.Visible = strings.Length > 2 || topCount > MaxScreenCharacters || bottomCount > MaxScreenCharacters; // Orbitra-Edit - предпросмотр обрезает лишние строки и символы.
         UpdateCharacterLimitLabel(BroadcastTopCharLimitLabel, topCount, MaxScreenCharacters);
         UpdateCharacterLimitLabel(BroadcastBottomCharLimitLabel, bottomCount, MaxScreenCharacters);
 

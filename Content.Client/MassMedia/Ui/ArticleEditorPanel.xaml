@@ -22,7 +22,8 @@
             <Label Text="{Loc news-write-ui-article-name-label}" Margin="17 10 0 9" VerticalAlignment="Center"/>
             <!-- Orbitra edit start - ширина поля следует за шириной редактора. -->
             <LineEdit Name="TitleField" Margin="6 10 0 9" HorizontalExpand="True" MinHeight="23" Access="Public"/>
-            <Label Name="RichTextInfoLabel" Text="?" MouseFilter="Pass" Margin="14 0" VerticalAlignment="Center" StyleClasses="LabelWeak"/>
+            <Label Name="TitleLength" Margin="6 0" VerticalAlignment="Center" StyleClasses="LabelWeak"/>
+            <Label Name="RichTextInfoLabel" Text="?" MouseFilter="Pass" Margin="0 0 8 0" VerticalAlignment="Center" StyleClasses="LabelWeak"/>
             <!-- Orbitra edit end -->
         </BoxContainer>
         <Control Name="TextEditPanel" VerticalExpand="True" Margin="11 0 11 0">
@@ -39,8 +40,8 @@
                     <graphics:StyleBoxFlat BorderThickness="1" BorderColor="{x:Static orbitra:OrbitraPalettes.PanelBorder}"/>
                 </PanelContainer.PanelOverride>
             </PanelContainer>
-            <ScrollContainer HScrollEnabled="True">
-                <RichTextLabel Name="PreviewLabel" VerticalAlignment="Top" Margin="9 3" MaxWidth="360"/>
+            <ScrollContainer HScrollEnabled="False"> <!-- Orbitra-Edit -->
+                <RichTextLabel Name="PreviewLabel" VerticalAlignment="Top" Margin="9 3"/>
             </ScrollContainer>
         </Control>
         <!-- Orbitra edit start - размеры кнопок зависят от перевода и доступной ширины. -->

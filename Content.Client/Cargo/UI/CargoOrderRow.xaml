@@ -50,7 +50,7 @@
             </BoxContainer>
         </BoxContainer>
 
-        <BoxContainer Orientation="Vertical">
+        <BoxContainer Name="Actions" Access="Public" Orientation="Vertical"> <!-- Orbitra-Edit -->
             <controls:Separator StyleClasses="LowDivider"/>
 
             <!-- Orbitra edit start - действия переносятся, если подписи не помещаются в один ряд. -->

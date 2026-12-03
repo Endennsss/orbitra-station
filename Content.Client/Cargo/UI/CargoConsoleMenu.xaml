@@ -3,14 +3,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:orbitra="clr-namespace:Content.Client._Orbitra.UserInterface"
-    MinSize="540 390"
+    MinSize="365 330"
     SetSize="995 600">
 
     <!-- Main Container -->
     <BoxContainer Orientation="Vertical"
         VerticalExpand="True">
 
-        <TabContainer Name="TabContainer" VerticalExpand="True">
+        <TabContainer StyleClasses="OrbitraConsoleTabs" Name="TabContainer" VerticalExpand="True">
           <!-- Orbitra edit start - сводка счёта и каталог оформлены в общей теме терминалов -->
           <BoxContainer Orientation="Vertical"
                         VerticalExpand="True"
@@ -35,8 +35,8 @@
                   </BoxContainer>
               </PanelContainer>
 
-              <BoxContainer VerticalExpand="True"
-                            SeparationOverride="{x:Static orbitra:OrbitraUiMetrics.Small}">
+              <orbitra:OrbitraConsolePages Name="CataloguePages" DetailLabel="{Loc 'orbitra-console-cargo-queue'}"
+                            VerticalExpand="True" SeparationOverride="{x:Static orbitra:OrbitraUiMetrics.Small}">
                   <BoxContainer Orientation="Vertical"
                                 HorizontalExpand="True"
                                 SizeFlagsStretchRatio="1.6"
@@ -50,7 +50,10 @@
                       </BoxContainer>
 
                       <ScrollContainer VerticalExpand="True" HScrollEnabled="False" ReserveScrollbarSpace="True">
-                          <BoxContainer Name="Products" Orientation="Vertical" SeparationOverride="4" />
+                          <BoxContainer Orientation="Vertical">
+                              <RichTextLabel Name="NoProducts" Text="{Loc 'orbitra-console-cargo-no-matches'}" Visible="False" />
+                              <BoxContainer Name="Products" Orientation="Vertical" SeparationOverride="4" />
+                          </BoxContainer>
                       </ScrollContainer>
                   </BoxContainer>
 
@@ -65,7 +68,10 @@
                               <Label Text="{Loc 'cargo-console-menu-requests-label'}" StyleClasses="LabelHeading" />
                               <!-- Orbitra-Edit - карточки подстраиваются под ширину списка. -->
                               <ScrollContainer VerticalExpand="True" HScrollEnabled="False" ReserveScrollbarSpace="True">
-                                  <BoxContainer Name="Requests" Orientation="Vertical" SeparationOverride="8" />
+                                  <BoxContainer Orientation="Vertical">
+                                      <RichTextLabel Name="NoRequests" Text="{Loc 'orbitra-console-cargo-no-requests'}" />
+                                      <BoxContainer Name="Requests" Orientation="Vertical" SeparationOverride="8" />
+                                  </BoxContainer>
                               </ScrollContainer>
                           </BoxContainer>
                       </PanelContainer>
@@ -73,71 +79,38 @@
                       <PanelContainer StyleClasses="OrbitraWindowSurface" VerticalExpand="True">
                           <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8">
                               <Label Text="{Loc 'cargo-console-menu-orders-label'}" StyleClasses="LabelHeading" />
-                              <ScrollContainer VerticalExpand="True">
+                              <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                                   <BoxContainer Orientation="Vertical" SeparationOverride="6">
-                                      <!-- Orders are added here by code -->
+                                      <RichTextLabel Name="NoOrders" Text="{Loc 'orbitra-console-cargo-no-orders'}" />
+                                      <BoxContainer Name="ApprovedOrders" Orientation="Vertical" SeparationOverride="6" />
                                   </BoxContainer>
                               </ScrollContainer>
                           </BoxContainer>
                       </PanelContainer>
                   </BoxContainer>
-              </BoxContainer>
+              </orbitra:OrbitraConsolePages>
           </BoxContainer>
           <!-- Orbitra edit end -->
-          <!-- Funds tab -->
-          <BoxContainer Orientation="Vertical" Margin="15">
-              <BoxContainer Orientation="Horizontal">
-                  <RichTextLabel Name="TransferLimitLabel" Margin="0 0 15 0"/>
-                  <RichTextLabel Name="UnlimitedNotifier" Text="{Loc 'cargo-console-menu-account-action-transfer-limit-unlimited-notifier'}"/>
+          <!-- Orbitra edit start - параметры операции и подтверждение находятся в одной форме. -->
+          <ScrollContainer HScrollEnabled="False">
+              <BoxContainer Orientation="Vertical" MaxWidth="540" VerticalAlignment="Top" HorizontalAlignment="Left">
+                  <PanelContainer StyleClasses="OrbitraWindowSurface">
+                      <BoxContainer Orientation="Vertical" Margin="14" SeparationOverride="8">
+                          <RichTextLabel Text="{Loc 'cargo-console-menu-account-action-select'}" />
+                          <orbitra:OrbitraOptionButton Name="ActionOptions" />
+                          <RichTextLabel Name="AmountText" Text="{Loc 'cargo-console-menu-account-action-amount'}" />
+                          <SpinBox Name="TransferSpinBox" MinWidth="120" Value="10" />
+                          <RichTextLabel Name="TransferLimitLabel" />
+                          <RichTextLabel Name="UnlimitedNotifier" Text="{Loc 'cargo-console-menu-account-action-transfer-limit-unlimited-notifier'}" />
+                          <Button Name="AccountActionButton" Text="{Loc 'cargo-console-menu-account-action-option-withdraw'}"
+                                  StyleClasses="OrbitraButtonPrimary" Disabled="True" />
+                          <controls:Separator StyleClasses="LowDivider" />
+                          <Button Name="AccountLimitToggleButton" Text="{Loc 'cargo-console-menu-toggle-account-lock-button'}" />
+                      </BoxContainer>
+                  </PanelContainer>
               </BoxContainer>
-              <BoxContainer Orientation="Horizontal">
-                  <RichTextLabel Text="{Loc 'cargo-console-menu-account-action-select'}" Margin="0 0 10 0"/>
-                  <OptionButton Name="ActionOptions"/>
-              </BoxContainer>
-              <Control MinHeight="5"/>
-              <BoxContainer Orientation="Horizontal">
-                  <RichTextLabel Name="AmountText" Text="{ Loc 'cargo-console-menu-account-action-amount'}"/>
-                  <SpinBox Name="TransferSpinBox" MinWidth="100" Value="10"/>
-              </BoxContainer>
-              <Control MinHeight="15"/>
-              <BoxContainer HorizontalAlignment="Center">
-                  <Button Name="AccountActionButton" Text="{ Loc 'cargo-console-menu-account-action-button'}" MinHeight="45" MinWidth="120"/>
-              </BoxContainer>
-              <Control VerticalExpand="True"/>
-              <BoxContainer VerticalAlignment="Bottom" HorizontalAlignment="Center">
-                  <Button Name="AccountLimitToggleButton" Text="{ Loc 'cargo-console-menu-toggle-account-lock-button'}" MinHeight="45" MinWidth="120"/>
-              </BoxContainer>
-          </BoxContainer>
+          </ScrollContainer>
+          <!-- Orbitra edit end -->
         </TabContainer>
-
-        <!-- Footer -->
-        <!-- TODO: Create customControls element -->
-        <BoxContainer Orientation="Vertical"
-            VerticalAlignment="Bottom">
-
-            <controls:Separator StyleClasses="LowDivider"/>
-
-            <BoxContainer Orientation="Horizontal"
-                Margin="12 0 6 2"
-                VerticalAlignment="Bottom">
-
-                <!-- Footer title -->
-                <Label Text="{Loc 'cargo-console-menu-flavor-left'}"
-                    StyleClasses="WindowFooterText" />
-
-                <!-- Version -->
-                <Label Text="{Loc 'cargo-console-menu-flavor-right'}"
-                    StyleClasses="WindowFooterText"
-                    HorizontalAlignment="Right"
-                    HorizontalExpand="True"
-                    Margin="0 0 4 0" />
-
-                <TextureRect StyleClasses="NTLogoDark"
-                    Stretch="KeepAspectCentered"
-                    VerticalAlignment="Center"
-                    HorizontalAlignment="Right"
-                    SetSize="19 19"/>
-            </BoxContainer>
-        </BoxContainer>
     </BoxContainer>
 </controls:FancyWindow>

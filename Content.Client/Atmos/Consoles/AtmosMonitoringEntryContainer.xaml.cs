@@ -1,4 +1,3 @@
-using Content.Client.Stylesheets;
 using Content.Client.Stylesheets.Palette;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Atmos.EntitySystems;
@@ -53,16 +52,16 @@ public sealed partial class AtmosMonitoringEntryContainer : BoxContainer
 
     public void UpdateEntry(AtmosMonitoringConsoleEntry updatedData, bool isFocus)
     {
-        // Load fonts
-        var normalFont = new VectorFont(_cache.GetResource<FontResource>("/Fonts/NotoSansDisplay/NotoSansDisplay-Regular.ttf"), 11);
-
         // Update name and values
         if (!string.IsNullOrEmpty(updatedData.Address))
             NetworkNameLabel.Text = Loc.GetString("atmos-alerts-window-alarm-label", ("name", updatedData.EntityName), ("address", updatedData.Address));
 
         else
-            NetworkNameLabel.Text = Loc.GetString(updatedData.EntityName);
+        // Orbitra edit start
+            NetworkNameLabel.Text = Loc.TryGetString(updatedData.EntityName, out var localized) ? localized : updatedData.EntityName;
 
+        FocusButton.ToolTip = NetworkNameLabel.Text;
+        // Orbitra edit end
         Data = updatedData;
 
         // Modulate colored stripe
@@ -106,6 +105,11 @@ public sealed partial class AtmosMonitoringEntryContainer : BoxContainer
         TotalMolLabel.Text = Loc.GetString("atmos-alerts-window-total-mol-value", ("value", (FixedPoint2)updatedData.TotalMolData));
         TotalMolLabel.FontColorOverride = isNotVacuum ? Color.DarkGray : Palettes.Neutral.Base;
 
+        // Orbitra added start
+        if (!isFocus)
+            return;
+        // Orbitra added end
+
         // Update other present gases
         GasGridContainer.RemoveAllChildren();
 
@@ -115,7 +119,7 @@ public sealed partial class AtmosMonitoringEntryContainer : BoxContainer
             var gasLabel = new Label()
             {
                 Text = Loc.GetString("atmos-alerts-window-other-gases-value-nil"),
-                FontOverride = normalFont,
+                FontOverride = TemperatureLabel.FontOverride, // Orbitra-Edit
                 FontColorOverride = Palettes.Neutral.Base,
                 HorizontalAlignment = HAlignment.Center,
                 VerticalAlignment = VAlignment.Center,
@@ -140,7 +144,7 @@ public sealed partial class AtmosMonitoringEntryContainer : BoxContainer
                 var gasLabel = new Label()
                 {
                     Text = Loc.GetString("atmos-alerts-window-other-gases-value", ("shorthand", gasAbbreviation), ("value", gasPercent)),
-                    FontOverride = normalFont,
+                    FontOverride = TemperatureLabel.FontOverride, // Orbitra-Edit
                     HorizontalAlignment = HAlignment.Center,
                     VerticalAlignment = VAlignment.Center,
                     HorizontalExpand = true,
@@ -155,14 +159,14 @@ public sealed partial class AtmosMonitoringEntryContainer : BoxContainer
 
     public void SetAsFocus()
     {
-        FocusButton.AddStyleClass(StyleClass.Positive);
+        FocusButton.Pressed = true; // Orbitra-Edit
         ArrowTexture.TexturePath = "/Textures/Interface/Nano/inverted_triangle.svg.png";
         FocusContainer.Visible = true;
     }
 
     public void RemoveAsFocus()
     {
-        FocusButton.RemoveStyleClass(StyleClass.Positive);
+        FocusButton.Pressed = false; // Orbitra-Edit
         ArrowTexture.TexturePath = "/Textures/Interface/Nano/triangle_right.png";
         FocusContainer.Visible = false;
     }

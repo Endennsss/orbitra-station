@@ -74,10 +74,13 @@ namespace Content.Client.Cargo.UI
             TabContainer.SetTabTitle(1, Loc.GetString("cargo-console-menu-tab-title-funds"));
             InitializeOrbitraLayout(); // Orbitra-Edit - оформление вкладок и фильтра.
 
-            ActionOptions.OnItemSelected += idx =>
+            // Orbitra edit start - подтверждение называет выбранную операцию.
+            OrbitraOptionButton.BindSelection(ActionOptions, idx =>
             {
                 ActionOptions.SelectId(idx.Id);
-            };
+                UpdateAccountAction();
+            });
+            // Orbitra edit end
 
             TransferSpinBox.IsValid = val =>
             {
@@ -145,17 +148,15 @@ namespace Content.Client.Cargo.UI
             products.Sort((x, y) =>
                 string.Compare(x.Name, y.Name, StringComparison.CurrentCultureIgnoreCase));
 
-            var search = SearchBar.Text.Trim().ToLowerInvariant();
+            var search = SearchBar.Text.Trim();
             foreach (var prototype in products)
             {
-                // if no search or category
-                // else if search
-                // else if category and not search
-                if (search.Length == 0 && _category == null ||
-                    search.Length != 0 && prototype.Name.ToLowerInvariant().Contains(search) ||
-                    search.Length != 0 && prototype.Description.ToLowerInvariant().Contains(search) ||
-                    search.Length == 0 && _category != null && Loc.GetString(prototype.Category).Equals(_category))
+                // Orbitra edit start - строка поиска уточняет текущую категорию.
+                if ((_category == null || Loc.GetString(prototype.Category) == _category) &&
+                    (prototype.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase) ||
+                     prototype.Description.Contains(search, StringComparison.CurrentCultureIgnoreCase)))
                 {
+                    // Orbitra edit end
                     var button = new CargoProductRow
                     {
                         Product = prototype,
@@ -171,6 +172,7 @@ namespace Content.Client.Cargo.UI
                     Products.AddChild(button);
                 }
             }
+            NoProducts.Visible = Products.ChildCount == 0; // Orbitra-Edit
         }
 
         /// <summary>
@@ -198,6 +200,7 @@ namespace Content.Client.Cargo.UI
             {
                 Categories.AddItem(str);
             }
+            SetCategoryText(_category == null ? 0 : Math.Max(0, _categoryStrings.IndexOf(_category))); // Orbitra-Edit
         }
 
         /// <summary>
@@ -209,10 +212,11 @@ namespace Content.Client.Cargo.UI
                 return;
 
             Requests.RemoveAllChildren();
+            ApprovedOrders.RemoveAllChildren(); // Orbitra-Edit
 
             foreach (var order in orders)
             {
-                if (order.Approved || !_protoManager.Resolve(order.Product, out var productProto))
+                if (!_protoManager.Resolve(order.Product, out var productProto))
                     continue;
 
                 var product = _protoManager.Index<EntityPrototype>(productProto.Product);
@@ -236,7 +240,7 @@ namespace Content.Client.Cargo.UI
                     {
                         Text = Loc.GetString(
                             "cargo-console-menu-populate-orders-cargo-order-row-product-name-text",
-                            ("orderRequester", requester),
+                            ("orderRequester", Robust.Shared.Utility.FormattedMessage.EscapeText(requester)), // Orbitra-Edit
                             ("accountColor", account.Color),
                             ("account", Loc.GetString(account.Code)))
                     },
@@ -251,6 +255,14 @@ namespace Content.Client.Cargo.UI
                 row.Description.SetMessage(Loc.GetString("cargo-console-menu-order-row-product-description", ("orderReason", reason)));
                 // Orbitra added end
 
+                // Orbitra added start - одобренные заказы остаются в отдельной очереди до отгрузки.
+                if (order.Approved)
+                {
+                    row.Actions.Visible = false;
+                    ApprovedOrders.AddChild(row);
+                    continue;
+                }
+                // Orbitra added end
                 row.Cancel.OnPressed += (args) => { OnOrderCanceled?.Invoke(order); };
 
                 // TODO: Disable based on access.
@@ -258,6 +270,8 @@ namespace Content.Client.Cargo.UI
                 row.Approve.OnPressed += (args) => { OnOrderApproved?.Invoke(order); };
                 Requests.AddChild(row);
             }
+            NoRequests.Visible = Requests.ChildCount == 0; // Orbitra-Edit
+            NoOrders.Visible = ApprovedOrders.ChildCount == 0; // Orbitra-Edit
         }
 
         public void PopulateAccountActions()
@@ -267,6 +281,7 @@ namespace Content.Client.Cargo.UI
                 return;
 
             var i = 0;
+            var target = ActionOptions.ItemCount == 0 ? null : ActionOptions.SelectedMetadata; // Orbitra-Edit
             ActionOptions.Clear();
             ActionOptions.AddItem(Loc.GetString("cargo-console-menu-account-action-option-withdraw"), i);
             i++;
@@ -279,8 +294,11 @@ namespace Content.Client.Cargo.UI
                     ("code", Loc.GetString(accountProto.Code))),
                     i);
                 ActionOptions.SetItemMetadata(i, account);
+                if (Equals(account, target)) // Orbitra-Edit
+                    ActionOptions.SelectId(i);
                 i++;
             }
+            UpdateAccountAction(); // Orbitra-Edit
         }
 
         public void UpdateStation(EntityUid station)
@@ -295,20 +313,19 @@ namespace Content.Client.Cargo.UI
             if (!_bankQuery.TryComp(_station, out var bankAccount) ||
                 !_orderConsoleQuery.TryComp(_owner, out var orderConsole))
             {
+                AccountActionButton.Disabled = true; // Orbitra-Edit
                 return;
             }
 
             var balance = _cargoSystem.GetBalanceFromAccount((_station.Value, bankAccount), orderConsole.Account);
-            PointsLabel.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", balance));
-            TransferLimitLabel.Text = Loc.GetString("cargo-console-menu-account-action-transfer-limit",
-                ("limit", (int) (balance * orderConsole.TransferLimit)));
+            UpdateBalanceDisplay(balance, (int) (balance * orderConsole.TransferLimit)); // Orbitra-Edit
 
             UnlimitedNotifier.Visible = orderConsole.TransferUnbounded;
-            AccountActionButton.Disabled = TransferSpinBox.Value <= 0 ||
-                                           TransferSpinBox.Value > bankAccount.Accounts[orderConsole.Account] * orderConsole.TransferLimit ||
+            AccountActionButton.Disabled = ActionOptions.ItemCount == 0 || TransferSpinBox.Value <= 0 ||
+                                           TransferSpinBox.Value > balance * orderConsole.TransferLimit ||
                                            _timing.CurTime < orderConsole.NextAccountActionTime;
 
-            RightPart.Visible = orderConsole.Mode != CargoOrderConsoleMode.PrintSlip;
+            CataloguePages.DetailsAvailable = orderConsole.Mode != CargoOrderConsoleMode.PrintSlip;
         }
     }
 }

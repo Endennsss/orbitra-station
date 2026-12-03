@@ -2,11 +2,9 @@
 // Copyright (c) 2026 Ende (Orbitra)
 
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Numerics;
 using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Content.Shared.Xenoarchaeology.Equipment.Components;
-using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.Xenoarchaeology.Ui;
 
@@ -14,9 +12,7 @@ public sealed partial class AnalysisConsoleMenu
 {
     // Переносной сканер использует тот же вывод графа и сведений, но не получает действий консоли.
     private EntityUid? _scannerOwner;
-    private EntityUid? _scannerArtifact;
     private TimeSpan _scannerNextUpdate;
-    private RichTextLabel? _scannerState;
     private readonly HashSet<string> _scannerTriggeredNodes = new();
 
     /// <summary>Показывает артефакт в ручном сканере без действий консоли.</summary>
@@ -35,12 +31,8 @@ public sealed partial class AnalysisConsoleMenu
         ExtractButton.Visible = false;
         ServerButton.Disabled = true;
         ExtractButton.Disabled = true;
-        _scannerState = new RichTextLabel
-        {
-            Name = "ScannerState",
-            HorizontalExpand = true,
-        };
-        BackPanel.Parent!.AddChild(_scannerState);
+        ConsoleActions.Visible = false;
+        ScannerState.Visible = true;
         UpdateScanner();
     }
 
@@ -55,26 +47,12 @@ public sealed partial class AnalysisConsoleMenu
 
         _scannerNextUpdate = _timing.CurTime + scanner.DisplayDataUpdateInterval;
         TryGetDisplayedArtifact(out var artifact);
-        if (_scannerArtifact != artifact?.Owner)
+        if (_displayedArtifact != artifact?.Owner)
             _currentNode = null;
 
-        _scannerArtifact = artifact?.Owner;
-        GraphControl.SetArtifact(artifact);
-        ArtifactView.SetEntity(artifact);
-        NoArtiLabel.Visible = artifact == null || !_xenoArtifact.GetAllNodes(artifact.Value).Any();
-        NoArtiLabel.Text = Loc.GetString(artifact == null
-            ? "node-scanner-artifact-non-connected"
-            : "node-scan-no-data");
-        NoneSelectedLabel.Visible = artifact != null && !NoArtiLabel.Visible && _currentNode == null;
-
-        if (_scannerState != null)
-        {
-            _scannerState.Text = GetScannerStateText(artifact);
-        }
-
+        UpdateArtifactDisplay(artifact, "node-scanner-artifact-non-connected");
+        ScannerState.Text = GetScannerStateText(artifact);
         SetSelectedNode(_currentNode);
-        if (NoArtiLabel.Visible)
-            NoneSelectedLabel.Visible = false;
     }
 
     private string GetScannerStateText(Entity<XenoArtifactComponent>? artifact)
@@ -105,7 +83,7 @@ public sealed partial class AnalysisConsoleMenu
     {
         TryGetDisplayedArtifact(out var artifact);
         // Изменение связи очищает старый граф сразу, сведения об узле обновляются с частотой сканера.
-        if (_scannerArtifact == artifact?.Owner && _timing.CurTime < _scannerNextUpdate)
+        if (_displayedArtifact == artifact?.Owner && _timing.CurTime < _scannerNextUpdate)
             return;
 
         UpdateScanner();

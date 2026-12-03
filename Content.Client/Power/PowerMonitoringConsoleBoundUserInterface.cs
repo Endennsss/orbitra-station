@@ -26,14 +26,7 @@ public sealed class PowerMonitoringConsoleBoundUserInterface : BoundUserInterfac
         var castState = (PowerMonitoringConsoleBoundInterfaceState) state;
 
         EntMan.TryGetComponent<TransformComponent>(Owner, out var xform);
-        _menu?.ShowEntites
-            (castState.TotalSources,
-            castState.TotalBatteryUsage,
-            castState.TotalLoads,
-            castState.AllEntries,
-            castState.FocusSources,
-            castState.FocusLoads,
-            xform?.Coordinates);
+        _menu?.UpdateReadings(castState, xform?.Coordinates); // Orbitra-Edit
     }
 
     public void SendPowerMonitoringConsoleMessage(NetEntity? netEntity, PowerMonitoringConsoleGroup group)

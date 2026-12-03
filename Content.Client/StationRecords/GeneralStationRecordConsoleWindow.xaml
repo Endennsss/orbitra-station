@@ -1,26 +1,27 @@
+<!-- Orbitra edit start - поиск и карточка записи на адаптивных страницах. -->
 <DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:ui="clr-namespace:Content.Client._Orbitra.UserInterface"
+               xmlns:records="clr-namespace:Content.Client._Orbitra.StationRecords"
                Title="{Loc 'general-station-record-console-window-title'}"
-               MinSize="750 500">
-    <BoxContainer Orientation="Vertical">
-        <BoxContainer Margin="5 5 5 10" HorizontalExpand="true" VerticalAlignment="Center">
-            <OptionButton Name="StationRecordsFilterType" MinWidth="200" Margin="0 0 10 0"/>
-            <LineEdit Name="StationRecordsFiltersValue"
-                PlaceHolder="{Loc 'general-station-record-for-filter-line-placeholder'}" HorizontalExpand="True"/>
-            <Button Name="StationRecordsFilters" Text="{Loc 'general-station-record-console-search-records'}"/>
-            <Button Name="StationRecordsFiltersReset" Text="{Loc 'general-station-record-console-reset-filters'}"/>
-        </BoxContainer>
-        <BoxContainer VerticalExpand="True">
-            <!-- Record listing -->
-            <BoxContainer Orientation="Vertical" Margin="5" MinWidth="250" MaxWidth="250">
-                <Label Name="RecordListingStatus" Visible="False" />
-                <ScrollContainer VerticalExpand="True">
-                    <ItemList Name="RecordListing" />
-                </ScrollContainer>
+               SetSize="860 500" MinSize="320 300">
+    <ui:OrbitraConsolePages Name="Pages" DetailLabel="{Loc 'orbitra-console-personnel-record'}" Margin="8">
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="6">
+            <Label Text="{Loc 'criminal-records-console-records-list-title'}" StyleClasses="OrbitraLobbyHeading"/>
+            <OptionButton Name="StationRecordsFilterType" HorizontalExpand="True"/>
+            <records:OrbitraRecordSearch Name="StationRecordsFiltersValue" PlaceHolder="{Loc 'general-station-record-for-filter-line-placeholder'}"/>
+            <BoxContainer>
+                <Button Name="StationRecordsFilters" Text="{Loc 'general-station-record-console-search-records'}" HorizontalExpand="True"/>
+                <Button Name="StationRecordsFiltersReset" Text="{Loc 'general-station-record-console-reset-filters'}" HorizontalExpand="True"/>
             </BoxContainer>
-            <BoxContainer Orientation="Vertical" Margin="5">
-                <Label Name="RecordContainerStatus" Visible="False" Text="{Loc 'general-station-record-console-select-record-info'}"/>
+            <Label Name="RecordListingStatus" Visible="False" Text="{Loc 'general-station-record-console-empty-state'}" StyleClasses="OrbitraLobbyMuted"/>
+            <ui:OrbitraConsoleSelectionList Name="RecordListing" VerticalExpand="True"/>
+        </BoxContainer>
+        <ScrollContainer HorizontalExpand="True" VerticalExpand="True" SizeFlagsStretchRatio="1.4" HScrollEnabled="False">
+            <BoxContainer Orientation="Vertical" Margin="6">
+                <Label Name="RecordContainerStatus" Text="{Loc 'criminal-records-console-select-record-info'}" StyleClasses="OrbitraLobbyMuted"/>
                 <Control Name="RecordContainer" Visible="False"/>
             </BoxContainer>
-        </BoxContainer>
-    </BoxContainer>
+        </ScrollContainer>
+    </ui:OrbitraConsolePages>
 </DefaultWindow>
+<!-- Orbitra edit end -->

@@ -13,7 +13,7 @@ using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
-using System.Diagnostics.CodeAnalysis;
+using Content.Client._Orbitra.UserInterface; // Orbitra-Edit
 using System.Linq;
 
 namespace Content.Client.Atmos.Consoles;
@@ -28,11 +28,11 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
     private EntityUid? _owner;
     private NetEntity? _trackedEntity;
 
-    private AtmosAlertsComputerEntry[]? _airAlarms = null;
-    private AtmosAlertsComputerEntry[]? _fireAlarms = null;
-    private IEnumerable<AtmosAlertsComputerEntry>? _allAlarms = null;
+    // Orbitra edit start
+    private readonly Dictionary<NetEntity, AtmosAlarmType> _alarmStates = new();
 
-    private IEnumerable<AtmosAlertsComputerEntry>? _activeAlarms = null;
+    private AtmosAlertsComputerEntry[] _activeAlarms = [];
+    // Orbitra edit end
     private Dictionary<NetEntity, float> _deviceSilencingProgress = new();
 
     public event Action<NetEntity?>? SendFocusChangeMessageAction;
@@ -76,20 +76,19 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         if (_entManager.TryGetComponent<TransformComponent>(owner, out var xform))
         {
             NavMap.MapUid = xform.GridUid;
+            Pages.DetailsAvailable = xform.GridUid != null; // Orbitra-Edit
 
             // Assign station name
             if (_entManager.TryGetComponent<MetaDataComponent>(xform.GridUid, out var stationMetaData))
                 stationName = stationMetaData.EntityName;
 
-            var msg = new FormattedMessage();
-            msg.TryAddMarkup(Loc.GetString("atmos-alerts-window-station-name", ("stationName", stationName)), out _);
-
-            StationName.SetMessage(msg);
+            StationName.SetMessage(stationName); // Orbitra-Edit
         }
 
         else
         {
             StationName.SetMessage(stationName);
+            Pages.DetailsAvailable = false; // Orbitra-Edit
             NavMap.Visible = false;
         }
 
@@ -103,6 +102,11 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         MasterTabContainer.SetTabTitle(0, Loc.GetString("atmos-alerts-window-tab-no-alerts"));
         MasterTabContainer.SetTabTitle(1, Loc.GetString("atmos-alerts-window-tab-air-alarms"));
         MasterTabContainer.SetTabTitle(2, Loc.GetString("atmos-alerts-window-tab-fire-alarms"));
+
+        // Orbitra added start
+        NoAlerts.SetMarkup(Loc.GetString("atmos-alerts-window-no-active-alerts", ("color", _statusTextColor.ToHexNoAlpha())));
+        MasterTabContainer.OnTabChanged += _ => UpdateEmptyState();
+        // Orbitra added end
 
         // Set UI toggles
         ShowInactiveAlarms.OnToggled += _ => OnShowAlarmsToggled(ShowInactiveAlarms, AtmosAlarmType.Invalid);
@@ -132,12 +136,13 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
             if (toggledAlarmState != alarmState)
                 continue;
 
-            if (toggle.Pressed)
+            if (toggle.Pressed || device.NetEntity == _trackedEntity) // Orbitra-Edit
                 AddTrackedEntityToNavMap(device, alarmState);
 
             else
                 NavMap.TrackedEntities.Remove(device.NetEntity);
         }
+        UpdateRegions(); // Orbitra-Edit
     }
 
     private void OnSilenceAlertsToggled(NetEntity netEntity, bool toggleState)
@@ -151,9 +156,11 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         else
             _deviceSilencingProgress.Remove(netEntity);
 
-        foreach (AtmosAlarmEntryContainer entryContainer in AlertsTable.Children)
+        // Orbitra edit start
+        foreach (var child in AlertsTable.Children)
         {
-            if (entryContainer.NetEntity == netEntity)
+            if (child is AtmosAlarmEntryContainer entryContainer && entryContainer.NetEntity == netEntity)
+        // Orbitra edit end
                 entryContainer.SilenceAlarmProgressBar.Visible = toggleState;
         }
 
@@ -170,21 +177,31 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         if (!_entManager.TryGetComponent<AtmosAlertsComputerComponent>(_owner.Value, out var console))
             return;
 
-        if (_trackedEntity != focusData?.NetEntity)
-        {
-            SendFocusChangeMessageAction?.Invoke(_trackedEntity);
-            focusData = null;
-        }
+        // Orbitra added start
+        _alarmStates.Clear();
+        foreach (var entry in airAlarms)
+            _alarmStates[entry.NetEntity] = entry.AlarmState;
+        foreach (var entry in fireAlarms)
+            _alarmStates[entry.NetEntity] = entry.AlarmState;
 
-        // Retain alarm data for use inbetween updates
-        _airAlarms = airAlarms;
-        _fireAlarms = fireAlarms;
-        _allAlarms = airAlarms.Concat(fireAlarms);
+        if (_trackedEntity is { } selected && !_alarmStates.ContainsKey(selected))
+        {
+            _trackedEntity = null;
+            SendFocusChangeMessageAction?.Invoke(null);
+        }
+        // Orbitra added end
+        if (_trackedEntity != focusData?.NetEntity)
+            focusData = null;
 
         var silenced = console.SilencedDevices;
-
-        _activeAlarms = _allAlarms.Where(x => x.AlarmState > AtmosAlarmType.Normal &&
-            (!silenced.Contains(x.NetEntity) || _deviceSilencingProgress.ContainsKey(x.NetEntity)));
+        // Orbitra edit start
+        _activeAlarms = airAlarms.Concat(fireAlarms)
+            .Where(entry => entry.AlarmState > AtmosAlarmType.Normal &&
+                (!silenced.Contains(entry.NetEntity) || _deviceSilencingProgress.ContainsKey(entry.NetEntity)))
+            .OrderByDescending(entry => entry.AlarmState)
+            .ThenBy(entry => entry.EntityName, StringComparer.CurrentCultureIgnoreCase)
+            .ToArray();
+        // Orbitra edit end
 
         // Reset nav map data
         NavMap.TrackedCoordinates.Clear();
@@ -201,21 +218,10 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
 
             var alarmState = GetAlarmState(device.NetEntity);
 
-            if (_trackedEntity != device.NetEntity)
-            {
-                // Skip air alarms if the appropriate overlay is off
-                if (!ShowInactiveAlarms.Pressed && alarmState == AtmosAlarmType.Invalid)
-                    continue;
-
-                if (!ShowNormalAlarms.Pressed && alarmState == AtmosAlarmType.Normal)
-                    continue;
-
-                if (!ShowWarningAlarms.Pressed && alarmState == AtmosAlarmType.Warning)
-                    continue;
-
-                if (!ShowDangerAlarms.Pressed && alarmState == AtmosAlarmType.Danger)
-                    continue;
-            }
+            // Orbitra edit start
+            if (!ShowAlarmOnMap(device.NetEntity, alarmState))
+                continue;
+            // Orbitra edit end
 
             AddTrackedEntityToNavMap(device, alarmState);
         }
@@ -233,52 +239,14 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         // Update the nav map
         NavMap.ForceNavMapUpdate();
 
-        // Clear excess children from the tables
-        var activeAlarmCount = _activeAlarms.Count();
+        // Orbitra edit start
+        var activeAlarmCount = _activeAlarms.Length;
+        UpdateTable(AlertsTable, _activeAlarms, console, focusData);
+        UpdateTable(AirAlarmsTable, airAlarms, console, focusData);
+        UpdateTable(FireAlarmsTable, fireAlarms, console, focusData);
 
-        while (AlertsTable.ChildCount > activeAlarmCount)
-            AlertsTable.RemoveChild(AlertsTable.GetChild(AlertsTable.ChildCount - 1));
-
-        while (AirAlarmsTable.ChildCount > airAlarms.Length)
-            AirAlarmsTable.RemoveChild(AirAlarmsTable.GetChild(AirAlarmsTable.ChildCount - 1));
-
-        while (FireAlarmsTable.ChildCount > fireAlarms.Length)
-            FireAlarmsTable.RemoveChild(FireAlarmsTable.GetChild(FireAlarmsTable.ChildCount - 1));
-
-        // Update all entries in each table
-        for (int index = 0; index < _activeAlarms.Count(); index++)
-        {
-            var entry = _activeAlarms.ElementAt(index);
-            UpdateUIEntry(entry, index, AlertsTable, console, focusData);
-        }
-
-        for (int index = 0; index < airAlarms.Count(); index++)
-        {
-            var entry = airAlarms.ElementAt(index);
-            UpdateUIEntry(entry, index, AirAlarmsTable, console, focusData);
-        }
-
-        for (int index = 0; index < fireAlarms.Count(); index++)
-        {
-            var entry = fireAlarms.ElementAt(index);
-            UpdateUIEntry(entry, index, FireAlarmsTable, console, focusData);
-        }
-
-        // If no alerts are active, display a message
-        if (MasterTabContainer.CurrentTab == 0 && activeAlarmCount == 0)
-        {
-            var label = new RichTextLabel()
-            {
-                HorizontalExpand = true,
-                VerticalExpand = true,
-                HorizontalAlignment = HAlignment.Center,
-                VerticalAlignment = VAlignment.Center,
-            };
-
-            label.SetMarkup(Loc.GetString("atmos-alerts-window-no-active-alerts", ("color", _statusTextColor.ToHexNoAlpha())));
-
-            AlertsTable.AddChild(label);
-        }
+        UpdateEmptyState();
+        // Orbitra edit end
 
         // Update the alerts tab with the number of active alerts
         if (activeAlarmCount == 0)
@@ -287,33 +255,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         else
             MasterTabContainer.SetTabTitle(0, Loc.GetString("atmos-alerts-window-tab-alerts", ("value", activeAlarmCount)));
 
-        // Update sensor regions
-        NavMap.RegionOverlays.Clear();
-        var prioritizedRegionOverlays = new Dictionary<NavMapRegionOverlay, int>();
-
-        if (_owner != null &&
-            _entManager.TryGetComponent<TransformComponent>(_owner, out var xform) &&
-            _entManager.TryGetComponent<NavMapComponent>(xform.GridUid, out var navMap))
-        {
-            var regionOverlays = _navMapSystem.GetNavMapRegionOverlays(_owner.Value, navMap, AtmosAlertsComputerUiKey.Key);
-
-            foreach (var (regionOwner, regionOverlay) in regionOverlays)
-            {
-                var alarmState = GetAlarmState(regionOwner);
-
-                if (!TryGetSensorRegionColor(regionOwner, alarmState, out var regionColor))
-                    continue;
-
-                regionOverlay.Color = regionColor;
-
-                var priority = (_trackedEntity == regionOwner) ? 999 : (int)alarmState;
-                prioritizedRegionOverlays.Add(regionOverlay, priority);
-            }
-
-            // Sort overlays according to their priority
-            var sortedOverlays = prioritizedRegionOverlays.OrderBy(x => x.Value).Select(x => x.Key).ToList();
-            NavMap.RegionOverlays = sortedOverlays;
-        }
+        UpdateRegions(); // Orbitra-Edit
 
         // Auto-scroll re-enable
         if (_autoScrollAwaitsUpdate)
@@ -361,86 +303,6 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         return true;
     }
 
-    private void UpdateUIEntry(AtmosAlertsComputerEntry entry, int index, Control table, AtmosAlertsComputerComponent console, AtmosAlertsFocusDeviceData? focusData = null)
-    {
-        // Make new UI entry if required
-        if (index >= table.ChildCount)
-        {
-            var newEntryContainer = new AtmosAlarmEntryContainer(entry.NetEntity, _entManager.GetCoordinates(entry.Coordinates));
-
-            // On click
-            newEntryContainer.FocusButton.OnButtonUp += args =>
-            {
-                if (_trackedEntity == newEntryContainer.NetEntity)
-                {
-                    _trackedEntity = null;
-                }
-
-                else
-                {
-                    _trackedEntity = newEntryContainer.NetEntity;
-
-                    if (newEntryContainer.Coordinates != null)
-                        NavMap.CenterToCoordinates(newEntryContainer.Coordinates.Value);
-                }
-
-                // Send message to console that the focus has changed
-                SendFocusChangeMessageAction?.Invoke(_trackedEntity);
-
-                // Update affected UI elements across all tables
-                UpdateConsoleTable(console, AlertsTable, _trackedEntity);
-                UpdateConsoleTable(console, AirAlarmsTable, _trackedEntity);
-                UpdateConsoleTable(console, FireAlarmsTable, _trackedEntity);
-            };
-
-            // On toggling the silence check box
-            newEntryContainer.SilenceCheckBox.OnToggled += _ => OnSilenceAlertsToggled(newEntryContainer.NetEntity, newEntryContainer.SilenceCheckBox.Pressed);
-
-            // Add the entry to the current table
-            table.AddChild(newEntryContainer);
-        }
-
-        // Update values and UI elements
-        var tableChild = table.GetChild(index);
-
-        if (tableChild is not AtmosAlarmEntryContainer)
-        {
-            table.RemoveChild(tableChild);
-            UpdateUIEntry(entry, index, table, console, focusData);
-
-            return;
-        }
-
-        var entryContainer = (AtmosAlarmEntryContainer)tableChild;
-
-        entryContainer.UpdateEntry(entry, entry.NetEntity == _trackedEntity, focusData);
-
-        if (_trackedEntity != entry.NetEntity)
-        {
-            var silenced = console.SilencedDevices;
-            entryContainer.SilenceCheckBox.Pressed = (silenced.Contains(entry.NetEntity) || _deviceSilencingProgress.ContainsKey(entry.NetEntity));
-        }
-
-        entryContainer.SilenceAlarmProgressBar.Visible = (table == AlertsTable && _deviceSilencingProgress.ContainsKey(entry.NetEntity));
-    }
-
-    private void UpdateConsoleTable(AtmosAlertsComputerComponent console, Control table, NetEntity? currTrackedEntity)
-    {
-        foreach (var tableChild in table.Children)
-        {
-            if (tableChild is not AtmosAlarmEntryContainer)
-                continue;
-
-            var entryContainer = (AtmosAlarmEntryContainer)tableChild;
-
-            if (entryContainer.NetEntity != currTrackedEntity)
-                entryContainer.RemoveAsFocus();
-
-            else if (entryContainer.NetEntity == currTrackedEntity)
-                entryContainer.SetAsFocus();
-        }
-    }
-
     private void SetTrackedEntityFromNavMap(NetEntity? netEntity)
     {
         if (netEntity == null)
@@ -454,7 +316,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         if (netEntity != null)
         {
             // Tab switching
-            if (MasterTabContainer.CurrentTab != 0 || _activeAlarms?.Any(x => x.NetEntity == netEntity) == false)
+            if (MasterTabContainer.CurrentTab != 0 || !_activeAlarms.Any(x => x.NetEntity == netEntity)) // Orbitra-Edit
             {
                 var device = console.AtmosDevices.FirstOrNull(x => x.NetEntity == netEntity);
 
@@ -468,6 +330,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
             }
 
             // Get the scroll position of the selected entity on the selected button the UI
+            Pages.ShowList(); // Orbitra-Edit
             ActivateAutoScrollToFocus();
         }
 
@@ -477,6 +340,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
+        base.FrameUpdate(args); // Orbitra-Edit
         AutoScrollToFocus();
 
         // Device silencing update
@@ -489,7 +353,12 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
                 _deviceSilencingProgress.Remove(device);
 
                 if (device == _trackedEntity)
+                // Orbitra edit start
+                {
                     _trackedEntity = null;
+                    SendFocusChangeMessageAction?.Invoke(null);
+                }
+                // Orbitra edit end
             }
 
             else
@@ -508,63 +377,22 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         if (!_autoScrollActive)
             return;
 
-        var scroll = MasterTabContainer.Children.ElementAt(MasterTabContainer.CurrentTab) as ScrollContainer;
-        if (scroll == null)
-            return;
-
-        if (!TryGetNextScrollPosition(out float? nextScrollPosition))
-            return;
-
-        scroll.VScrollTarget = nextScrollPosition.Value;
-
-        if (MathHelper.CloseToPercent(scroll.VScroll, scroll.VScrollTarget))
+        // Orbitra edit start
+        var table = MasterTabContainer.CurrentTab switch
+        {
+            1 => AirAlarmsTable,
+            2 => FireAlarmsTable,
+            _ => AlertsTable,
+        };
+        if (OrbitraEngineeringConsole.ScrollToSelection(table, c => c is AtmosAlarmEntryContainer row && row.NetEntity == _trackedEntity))
+        // Orbitra edit end
             _autoScrollActive = false;
     }
 
-    private bool TryGetNextScrollPosition([NotNullWhen(true)] out float? nextScrollPosition)
-    {
-        nextScrollPosition = null;
-
-        var scroll = MasterTabContainer.Children.ElementAt(MasterTabContainer.CurrentTab) as ScrollContainer;
-        if (scroll == null)
-            return false;
-
-        var container = scroll.Children.ElementAt(0) as BoxContainer;
-        if (container == null || container.Children.Count() == 0)
-            return false;
-
-        // Exit if the heights of the children haven't been initialized yet
-        if (!container.Children.Any(x => x.Height > 0))
-            return false;
-
-        nextScrollPosition = 0;
-
-        foreach (var control in container.Children)
-        {
-            if (control == null || control is not AtmosAlarmEntryContainer)
-                continue;
-
-            if (((AtmosAlarmEntryContainer)control).NetEntity == _trackedEntity)
-                return true;
-
-            nextScrollPosition += control.Height;
-        }
-
-        // Failed to find control
-        nextScrollPosition = null;
-
-        return false;
-    }
-
-    private AtmosAlarmType GetAlarmState(NetEntity netEntity)
-    {
-        var alarmState = _allAlarms?.FirstOrNull(x => x.NetEntity == netEntity)?.AlarmState;
-
-        if (alarmState == null)
-            return AtmosAlarmType.Invalid;
-
-        return alarmState.Value;
-    }
+    // Orbitra edit start
+    private AtmosAlarmType GetAlarmState(NetEntity netEntity) =>
+        _alarmStates.GetValueOrDefault(netEntity, AtmosAlarmType.Invalid);
+    // Orbitra edit end
 
     private (SpriteSpecifier.Texture, Color)? GetBlipTexture(AtmosAlarmType alarmState)
     {

@@ -34,6 +34,12 @@ public sealed class OrbitraLobbySheetlet : Sheetlet<PalettedStylesheet>
         var journalTab = new StyleBoxFlat(Color.Transparent);
         journalTab.SetContentMarginOverride(StyleBox.Margin.Horizontal, OrbitraUiMetrics.Medium);
         var journalSelected = new StyleBoxFlat(journalTab) { BorderColor = OrbitraPalettes.Highlight.Text, BorderThickness = new Thickness(0, 0, 0, 2) };
+        var consoleSelection = new StyleBoxFlat(pressed)
+        {
+            BackgroundColor = Color.FromHex("#344352"),
+            BorderColor = OrbitraPalettes.ConsoleAccent,
+            BorderThickness = new Thickness(3, 0, 0, 0),
+        };
         var rules = new List<StyleRule>
         {
             E<Content.Client.UserInterface.Controls.FancyTree.FancyTree>().Class("OrbitraEditorControl")
@@ -82,6 +88,16 @@ public sealed class OrbitraLobbySheetlet : Sheetlet<PalettedStylesheet>
                 .Prop(ItemList.StylePropertyItemBackground, new StyleBoxFlat(Color.Transparent))
                 .Prop(ItemList.StylePropertySelectedItemBackground, new StyleBoxFlat(OrbitraPalettes.PanelHighlight))
                 .Prop(ItemList.StylePropertyDisabledItemBackground, new StyleBoxFlat(OrbitraPalettes.PanelInset)),
+            E<ItemList>().Class("OrbitraEditorControl", "OrbitraConsoleList")
+                .Prop(ItemList.StylePropertySelectedItemBackground, consoleSelection),
+            E<ItemList>().Class("OrbitraConsoleList")
+                .Prop(ItemList.StylePropertySelectedItemBackground, consoleSelection),
+            E<ContainerButton>().Class(ContainerButton.StyleClassButton, "OrbitraConsoleRow").PseudoPressed()
+                .Box(consoleSelection).Modulate(Color.White),
+            E<TabContainer>().Class("OrbitraEditorControl", "OrbitraConsoleTabs")
+                .Prop(TabContainer.StylePropertyTabStyleBox, consoleSelection),
+            E<TabContainer>().Class("OrbitraConsoleTabs")
+                .Prop(TabContainer.StylePropertyTabStyleBox, consoleSelection),
             E<Slider>().Class("OrbitraEditorControl")
                 .Prop(Slider.StylePropertyBackground, Box(OrbitraPalettes.PanelInset, 4))
                 .Prop(Slider.StylePropertyForeground, Box(Color.Transparent, 4))

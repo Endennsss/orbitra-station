@@ -11,8 +11,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
+using Content.Client._Orbitra.UserInterface; // Orbitra-Edit
 using System.Numerics;
 
 namespace Content.Client.Atmos.Consoles;
@@ -55,20 +54,19 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         {
             consoleCoords = xform.Coordinates;
             NavMap.MapUid = xform.GridUid;
+            Pages.DetailsAvailable = xform.GridUid != null; // Orbitra-Edit
 
             // Assign station name
             if (_entManager.TryGetComponent<MetaDataComponent>(xform.GridUid, out var stationMetaData))
                 stationName = stationMetaData.EntityName;
 
-            var msg = new FormattedMessage();
-            msg.TryAddMarkup(Loc.GetString("atmos-monitoring-window-station-name", ("stationName", stationName)), out _);
-
-            StationName.SetMessage(msg);
+            StationName.SetMessage(stationName); // Orbitra-Edit
         }
 
         else
         {
             StationName.SetMessage(stationName);
+            Pages.DetailsAvailable = false; // Orbitra-Edit
             NavMap.Visible = false;
         }
 
@@ -78,8 +76,7 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         // Update nav map
         NavMap.ForceNavMapUpdate();
 
-        // Set tab container headers
-        MasterTabContainer.SetTabTitle(0, Loc.GetString("atmos-monitoring-window-tab-networks"));
+        SensorSearch.OnTextChanged += _ => FilterSensors(); // Orbitra-Edit
 
         // Set UI toggles
         ShowPipeNetwork.OnToggled += _ => OnShowPipeNetworkToggled();
@@ -158,7 +155,10 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         NavMap.TrackedCoordinates.Clear();
         NavMap.TrackedEntities.Clear();
 
-        if (_focusEntity != null && !console.AtmosDevices.Any(x => x.Key == _focusEntity))
+        // Orbitra edit start
+        var devices = console.AtmosDevices;
+        if (_focusEntity != null && !devices.ContainsKey(_focusEntity.Value))
+        // Orbitra edit end
             ClearFocus();
 
         // Add tracked entities to the nav map
@@ -182,16 +182,11 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         // Update the nav map
         NavMap.ForceNavMapUpdate();
 
-        // Clear excess children from the tables
-        while (AtmosNetworksTable.ChildCount > atmosNetworks.Length)
-            AtmosNetworksTable.RemoveChild(AtmosNetworksTable.GetChild(AtmosNetworksTable.ChildCount - 1));
-
-        // Update all entries in each table
-        for (int index = 0; index < atmosNetworks.Length; index++)
-        {
-            var entry = atmosNetworks.ElementAt(index);
-            UpdateUIEntry(entry, index, AtmosNetworksTable, console);
-        }
+        // Orbitra edit start
+        OrbitraEngineeringConsole.SyncRows(AtmosNetworksTable, atmosNetworks, e => e.NetEntity, r => r.Data.NetEntity,
+            CreateSensorRow, (row, entry) => row.UpdateEntry(entry, entry.NetEntity == _focusEntity));
+        FilterSensors();
+        // Orbitra edit end
     }
 
     private void UpdateNavMapBlips()
@@ -249,69 +244,6 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         NavMap.TrackedEntities[metaData.NetEntity] = blip;
     }
 
-    private void UpdateUIEntry(AtmosMonitoringConsoleEntry data, int index, Control table, AtmosMonitoringConsoleComponent console)
-    {
-        // Make new UI entry if required
-        if (index >= table.ChildCount)
-        {
-            var newEntryContainer = new AtmosMonitoringEntryContainer(data);
-
-            // On click
-            newEntryContainer.FocusButton.OnButtonUp += args =>
-            {
-                if (_focusEntity == newEntryContainer.Data.NetEntity)
-                {
-                    ClearFocus();
-                }
-
-                else
-                {
-                    SetFocus(newEntryContainer.Data.NetEntity, newEntryContainer.Data.NetId);
-
-                    var coords = _entManager.GetCoordinates(newEntryContainer.Data.Coordinates);
-                    NavMap.CenterToCoordinates(coords);
-                }
-
-                // Update affected UI elements across all tables
-                UpdateConsoleTable(console, AtmosNetworksTable, _focusEntity);
-            };
-
-            // Add the entry to the current table
-            table.AddChild(newEntryContainer);
-        }
-
-        // Update values and UI elements
-        var tableChild = table.GetChild(index);
-
-        if (tableChild is not AtmosMonitoringEntryContainer)
-        {
-            table.RemoveChild(tableChild);
-            UpdateUIEntry(data, index, table, console);
-
-            return;
-        }
-
-        var entryContainer = (AtmosMonitoringEntryContainer)tableChild;
-        entryContainer.UpdateEntry(data, data.NetEntity == _focusEntity);
-    }
-
-    private void UpdateConsoleTable(AtmosMonitoringConsoleComponent console, Control table, NetEntity? currTrackedEntity)
-    {
-        foreach (var tableChild in table.Children)
-        {
-            if (tableChild is not AtmosAlarmEntryContainer)
-                continue;
-
-            var entryContainer = (AtmosAlarmEntryContainer)tableChild;
-
-            if (entryContainer.NetEntity != currTrackedEntity)
-                entryContainer.RemoveAsFocus();
-
-            else if (entryContainer.NetEntity == currTrackedEntity)
-                entryContainer.SetAsFocus();
-        }
-    }
-
     private void SetTrackedEntityFromNavMap(NetEntity? focusEntity)
     {
         if (focusEntity == null)
@@ -332,6 +264,7 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
             SetFocus(focusEntity.Value, device.NetId);
 
             // Get the scroll position of the selected entity on the selected button the UI
+            Pages.ShowList(); // Orbitra-Edit
             ActivateAutoScrollToFocus();
 
             break;
@@ -340,6 +273,7 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
+        base.FrameUpdate(args); // Orbitra-Edit
         AutoScrollToFocus();
     }
 
@@ -353,54 +287,11 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         if (!_autoScrollActive)
             return;
 
-        var scroll = AtmosNetworksTable.Parent as ScrollContainer;
-        if (scroll == null)
-            return;
-
-        if (!TryGetNextScrollPosition(out float? nextScrollPosition))
-            return;
-
-        scroll.VScrollTarget = nextScrollPosition.Value;
-
-        if (MathHelper.CloseToPercent(scroll.VScroll, scroll.VScrollTarget))
+        // Orbitra edit start
+        if (OrbitraEngineeringConsole.ScrollToSelection(AtmosNetworksTable,
+                c => c is AtmosMonitoringEntryContainer row && row.Data.NetEntity == _focusEntity))
+        // Orbitra edit end
             _autoScrollActive = false;
-    }
-
-    private bool TryGetNextScrollPosition([NotNullWhen(true)] out float? nextScrollPosition)
-    {
-        nextScrollPosition = null;
-
-        var scroll = AtmosNetworksTable.Parent as ScrollContainer;
-        if (scroll == null)
-            return false;
-
-        var container = scroll.Children.ElementAt(0) as BoxContainer;
-        if (container == null || container.Children.Count() == 0)
-            return false;
-
-        // Exit if the heights of the children haven't been initialized yet
-        if (!container.Children.Any(x => x.Height > 0))
-            return false;
-
-        nextScrollPosition = 0;
-
-        foreach (var control in container.Children)
-        {
-            if (control is not AtmosMonitoringEntryContainer)
-                continue;
-
-            var entry = (AtmosMonitoringEntryContainer)control;
-
-            if (entry.Data.NetEntity == _focusEntity)
-                return true;
-
-            nextScrollPosition += control.Height;
-        }
-
-        // Failed to find control
-        nextScrollPosition = null;
-
-        return false;
     }
 
     private void SetFocus(NetEntity focusEntity, int focusNetId)
@@ -426,17 +317,10 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         UpdateNavMapBlips();
         NavMap.ForceNavMapUpdate();
 
-        if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_owner, out var console))
-            return;
-
-        for (int index = 0; index < AtmosNetworksTable.ChildCount; index++)
-        {
-            var entry = (AtmosMonitoringEntryContainer)AtmosNetworksTable.GetChild(index);
-
-            if (entry == null)
-                continue;
-
-            UpdateUIEntry(entry.Data, index, AtmosNetworksTable, console);
-        }
+        // Orbitra edit start
+        foreach (AtmosMonitoringEntryContainer entry in AtmosNetworksTable.Children)
+            entry.UpdateEntry(entry.Data, entry.Data.NetEntity == _focusEntity);
+        FilterSensors();
+        // Orbitra edit end
     }
 }

@@ -92,18 +92,18 @@ public sealed partial class CriminalRecordsConsoleWindow : FancyWindow
 
         OnClose += () => _reasonDialog?.Close();
 
-        RecordListing.OnItemSelected += args =>
+        // Orbitra edit start - выбранное дело скрывается до ответа на смену ключа.
+        RecordListing.ReopenSelected = () => Pages.IsCompact;
+        RecordListing.RowActivated += item =>
         {
-            if (RecordListing[args.ItemIndex].Metadata is not uint cast)
-                return;
-
-            OnKeySelected?.Invoke(cast);
+            var key = item?.Metadata as uint?;
+            if (key != _selectedKey)
+                CloseRecord();
+            if (key != null)
+                Pages.ShowDetails();
+            OnKeySelected?.Invoke(key);
         };
-
-        RecordListing.OnItemDeselected += _ =>
-        {
-            OnKeySelected?.Invoke(null);
-        };
+        // Orbitra edit end
 
         FilterType.OnItemSelected += eventArgs =>
         {
@@ -154,32 +154,34 @@ public sealed partial class CriminalRecordsConsoleWindow : FancyWindow
 
     public void UpdateState(CriminalRecordsConsoleState state)
     {
-        if (state.Filter != null)
-        {
-            if (state.Filter.Type != _currentFilterType)
-            {
-                _currentFilterType = state.Filter.Type;
-            }
-
-            if (state.Filter.Value != FilterText.Text)
-            {
-                FilterText.Text = state.Filter.Value;
-            }
-        }
+        // Orbitra edit start - обновление дела не сбрасывает неотправленный поисковый запрос.
+        _currentFilterType = state.Filter?.Type ?? StationRecordFilterType.Name;
+        FilterText.SetAppliedFilter(state.Filter?.Value);
+        // Orbitra edit end
 
         if (state.FilterStatus != _currentCrewListFilter)
         {
             _currentCrewListFilter = state.FilterStatus;
         }
 
-        _selectedKey = state.SelectedKey;
+        // Orbitra edit start - закрываем диалоги при удалении или смене дела.
+        var key = state.SelectedKey is {} id && state.RecordListing?.ContainsKey(id) == true ? state.SelectedKey : null;
+        if (_selectedKey != key)
+            CloseRecord();
+        _selectedKey = key;
+        // Orbitra edit end
         FilterType.SelectId((int)_currentFilterType);
         CrewListFilter.SelectId((int)_currentCrewListFilter);
         NoRecords.Visible = state.RecordListing == null || state.RecordListing.Count == 0;
-        PopulateRecordListing(state.RecordListing);
+        RecordListing.SetRecords(state.RecordListing, _selectedKey); // Orbitra-Edit
 
         // set up the selected person's record
-        var selected = _selectedKey != null;
+        // Orbitra edit start - отсутствующая запись не должна оставлять прежние сведения.
+        var selected = _selectedKey != null && state.StationRecord != null && state.CriminalRecord != null;
+        RecordUnselected.Text = Loc.GetString(_selectedKey == null
+            ? "criminal-records-console-select-record-info"
+            : "criminal-records-console-no-record-found");
+        // Orbitra edit end
 
         PersonContainer.Visible = selected;
         RecordUnselected.Visible = !selected;
@@ -190,8 +192,10 @@ public sealed partial class CriminalRecordsConsoleWindow : FancyWindow
         // hide access-required editing parts when no access
         var editing = _access && selected;
         StatusOptionButton.Disabled = !editing;
+        if (!editing) // Orbitra-Edit - открытая форма также теряет право записи.
+            _reasonDialog?.Close();
 
-        if (state is { CriminalRecord: not null, StationRecord: not null })
+        if (selected && state is { CriminalRecord: not null, StationRecord: not null }) // Orbitra-Edit
         {
             PopulateRecordContainer(state.StationRecord, state.CriminalRecord);
             OnHistoryUpdated?.Invoke(state.CriminalRecord, _access, false);
@@ -199,42 +203,23 @@ public sealed partial class CriminalRecordsConsoleWindow : FancyWindow
         }
         else
         {
-            _selectedRecord = null;
-            OnHistoryClosed?.Invoke();
+            CloseRecord(); // Orbitra-Edit
         }
-    }
-
-    private void PopulateRecordListing(Dictionary<uint, string>? listing)
-    {
-        if (listing == null)
-        {
-            RecordListing.Clear();
-            return;
-        }
-
-        var entries = listing.Select(i => new ItemList.Item(RecordListing) {
-                Text = i.Value,
-                Metadata = i.Key
-        }).ToList();
-        entries.Sort((a, b) => string.Compare(a.Text, b.Text, StringComparison.Ordinal));
-        RecordListing.SetItems(entries, (a,b) => string.Compare(a.Text, b.Text));
     }
 
     private void PopulateRecordContainer(GeneralStationRecord stationRecord, CriminalRecord criminalRecord)
     {
         var specifier = new SpriteSpecifier.Rsi(new ResPath("Interface/Misc/job_icons.rsi"), "Unknown");
         var na = Loc.GetString("generic-not-available-shorthand");
-        PersonName.Text = stationRecord.Name;
-        PersonJob.Text = stationRecord.JobTitle ?? na;
-
-        // Job icon
-        if (_proto.TryIndex<JobIconPrototype>(stationRecord.JobIcon, out var proto))
-        {
-            PersonJobIcon.Texture = _spriteSystem.Frame0(proto.Icon);
-        }
-
-        PersonPrints.Text = stationRecord.Fingerprint ??  Loc.GetString("generic-not-available-shorthand");
-        PersonDna.Text = stationRecord.DNA ??  Loc.GetString("generic-not-available-shorthand");
+        PersonName.Text = PersonName.ToolTip = stationRecord.Name; // Orbitra-Edit
+        // Orbitra edit start - пиктограмма и подсказки соответствуют только текущему сотруднику.
+        PersonJob.Text = PersonJob.ToolTip = stationRecord.JobTitle ?? na;
+        PersonJobIcon.Texture = _proto.TryIndex<JobIconPrototype>(stationRecord.JobIcon, out var proto)
+            ? _spriteSystem.Frame0(proto.Icon)
+            : null;
+        PersonPrints.Text = PersonPrints.ToolTip = stationRecord.Fingerprint ?? na;
+        PersonDna.Text = PersonDna.ToolTip = stationRecord.DNA ?? na;
+        // Orbitra edit end
 
         if (criminalRecord.Status != SecurityStatus.None)
         {

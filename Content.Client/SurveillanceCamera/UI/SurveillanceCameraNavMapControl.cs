@@ -1,3 +1,4 @@
+using Content.Client._Orbitra.Stylesheets; // Orbitra-Edit
 using Content.Client.Pinpointer.UI;
 using Content.Client.Resources;
 using Content.Shared.DeviceNetwork;
@@ -15,7 +16,7 @@ public sealed partial class SurveillanceCameraNavMapControl : NavMapControl
 
     private static readonly Color CameraActiveColor = Color.FromHex("#FF00FF");
     private static readonly Color CameraInactiveColor = Color.FromHex("#a09f9fff");
-    private static readonly Color CameraSelectedColor = Color.FromHex("#fbff19ff");
+    private static readonly Color CameraSelectedColor = OrbitraPalettes.ConsoleAccent; // Orbitra-Edit
     private static readonly Color CameraInvalidColor = Color.FromHex("#fa1f1fff");
 
     private readonly Texture _activeTexture;

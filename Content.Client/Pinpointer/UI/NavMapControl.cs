@@ -32,6 +32,15 @@ public partial class NavMapControl : MapGridControl
     private readonly SharedTransformSystem _transformSystem;
     private readonly NavMapSystem _navMapSystem;
 
+    // Orbitra added start
+    /// <summary>Подстраивает размер, масштаб и центр карты под доступную область консоли.</summary>
+    public bool ResponsiveViewport
+    {
+        get => FitOrbitraViewport;
+        set => FitOrbitraViewport = value;
+    }
+    // Orbitra added end
+
     public EntityUid? Owner;
     public EntityUid? MapUid;
 
@@ -131,7 +140,7 @@ public partial class NavMapControl : MapGridControl
             StyleClasses = { StyleClass.PanelDark },
             VerticalExpand = false,
             HorizontalExpand = true,
-            SetWidth = 650f,
+            // Orbitra-Edit — ширина заголовка определяется границами карты.
             Children =
             {
                 new BoxContainer()
@@ -163,6 +172,7 @@ public partial class NavMapControl : MapGridControl
             }
         };
 
+        LayoutContainer.SetAnchorPreset(topContainer, LayoutPreset.TopWide); // Orbitra-Edit
         AddChild(topContainer);
         topPanel.Measure(Vector2Helpers.Infinity);
 

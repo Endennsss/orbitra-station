@@ -268,7 +268,7 @@ public sealed partial class TextScreenSystem : VisualizerSystem<TextScreenVisual
     }
 
     /// <summary>
-    /// Returns the <c>Effects/text.rsi</c> state to draw for <paramref name="character"/>, or null if none available.
+    /// Возвращает состояние шрифта табло для символа или null, если у символа нет начертания.
     /// </summary>
     public static string? GetStateFromChar(char? character)
     {
@@ -279,12 +279,10 @@ public sealed partial class TextScreenSystem : VisualizerSystem<TextScreenVisual
         if (CharStatePairs.TryGetValue(character.Value, out var value))
             return value;
 
-        // Or else it checks if its a normal letter or digit
-        // (With apologies to those using non-latin character sets)
         if (char.IsAscii(character.Value) && char.IsLetterOrDigit(character.Value))
-            return character.Value.ToString().ToLower();
+            return char.ToLowerInvariant(character.Value).ToString();
 
-        return null;
+        return GetCyrillicState(character.Value); // Orbitra-Edit
     }
     #endregion Public API
 
@@ -492,7 +490,19 @@ public sealed partial class TextScreenSystem : VisualizerSystem<TextScreenVisual
 
             if (SpriteSystem.LayerMapTryGet(sprite, layerTuple.Key, out var layerIndex, false))
             {
-                SpriteSystem.LayerSetRsiState(sprite, layerIndex, newState);
+                // Orbitra edit start - при прокрутке смешанной строки слой может перейти в другой атлас.
+                if (newState != layerTuple.State)
+                {
+                    if (newState != null && (layerTuple.State == null ||
+                        newState.StartsWith("ru-", StringComparison.Ordinal) != layerTuple.State.StartsWith("ru-", StringComparison.Ordinal)))
+                    {
+                        var font = newState.StartsWith("ru-", StringComparison.Ordinal) ? CyrillicDisplayFont : LatinDisplayFont;
+                        SpriteSystem.LayerSetRsi(sprite, layerIndex, font, newState);
+                    }
+                    else
+                        SpriteSystem.LayerSetRsiState(sprite, layerIndex, newState);
+                }
+                // Orbitra edit end
                 SpriteSystem.LayerSetOffset(sprite, layerIndex, Vector2.Multiply(
                     screen.TextOffset +
                     new Vector2((j - maxCharIndex / 2f + 0.5f) * CharWidth - subCharOffset + scrollOffset, -rowIndex * screen.RowOffset),

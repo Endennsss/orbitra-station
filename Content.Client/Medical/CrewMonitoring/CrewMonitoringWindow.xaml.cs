@@ -41,6 +41,10 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         _spriteSystem = _entManager.System<SpriteSystem>();
 
         NavMap.TrackedEntitySelectedAction += SetTrackedEntityFromNavMap;
+        // Orbitra added start - фильтр сохраняет карту и выбор цели.
+        SearchLineEdit.OnTextChanged += _ => FilterSensorRows();
+        ClearTracking.OnPressed += _ => SetTrackedEntityFromNavMap(null);
+        // Orbitra added end
     }
 
     public void Set(string stationName, EntityUid? mapUid)
@@ -53,8 +57,11 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         else
             NavMap.Visible = false;
 
-        StationName.AddStyleClass("LabelBig");
-        StationName.Text = stationName;
+        // Orbitra edit start - сохраняем название-заглушку, если станция неизвестна.
+        MapUnavailable.Visible = !NavMap.Visible;
+        if (!string.IsNullOrWhiteSpace(stationName))
+            StationName.Text = StationName.ToolTip = stationName;
+        // Orbitra edit end
         NavMap.ForceNavMapUpdate();
     }
 
@@ -74,6 +81,10 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         if (sensors.Count == 0)
         {
             NoServerLabel.Visible = true;
+            // Orbitra added start - удалённый сигнал больше не отслеживается.
+            NoSensorMatches.Visible = false;
+            SetTrackedEntityFromNavMap(null);
+            // Orbitra added end
             return;
         }
 
@@ -96,6 +107,10 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
             uniqueSensorsMap[sensor.OwnerUid] = sensor;
         }
         var uniqueSensors = uniqueSensorsMap.Values.ToList();
+        // Orbitra added start - датчик может исчезнуть или перестать передавать координаты.
+        if (_trackedEntity != null && !uniqueSensors.Any(s => s.SuitSensorUid == _trackedEntity && s.Coordinates != null))
+            SetTrackedEntityFromNavMap(null);
+        // Orbitra added end
 
         // Order sensor data
         // TODO too much evil LINQ going on here
@@ -163,6 +178,8 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
             PopulateDepartmentList(remainingSensors);
         }
 
+        FilterSensorRows(); // Orbitra-Edit
+
         // Show monitor on nav map
         if (monitorCoords != null && _blipTexture != null)
         {
@@ -175,11 +192,6 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         // Populate departments
         foreach (var sensor in departmentSensors)
         {
-            if (!string.IsNullOrEmpty(SearchLineEdit.Text)
-                && !sensor.Name.Contains(SearchLineEdit.Text, StringComparison.CurrentCultureIgnoreCase)
-                && !sensor.Job.Contains(SearchLineEdit.Text, StringComparison.CurrentCultureIgnoreCase))
-                continue;
-
             var coordinates = _entManager.GetCoordinates(sensor.Coordinates);
 
             // Add a button that will hold a username and other details
@@ -189,12 +201,14 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
             {
                 SuitSensorUid = sensor.SuitSensorUid,
                 Coordinates = coordinates,
-                Disabled = (coordinates == null),
+                // Orbitra edit start - выбор и поиск сохраняют все метки карты.
+                Disabled = coordinates == null || !NavMap.Visible,
+                ToolTip = $"{sensor.Name}, {sensor.Job}",
+                Pressed = sensor.SuitSensorUid == _trackedEntity,
+                StyleClasses = { "OrbitraConsoleRow" },
+                // Orbitra edit end
                 HorizontalExpand = true,
             };
-
-            if (sensor.SuitSensorUid == _trackedEntity)
-                sensorButton.AddStyleClass(StyleClass.Positive);
 
             SensorsTable.AddChild(sensorButton);
 
@@ -311,17 +325,15 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
                     new NavMapBlip
                     (CoordinatesToLocal(coordinates.Value),
                     _blipTexture,
-                    (_trackedEntity == null || sensor.SuitSensorUid == _trackedEntity) ? Color.LimeGreen : Color.LimeGreen * Color.DimGray,
+                    GetSensorColor(sensor.SuitSensorUid, _trackedEntity), // Orbitra-Edit
                     sensor.SuitSensorUid == _trackedEntity));
 
                 NavMap.Focus = _trackedEntity;
 
-                // On button up
-                sensorButton.OnButtonUp += args =>
+                // Orbitra edit start - в узком окне повторный выбор открывает карту.
+                sensorButton.OnPressed += _ =>
                 {
-                    var prevTrackedEntity = _trackedEntity;
-
-                    if (_trackedEntity == sensor.SuitSensorUid)
+                    if (_trackedEntity == sensor.SuitSensorUid && !Pages.IsCompact)
                     {
                         _trackedEntity = null;
                     }
@@ -330,32 +342,31 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
                     {
                         _trackedEntity = sensor.SuitSensorUid;
                         NavMap.CenterToCoordinates(coordinates.Value);
+                        Pages.ShowDetails();
                     }
 
                     NavMap.Focus = _trackedEntity;
 
-                    UpdateSensorsTable(_trackedEntity, prevTrackedEntity);
+                    UpdateSensorsTable(_trackedEntity);
                 };
+                // Orbitra edit end
             }
         }
     }
 
     private void SetTrackedEntityFromNavMap(NetEntity? netEntity)
     {
-        var prevTrackedEntity = _trackedEntity;
-        _trackedEntity = netEntity;
-
-        if (_trackedEntity == prevTrackedEntity)
-            prevTrackedEntity = null;
+        _trackedEntity = netEntity; // Orbitra-Edit
 
         NavMap.Focus = _trackedEntity;
-        _tryToScrollToListFocus = true;
+        _tryToScrollToListFocus = netEntity != null; // Orbitra-Edit
 
-        UpdateSensorsTable(_trackedEntity, prevTrackedEntity);
+        UpdateSensorsTable(_trackedEntity); // Orbitra-Edit
     }
 
-    private void UpdateSensorsTable(NetEntity? currTrackedEntity, NetEntity? prevTrackedEntity)
+    private void UpdateSensorsTable(NetEntity? currTrackedEntity) // Orbitra-Edit
     {
+        ClearTracking.Disabled = currTrackedEntity == null; // Orbitra-Edit
         foreach (var sensor in SensorsTable.Children)
         {
             if (sensor is not CrewMonitoringButton)
@@ -363,11 +374,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
 
             var castSensor = (CrewMonitoringButton) sensor;
 
-            if (castSensor.SuitSensorUid == prevTrackedEntity)
-                castSensor.RemoveStyleClass(StyleClass.Positive);
-
-            else if (castSensor.SuitSensorUid == currTrackedEntity)
-                castSensor.AddStyleClass(StyleClass.Positive);
+            castSensor.Pressed = castSensor.SuitSensorUid == currTrackedEntity; // Orbitra-Edit
 
             if (castSensor?.Coordinates == null)
                 continue;
@@ -377,7 +384,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
                 data = new NavMapBlip
                     (CoordinatesToLocal(data.Coordinates),
                     data.Texture,
-                    (currTrackedEntity == null || castSensor.SuitSensorUid == currTrackedEntity) ? Color.LimeGreen : Color.LimeGreen * Color.DimGray,
+                    GetSensorColor(castSensor.SuitSensorUid, currTrackedEntity), // Orbitra-Edit
                     castSensor.SuitSensorUid == currTrackedEntity);
 
                 NavMap.TrackedEntities[castSensor.SuitSensorUid] = data;
@@ -390,6 +397,10 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         if (!_tryToScrollToListFocus)
             return;
 
+        // Orbitra added start - отфильтрованной строки может не быть среди видимых.
+        if (_trackedEntity == null || !SensorScroller.VisibleInTree)
+            return;
+        // Orbitra added end
         if (TryGetNextScrollPosition(out float? nextScrollPosition))
         {
             SensorScroller.VScrollTarget = nextScrollPosition.Value;
@@ -400,6 +411,8 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
                 return;
             }
         }
+        else
+            _tryToScrollToListFocus = false; // Orbitra-Edit
     }
 
     private bool TryGetNextScrollPosition([NotNullWhen(true)] out float? nextScrollPosition)
@@ -408,6 +421,8 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
 
         foreach (var sensor in SensorsTable.Children)
         {
+            if (!sensor.Visible) // Orbitra-Edit - скрытые строки не участвуют в прокрутке.
+                continue;
             if (sensor is CrewMonitoringButton &&
                 ((CrewMonitoringButton) sensor).SuitSensorUid == _trackedEntity)
                 return true;

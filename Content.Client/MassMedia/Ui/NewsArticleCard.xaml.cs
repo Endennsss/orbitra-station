@@ -11,12 +11,14 @@ public sealed partial class NewsArticleCard : Control
     private TimeSpan? _publicationTime;
 
     public Action? OnDeletePressed;
-    public int ArtcileNumber;
+    public event Action? ReadPressed; // Orbitra-Edit
+    public bool Selected { set => TitleLabel.Pressed = value; } // Orbitra-Edit
+    public int ArticleNumber; // Orbitra-Edit
 
     public string? Title
     {
         get => TitleLabel.Text;
-        set => TitleLabel.Text = value?.Length <= 30 ? value : $"{value?[..30]}...";
+        set => TitleLabel.ToolTip = TitleLabel.Text = value; // Orbitra-Edit
     }
 
     public string? Author
@@ -25,7 +27,7 @@ public sealed partial class NewsArticleCard : Control
         set
         {
             _authorMarkup = value;
-            AuthorLabel.Text = _authorMarkup ?? "";
+            AuthorLabel.SetMessage(value ?? ""); // Orbitra-Edit - имя печатается обычным текстом.
         }
     }
 
@@ -42,6 +44,7 @@ public sealed partial class NewsArticleCard : Control
     public NewsArticleCard()
     {
         RobustXamlLoader.Load(this);
+        TitleLabel.OnPressed += _ => ReadPressed?.Invoke(); // Orbitra-Edit
         DeleteButton.OnPressed += _ => OnDeletePressed?.Invoke();
     }
 }

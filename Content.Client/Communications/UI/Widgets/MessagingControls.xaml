@@ -1,47 +1,35 @@
-<TabContainer xmlns="https://spacestation14.io" >
-    <!-- Controls for sending radio announcements -->
-    <BoxContainer Orientation="Vertical" VerticalExpand="True"
-        TabContainer.TabTitle="{Loc 'comms-console-announce-tab-title'}">
-        <Label StyleClasses="StatusFieldTitle" Align="Center" VAlign="Top"
-            VerticalAlignment="Top"
-            Text="{Loc 'comms-console-station-announcements-header'}" />
-        <PanelContainer StyleClasses="BackgroundDark" Margin="10 6 6 6"
-            HorizontalExpand="True" VerticalExpand="True">
-            <TextEdit Name="RadioMessageInput" MinHeight="100"
-                HorizontalExpand="True" VerticalExpand="True" />
-        </PanelContainer>
-        <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
-            <Label Name="AnnounceCharLimitLabel" Margin="10 0 0 0"
-                StyleClasses="CommsConsoleCharLimit" HorizontalAlignment="Left" VerticalAlignment="Center" />
-            <Button Name="AnnounceButton" HorizontalExpand="True" Margin="6 6 6 6"
-                Text="{Loc 'comms-console-menu-announcement-button'}"
-                ToolTip="{Loc 'comms-console-menu-announcement-button-tooltip'}" />
+<!-- Orbitra edit start - раздельные редакторы радио и станционных экранов. -->
+<TabContainer xmlns="https://spacestation14.io" xmlns:orbitra="clr-namespace:Content.Client._Orbitra.UserInterface">
+    <BoxContainer Orientation="Vertical" SeparationOverride="8" Margin="8" VerticalExpand="True"
+                  TabContainer.TabTitle="{Loc 'comms-console-announce-tab-title'}">
+        <BoxContainer SeparationOverride="6">
+            <RichTextLabel StyleClasses="LabelKeyText" HorizontalExpand="True" Text="{Loc 'comms-console-station-announcements-header'}"/>
+            <Label Name="AnnounceCharLimitLabel"/>
         </BoxContainer>
+        <TextEdit Name="RadioMessageInput" MinHeight="140" HorizontalExpand="True" VerticalExpand="True"/>
+        <orbitra:OrbitraButton Name="AnnounceButton" MinHeight="36" Text="{Loc 'orbitra-comms-announce'}"
+                               ToolTip="{Loc 'comms-console-menu-announcement-button-tooltip'}"/>
     </BoxContainer>
-
-    <!-- Controls for putting messages on station screens (aka broadcasting) -->
-    <BoxContainer Orientation="Vertical" VerticalExpand="True"
-        TabContainer.TabTitle="{Loc 'comms-console-broadcast-tab-title'}">
-        <Label StyleClasses="StatusFieldTitle" Align="Center" VAlign="Top"
-            VerticalAlignment="Top"
-            Text="{Loc 'comms-console-station-broadcast-header'}" />
-        <BoxContainer Orientation="Vertical" VerticalExpand="True" VerticalAlignment="Center">
-            <Label Name="BroadcastTopCharLimitLabel"
-                StyleClasses="CommsConsoleCharLimit" HorizontalAlignment="Center" Margin="0 10 0 0" />
-            <SpriteView Name="BroadcastEntityDisplay" Scale="8 8" SpriteOffset="True"
-                Margin="0 -56 0 -56" /> <!-- Forgive me for negamargin but there's just too much goddamn space - whatstone -->
-            <Label Name="BroadcastBottomCharLimitLabel"
-                StyleClasses="CommsConsoleCharLimit" HorizontalAlignment="Center" />
-        </BoxContainer>
-        <PanelContainer StyleClasses="BackgroundDark" Margin="10 6 6 6"
-            HorizontalExpand="True" VerticalExpand="True">
-            <TextEdit Name="ScreenMessageInput" MinHeight="40"
-                HorizontalExpand="True" VerticalExpand="True"/>
+    <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="8" VerticalExpand="True"
+                  TabContainer.TabTitle="{Loc 'comms-console-broadcast-tab-title'}">
+        <RichTextLabel StyleClasses="LabelKeyText" Text="{Loc 'orbitra-comms-preview'}"/>
+        <PanelContainer StyleClasses="OrbitraWindowSurface" RectClipContent="True">
+            <SpriteView Name="BroadcastEntityDisplay" Stretch="Fill" SetHeight="102"/>
         </PanelContainer>
-        <BoxContainer Orientation="Horizontal" HorizontalExpand="True"> <!-- Ensures consistent button placement vs. announcements -->
-            <Button Name="BroadcastButton" HorizontalExpand="True" Margin="10 6 6 6"
-                Text="{Loc 'comms-console-menu-broadcast-button'}"
-                ToolTip="{Loc 'comms-console-menu-broadcast-button-tooltip'}" />
-        </BoxContainer>
+        <TextEdit Name="ScreenMessageInput" MinHeight="62" HorizontalExpand="True" VerticalExpand="True"/>
+        <orbitra:OrbitraAdaptiveRow Breakpoint="225" SeparationOverride="6">
+            <BoxContainer HorizontalExpand="True" SeparationOverride="4">
+                <Label Text="{Loc 'orbitra-comms-line-top'}" StyleClasses="LabelSubText"/>
+                <Label Name="BroadcastTopCharLimitLabel"/>
+            </BoxContainer>
+            <BoxContainer HorizontalExpand="True" SeparationOverride="4">
+                <Label Text="{Loc 'orbitra-comms-line-bottom'}" StyleClasses="LabelSubText"/>
+                <Label Name="BroadcastBottomCharLimitLabel"/>
+            </BoxContainer>
+        </orbitra:OrbitraAdaptiveRow>
+        <RichTextLabel Name="ScreenOverflow" Visible="False" Text="{Loc 'orbitra-comms-screen-overflow'}"/>
+        <orbitra:OrbitraButton Name="BroadcastButton" MinHeight="36" Text="{Loc 'comms-console-menu-broadcast-button'}"
+                               ToolTip="{Loc 'orbitra-comms-screen-target'}"/>
     </BoxContainer>
 </TabContainer>
+<!-- Orbitra edit end -->

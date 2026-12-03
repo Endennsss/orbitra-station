@@ -16,8 +16,6 @@ public sealed partial class GeneralStationRecordConsoleWindow : DefaultWindow
     public Action<StationRecordFilterType, string>? OnFiltersChanged;
     public Action<uint>? OnDeleted;
 
-    private bool _isPopulating;
-
     private StationRecordFilterType _currentFilterType;
 
     public GeneralStationRecordConsoleWindow()
@@ -32,19 +30,21 @@ public sealed partial class GeneralStationRecordConsoleWindow : DefaultWindow
             StationRecordsFilterType.AddItem(GetTypeFilterLocals(item), (int)item);
         }
 
-        RecordListing.OnItemSelected += args =>
+        // Orbitra edit start - повторное открытие выделенной записи после возврата.
+        RecordListing.ReopenSelected = () => Pages.IsCompact;
+        RecordListing.RowActivated += item =>
         {
-            if (_isPopulating || RecordListing[args.ItemIndex].Metadata is not uint cast)
-                return;
-
-            OnKeySelected?.Invoke(cast);
-        };
-
-        RecordListing.OnItemDeselected += _ =>
-        {
-            if (!_isPopulating)
+            if (item?.Metadata is uint key)
+            {
+                Pages.ShowDetails();
+                OnKeySelected?.Invoke(key);
+            }
+            else
+            {
                 OnKeySelected?.Invoke(null);
+            }
         };
+        // Orbitra edit end
 
         StationRecordsFilterType.OnItemSelected += eventArgs =>
         {
@@ -53,7 +53,7 @@ public sealed partial class GeneralStationRecordConsoleWindow : DefaultWindow
             if (_currentFilterType != type)
             {
                 _currentFilterType = type;
-                FilterListingOfRecords();
+                FilterListingOfRecords(StationRecordsFiltersValue.Text); // Orbitra-Edit
             }
         };
 
@@ -80,68 +80,28 @@ public sealed partial class GeneralStationRecordConsoleWindow : DefaultWindow
         StationRecordsFilter? filter,
         bool canDeleteEntries)
     {
-        if (filter != null)
-        {
-            if (filter.Type != _currentFilterType)
-            {
-                _currentFilterType = filter.Type;
-            }
-
-            if (filter.Value != StationRecordsFiltersValue.Text)
-            {
-                StationRecordsFiltersValue.Text = filter.Value;
-            }
-        }
+        // Orbitra edit start - обновление дела не сбрасывает неотправленный поисковый запрос.
+        _currentFilterType = filter?.Type ?? StationRecordFilterType.Name;
+        StationRecordsFiltersValue.SetAppliedFilter(filter?.Value);
+        // Orbitra edit end
 
         StationRecordsFilterType.SelectId((int)_currentFilterType);
 
-        if (recordListing == null)
-        {
-            RecordListingStatus.Visible = true;
-            RecordListing.Visible = false;
-            RecordListingStatus.Text = Loc.GetString("general-station-record-console-empty-state");
-            RecordContainer.Visible = false;
-            RecordContainerStatus.Visible = false;
-            return;
-        }
+        // Orbitra edit start - карточка принадлежит видимой записи с тем же ключом.
+        RecordListing.SetRecords(recordListing, selectedKey);
+        var listed = selectedKey is {} key && recordListing?.ContainsKey(key) == true;
+        RecordListingStatus.Visible = recordListing is not { Count: > 0 };
+        RecordContainer.Visible = listed && record != null;
+        RecordContainerStatus.Visible = !RecordContainer.Visible;
+        RecordContainerStatus.Text = Loc.GetString(listed
+            ? "general-station-record-console-no-record-found"
+            : "criminal-records-console-select-record-info");
 
-        RecordListingStatus.Visible = false;
-        RecordListing.Visible = true;
-        RecordContainer.Visible = true;
-
-        PopulateRecordListing(recordListing, selectedKey);
-
-        RecordContainerStatus.Visible = record == null;
-
-        if (record != null)
-        {
-            RecordContainerStatus.Visible = selectedKey == null;
-            RecordContainerStatus.Text = selectedKey == null
-                ? Loc.GetString("general-station-record-console-no-record-found")
-                : Loc.GetString("general-station-record-console-select-record-info");
+        if (listed && record != null)
             PopulateRecordContainer(record, canDeleteEntries, selectedKey);
-        }
         else
-        {
             RecordContainer.RemoveAllChildren();
-        }
-    }
-    private void PopulateRecordListing(Dictionary<uint, string> listing, uint? selected)
-    {
-        RecordListing.Clear();
-        RecordListing.ClearSelected();
-
-        _isPopulating = true;
-
-        foreach (var (key, name) in listing)
-        {
-            var item = RecordListing.AddItem(name);
-            item.Metadata = key;
-            item.Selected = key == selected;
-        }
-        _isPopulating = false;
-
-        RecordListing.SortItemsByText();
+        // Orbitra edit end
     }
 
     private void PopulateRecordContainer(GeneralStationRecord record, bool enableDelete, uint? id)
@@ -155,10 +115,7 @@ public sealed partial class GeneralStationRecordConsoleWindow : DefaultWindow
 
     private void FilterListingOfRecords(string text = "")
     {
-        if (!_isPopulating)
-        {
-            OnFiltersChanged?.Invoke(_currentFilterType, text);
-        }
+        OnFiltersChanged?.Invoke(_currentFilterType, text); // Orbitra-Edit
     }
 
     private string GetTypeFilterLocals(StationRecordFilterType type)

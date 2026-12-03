@@ -27,57 +27,27 @@ public sealed partial class NewsWriterMenu : FancyWindow
 
         ArticleEditorPanel.OnVisibilityChanged += OnEditorVisibilityChanged; // Orbitra-Edit - редактор заменяет список внутри окна.
 
-        // Customize scrollbar width and margin. This is not possible in xaml
-        var scrollbar = ArticleListScrollbar.GetChild(1);
-        scrollbar.SetWidth = 6f;
-        scrollbar.Margin = new Thickness(0, 0, 2 , 0);
-
         ButtonCreate.OnPressed += OnCreate;
     }
 
     public void UpdateUI(NewsArticle[] articles, bool publishEnabled, TimeSpan nextPublish, string draftTitle, string draftContent)
     {
-        ArticlesContainer.Children.Clear();
-        ArticleCount.Text = Loc.GetString("news-write-ui-article-count-text", ("count", articles.Length));
-
-        //Iterate backwards to have the newest article at the top
-        for (var i = articles.Length - 1; i >= 0 ; i--)
-        {
-            var article = articles[i];
-            var control = new NewsArticleCard
-            {
-                Title = article.Title,
-                Author = article.Author ?? Loc.GetString("news-read-ui-no-author"),
-                PublicationTime = article.ShareTime,
-                ArtcileNumber = i
-            };
-            control.OnDeletePressed += () => DeleteButtonPressed?.Invoke(control.ArtcileNumber);
-
-            ArticlesContainer.AddChild(control);
-        }
-
+        // Orbitra edit start - выбранный выпуск сохраняется при обновлении данных консоли.
+        UpdateEdition(articles);
+        _hasDraft = draftTitle.Length != 0 || draftContent.Length != 0;
         ButtonCreate.Disabled = !publishEnabled;
-        _nextPublish = nextPublish;
+        _nextPublish = publishEnabled ? null : nextPublish;
+        _cooldownSeconds = -1;
+        UpdateCreateButton();
+        // Orbitra edit end
 
-        ArticleEditorPanel.TitleField.Text = draftTitle;
-        ArticleEditorPanel.ContentField.TextRope = new Rope.Leaf(draftContent);
+        ArticleEditorPanel.LoadDraft(draftTitle, draftContent); // Orbitra-Edit
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        if (!_nextPublish.HasValue)
-            return;
-
-        var remainingTime = _nextPublish.Value.Subtract(_gameTiming.CurTime);
-        if (remainingTime.TotalSeconds <= 0)
-        {
-            _nextPublish = null;
-            ButtonCreate.Text = Loc.GetString("news-write-ui-create-text");
-            return;
-        }
-
-        ButtonCreate.Text = remainingTime.Seconds.ToString("D2");
+        UpdateCreateButton(); // Orbitra-Edit
     }
 
     // Orbitra edit start - возвращаем список после сохранения, публикации или очистки черновика.
@@ -99,6 +69,10 @@ public sealed partial class NewsWriterMenu : FancyWindow
 
     private void OnCreate(BaseButton.ButtonEventArgs buttonEventArgs)
     {
+        // Orbitra edit start - первый выпуск открывается сразу с местом для текста.
+        if (Height < 370)
+            SetSize = new System.Numerics.Vector2(Math.Max(Width, FirstDraftSize.X), FirstDraftSize.Y);
+        // Orbitra edit end
         ArticleEditorPanel.Visible = true;
         CreateButtonPressed?.Invoke();
     }

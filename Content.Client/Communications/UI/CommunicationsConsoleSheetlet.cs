@@ -30,11 +30,11 @@ public sealed class CommunicationsConsoleSheetlet : Sheetlet<PalettedStylesheet>
         [
             E<Label>()
                 .Class(CharLimit)
-                .Font(sheet.BaseFont.GetFont(8)),
+                .Font(sheet.BaseFont.GetFont(11)), // Orbitra-Edit - читаемый размер счётчиков.
 
             E<Label>()
                 .Class(CharLimitExceeded)
-                .Font(sheet.BaseFont.GetFont(8))
+                .Font(sheet.BaseFont.GetFont(11)) // Orbitra-Edit - читаемый размер счётчиков.
                 .FontColor(Color.Red)
         ];
     }

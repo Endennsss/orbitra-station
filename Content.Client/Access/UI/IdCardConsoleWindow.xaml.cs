@@ -46,7 +46,7 @@ namespace Content.Client.Access.UI
             FullNameLineEdit.IsValid = s => s.Length <= _cfgManager.GetCVar(CCVars.MaxNameLength);
             FullNameLineEdit.OnTextChanged += _ =>
             {
-                FullNameSaveButton.Disabled = FullNameSaveButton.Text == _lastFullName;
+                FullNameSaveButton.Disabled = !FullNameLineEdit.Editable || FullNameLineEdit.Text == _lastFullName; // Orbitra-Edit
             };
             FullNameSaveButton.OnPressed += _ => SubmitData();
 
@@ -54,7 +54,7 @@ namespace Content.Client.Access.UI
             JobTitleLineEdit.IsValid = s => s.Length <= _cfgManager.GetCVar(CCVars.MaxIdJobLength);
             JobTitleLineEdit.OnTextChanged += _ =>
             {
-                JobTitleSaveButton.Disabled = JobTitleLineEdit.Text == _lastJobTitle;
+                JobTitleSaveButton.Disabled = !JobTitleLineEdit.Editable || JobTitleLineEdit.Text == _lastJobTitle; // Orbitra-Edit
             };
             JobTitleSaveButton.OnPressed += _ => SubmitData();
 
@@ -87,6 +87,8 @@ namespace Content.Client.Access.UI
             JobPresetOptionButton.OnItemSelected += SelectJobPreset;
             _accessButtons.Populate(accessLevels, prototypeManager);
             AccessLevelControlContainer.AddChild(_accessButtons);
+
+            InitializeAccessSearch(); // Orbitra-Edit
 
             foreach (var (id, button) in _accessButtons.ButtonsList)
             {
@@ -150,19 +152,26 @@ namespace Content.Client.Access.UI
                 ? Loc.GetString("id-card-console-window-eject-button")
                 : Loc.GetString("id-card-console-window-insert-button");
 
-            PrivilegedIdLabel.Text = state.PrivilegedIdName;
+            // Orbitra edit start - показываем содержимое даже у пустого слота.
+            var emptySlot = Loc.GetString("orbitra-console-empty-card-slot");
+            PrivilegedIdLabel.SetMessage(state.IsPrivilegedIdPresent ? state.PrivilegedIdName : emptySlot);
+            // Orbitra edit end
 
             TargetIdButton.Text = state.IsTargetIdPresent
                 ? Loc.GetString("id-card-console-window-eject-button")
                 : Loc.GetString("id-card-console-window-insert-button");
 
-            TargetIdLabel.Text = state.TargetIdName;
+            TargetIdLabel.SetMessage(state.IsTargetIdPresent ? state.TargetIdName : emptySlot); // Orbitra-Edit
 
             var interfaceEnabled =
                 state.IsPrivilegedIdPresent && state.IsPrivilegedIdAuthorized && state.IsTargetIdPresent;
 
-            var fullNameDirty = _lastFullName != null && FullNameLineEdit.Text != state.TargetIdFullName;
-            var jobTitleDirty = _lastJobTitle != null && JobTitleLineEdit.Text != state.TargetIdJobTitle;
+            // Orbitra edit start - черновик живёт только пока сервер не заменил исходные данные.
+            var fullNameDirty = interfaceEnabled && _lastFullName == state.TargetIdFullName
+                && FullNameLineEdit.Text != (state.TargetIdFullName ?? string.Empty);
+            var jobTitleDirty = interfaceEnabled && _lastJobTitle == state.TargetIdJobTitle
+                && JobTitleLineEdit.Text != (state.TargetIdJobTitle ?? string.Empty);
+            // Orbitra edit end
 
             FullNameLabel.Modulate = interfaceEnabled ? Color.White : Color.Gray;
             FullNameLineEdit.Editable = interfaceEnabled;
@@ -184,10 +193,20 @@ namespace Content.Client.Access.UI
 
             JobPresetOptionButton.Disabled = !interfaceEnabled;
 
-            _accessButtons.UpdateState(state.TargetIdAccessList?.ToList() ??
-                                       new List<ProtoId<AccessLevelPrototype>>(),
-                                       state.AllowedModifyAccessList?.ToList() ??
-                                       new List<ProtoId<AccessLevelPrototype>>());
+            // Orbitra edit start - все действия используют общее состояние авторизации картридера.
+            var editableAccess = interfaceEnabled ? state.AllowedModifyAccessList : null;
+            _accessButtons.UpdateState(state.TargetIdAccessList ?? [], editableAccess ?? []);
+            SelectAllButton.Disabled = DeselectAllButton.Disabled = !_accessButtons.ButtonsList.Values.Any(b => !b.Disabled);
+            AccessStatus.Visible = !interfaceEnabled;
+            if (!interfaceEnabled)
+                AccessStatus.SetMessage(Loc.GetString(!state.IsPrivilegedIdPresent ? "orbitra-console-insert-privileged"
+                    : !state.IsPrivilegedIdAuthorized ? "orbitra-console-privileged-denied"
+                    : "orbitra-console-insert-target"));
+            GrantedCount.Text = Loc.GetString("orbitra-console-granted-count",
+                ("count", _accessButtons.ButtonsList.Values.Count(b => b.Pressed)));
+            foreach (var button in _accessButtons.ButtonsList.Values)
+                button.Text = button.Pressed ? Loc.GetString("orbitra-console-granted-access", ("access", button.ToolTip!)) : button.ToolTip;
+            // Orbitra edit end
 
             var jobIndex = _jobPrototypeIds.IndexOf(state.TargetIdJobPrototype);
             // If the job index is < 0 that means they don't have a job registered in the station records
@@ -207,6 +226,9 @@ namespace Content.Client.Access.UI
 
         private void SubmitData()
         {
+            if (!FullNameLineEdit.Editable) // Orbitra-Edit - состояние окна уже учитывает обе карты.
+                return;
+
             // Don't send this if it isn't dirty.
             var jobProtoDirty = _lastJobProto != null &&
                                 _jobPrototypeIds[JobPresetOptionButton.SelectedId] != _lastJobProto;

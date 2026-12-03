@@ -38,8 +38,13 @@ public sealed partial class GeneralStationRecordConsoleBoundUserInterface : Boun
 
         var owningStation = _stationSys.GetOwningStation(Owner);
 
+        // Orbitra edit start - отключённая консоль очищает ранее открытое дело.
         if (!EntMan.TryGetComponent(owningStation, out StationRecordsComponent? stationRecords))
+        {
+            _window?.UpdateState(null, null, null, comp.Filter, false);
             return;
+        }
+        // Orbitra edit end
 
         var listing = _recordsSys.BuildListing((owningStation.Value, stationRecords), comp.Filter);
 

@@ -54,7 +54,18 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
         CameraViewBackground.Texture = texture;
         CameraViewBackground.ShaderOverride = shader;
 
-        SubnetList.OnItemSelected += OnSubnetListSelect;
+        // Orbitra edit start - повторный выбор подключённой камеры открывает изображение.
+        SubnetList.ReopenSelected = () => true;
+        SubnetList.RowActivated += item =>
+        {
+            if (item?.Metadata is not int address)
+                return;
+            Pages.ShowDetails();
+            if (_currentAddress != (DeviceAddress) address)
+                CameraSelected?.Invoke(address, null);
+        };
+        CameraSearch.OnTextChanged += _ => PopulateCameraList();
+        // Orbitra edit end
 
         SubnetSelector.OnItemSelected += args =>
         {
@@ -62,7 +73,6 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
             SubnetOpened?.Invoke((ProtoId<DeviceFrequencyPrototype>)args.Button.GetItemMetadata(args.Id)!);
         };
         SubnetRefreshButton.OnPressed += _ => SubnetRefresh?.Invoke();
-        SubnetRefreshButtonMap.OnPressed += _ => SubnetRefresh?.Invoke();
         CameraRefreshButton.OnPressed += _ => CameraRefresh?.Invoke();
         CameraDisconnectButton.OnPressed += _ => CameraDisconnect?.Invoke();
 
@@ -85,63 +95,14 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
         _currentAddress = activeAddress;
         SetCameraView(eye);
 
-        if (subnets.Count == 0)
-        {
-            SubnetSelector.AddItem(Loc.GetString("surveillance-camera-monitor-ui-no-subnets"));
-            SubnetSelector.SetItemMetadata(0, new DeviceFrequency(0));
-            SubnetSelector.Disabled = true;
-            return;
-        }
-
-        if (SubnetSelector.Disabled && subnets.Count != 0)
-        {
-            SubnetSelector.Clear();
-            SubnetSelector.Disabled = false;
-        }
-
-        // That way, we have *a* subnet selected if this is ever opened.
-        if (activeSubnet is null)
-        {
-            SubnetOpened!(subnets.First());
-            return;
-        }
-
-        // if the subnet count is unequal, that means
-        // we have to rebuild the subnet selector
-        if (SubnetSelector.ItemCount != subnets.Count)
-        {
-            SubnetSelector.Clear();
-            _subnetMap.Clear();
-
-            foreach (var frequency in subnets)
-            {
-                var id = AddSubnet(frequency);
-                _subnetMap.Add(frequency, id);
-            }
-        }
-
-        if (_subnetMap.TryGetValue(activeSubnet.Value, out var subnetId))
-            SubnetSelector.Select(subnetId);
-
-        PopulateCameraList(cameras);
-    }
-
-    private void PopulateCameraList(Dictionary<DeviceAddress, string> cameras)
-    {
-        var entries = cameras.Select(i => new ItemList.Item(SubnetList)
-        {
-            Text = $"{i.Value}: {i.Key}",
-            Metadata = i.Key
-        }).ToList();
-        entries.Sort((a, b) => string.Compare(a.Text, b.Text, StringComparison.Ordinal));
-        SubnetList.SetItems(entries, (a, b) => string.Compare(a.Text, b.Text));
+        UpdateNetwork(subnets, activeSubnet, cameras); // Orbitra-Edit
     }
 
     private void SetCameraView(IEye? eye)
     {
         var eyeChanged = eye != CameraView.Eye || CameraView.Eye == null;
         CameraView.Eye = eye ?? _defaultEye;
-        CameraView.Visible = !eyeChanged && !_isSwitching;
+        CameraView.Visible = eye != null && !eyeChanged && !_isSwitching; // Orbitra-Edit
         CameraDisconnectButton.Disabled = eye == null;
 
         if (eye != null)
@@ -161,12 +122,15 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
         else
         {
             CameraViewBackground.Visible = true;
+            _isSwitching = false; // Orbitra-Edit
             CameraStatus.Text = Loc.GetString("surveillance-camera-monitor-ui-status-disconnected");
         }
     }
 
     public void OnSwitchTimerComplete()
     {
+        if (!_isSwitching || CameraView.Eye == _defaultEye) // Orbitra-Edit - сигнал мог пропасть до конца настройки.
+            return;
         _isSwitching = false;
         CameraView.Visible = CameraView.Eye != _defaultEye;
         CameraViewBackground.Visible = CameraView.Eye == _defaultEye;
@@ -177,22 +141,10 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
 
     private int AddSubnet(ProtoId<DeviceFrequencyPrototype> subnet)
     {
-        var name = subnet;
-        if (_prototypeManager.TryIndex(subnet, out var frequency)
-            && frequency.Name != null)
-        {
-            name = Loc.GetString(frequency.Name);
-        }
-
-        SubnetSelector.AddItem(name);
+        SubnetSelector.AddItem(SubnetName(subnet)); // Orbitra-Edit
         SubnetSelector.SetItemMetadata(SubnetSelector.ItemCount - 1, subnet);
 
         return SubnetSelector.ItemCount - 1;
-    }
-
-    private void OnSubnetListSelect(ItemList.ItemListSelectedEventArgs args)
-    {
-        CameraSelected!((DeviceAddress)SubnetList[args.ItemIndex].Metadata!, null);
     }
 
     /// <summary>
@@ -219,6 +171,7 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
         if (!marker.Active || marker.Address == DeviceAddress.Invalid)
             return;
 
+        Pages.ShowDetails(); // Orbitra-Edit
         CameraSelected?.Invoke(marker.Address, marker.Subnet);
     }
 }

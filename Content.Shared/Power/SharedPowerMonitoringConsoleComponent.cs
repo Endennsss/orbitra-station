@@ -69,6 +69,10 @@ public struct PowerMonitoringDeviceMetaData
 [Serializable, NetSerializable]
 public sealed class PowerMonitoringConsoleBoundInterfaceState : BoundUserInterfaceState
 {
+    // Orbitra added start
+    public NetEntity? FocusDevice;
+    public PowerMonitoringConsoleGroup Group;
+    // Orbitra added end
     public double TotalSources;
     public double TotalBatteryUsage;
     public double TotalLoads;

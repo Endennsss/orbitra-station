@@ -8,6 +8,7 @@ namespace Content.Client._Orbitra.Stylesheets;
 public static class OrbitraPalettes
 {
     // Orbitra-Edit - общие цвета для старых контролов и статических ссылок XAML.
+    public static readonly Color ConsoleAccent = Color.FromHex("#80B4F2");
     public static readonly Color PanelBackground = Color.FromHex("#282828");
     public static readonly Color PanelInset = Color.FromHex("#202020");
     public static readonly Color PanelOverlay = PanelInset.WithAlpha(0.4f);

@@ -88,6 +88,9 @@ public sealed partial class CrimeHistoryWindow : FancyWindow
 
     public void UpdateHistory(CriminalRecord record, bool access)
     {
+        // Orbitra added start - индекс должен по-прежнему указывать на ту же строку.
+        var previous = _index is {} selected && selected < History.Count ? History[(int) selected].Text : null;
+        // Orbitra added end
         History.Clear();
         Editing.Visible = access;
 
@@ -100,8 +103,14 @@ public sealed partial class CrimeHistoryWindow : FancyWindow
             History.AddItem(line);
         }
 
-        // deselect if something goes wrong
-        if (_index is {} index && record.History.Count >= index)
+        // Orbitra edit start - после изменения истории нельзя удалить строку прежнего выбора.
+        if (access && _index is {} index && index < History.Count && History[(int) index].Text == previous)
+            History[(int) index].Selected = true;
+        else
             _index = null;
+        DeleteButton.Disabled = _index == null;
+        if (!access)
+            _dialog?.Close();
+        // Orbitra edit end
     }
 }

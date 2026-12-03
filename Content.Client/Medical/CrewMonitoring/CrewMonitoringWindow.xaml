@@ -1,53 +1,28 @@
+<!-- Orbitra edit start - список датчиков и карта доступны также в узком окне. -->
 <controls:FancyWindow xmlns="https://spacestation14.io"
-               xmlns:ui="clr-namespace:Content.Client.Medical.CrewMonitoring"
-               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-               Title="{Loc crew-monitoring-ui-title}"
-               Resizable="False"
-               SetSize="1210 700"
-               MinSize="1210 700">
-    <BoxContainer Orientation="Vertical">
-        <BoxContainer Orientation="Horizontal" VerticalExpand="True" HorizontalExpand="True">
-            <ui:CrewMonitoringNavMapControl Name="NavMap" HorizontalExpand="True" VerticalExpand="True" Margin="5 20"/>
-            <BoxContainer Orientation="Vertical" Margin="0 0 10 0">
-                <controls:StripeBack>
-                    <PanelContainer>
-                        <Label Name="StationName" Text="{Loc crew-monitoring-ui-no-station-label}" Align="Center" Margin="0 5 0 3"/>
-                    </PanelContainer>
-                </controls:StripeBack>
-
-                <LineEdit Name="SearchLineEdit" HorizontalExpand="True"
-                          PlaceHolder="{Loc crew-monitoring-ui-filter-line-placeholder}" />
-
-                <ScrollContainer Name="SensorScroller"
-                                 VerticalExpand="True"
-                                 SetWidth="520"
-                                 Margin="8, 8, 8, 8">
-                    <BoxContainer Name="SensorsTable"
-                                   Orientation="Vertical"
-                                   HorizontalExpand="True"
-                                   Margin="0 0 10 0">
-                        <!-- Table rows are filled by code -->
-                    </BoxContainer>
-                    <Label  Name="NoServerLabel"
-                            Text="{Loc crew-monitoring-ui-no-server-label}"
-                            StyleClasses="LabelHeading"
-                            FontColorOverride="Red"
-                            HorizontalAlignment="Center"
-                            Visible="false"/>
-                </ScrollContainer>
-            </BoxContainer>
+                      xmlns:ui="clr-namespace:Content.Client.Medical.CrewMonitoring"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:orbitra="clr-namespace:Content.Client._Orbitra.UserInterface"
+                      Title="{Loc 'crew-monitoring-ui-title'}"
+                      SetSize="1060 610" MinSize="320 300">
+    <orbitra:OrbitraConsolePages Name="Pages" DetailLabel="{Loc 'orbitra-console-sensor-map'}" DetailsFirstWide="True" Margin="8">
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="6">
+            <Label Name="StationName" Text="{Loc 'crew-monitoring-ui-no-station-label'}" StyleClasses="OrbitraLobbyHeading" ClipText="True" MouseFilter="Pass"/>
+            <LineEdit Name="SearchLineEdit" PlaceHolder="{Loc 'orbitra-console-find-crew'}"/>
+            <Label Name="NoServerLabel" Text="{Loc 'crew-monitoring-ui-no-server-label'}" StyleClasses="OrbitraLobbyMuted" Visible="False"/>
+            <Label Name="NoSensorMatches" Text="{Loc 'orbitra-console-no-crew-matches'}" StyleClasses="OrbitraLobbyMuted" Visible="False"/>
+            <ScrollContainer Name="SensorScroller" VerticalExpand="True" HScrollEnabled="False">
+                <BoxContainer Name="SensorsTable" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="2"/>
+            </ScrollContainer>
         </BoxContainer>
-
-        <!-- Footer -->
-        <BoxContainer Orientation="Vertical">
-            <controls:Separator StyleClasses="LowDivider"/>
-            <BoxContainer Orientation="Horizontal" Margin="10 2 5 0" VerticalAlignment="Bottom">
-                <Label Text="{Loc crew-monitoring-ui-flavor-left-label}" StyleClasses="WindowFooterText" />
-                <Label Text="{Loc crew-monitoring-ui-flavor-right-label}" StyleClasses="WindowFooterText"
-                        HorizontalAlignment="Right" HorizontalExpand="True"  Margin="0 0 5 0" />
-                <TextureRect StyleClasses="NTLogoDark" Stretch="KeepAspectCentered"
-                        VerticalAlignment="Center" HorizontalAlignment="Right" SetSize="19 19"/>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SizeFlagsStretchRatio="1.35" SeparationOverride="6">
+            <BoxContainer>
+                <Label Text="{Loc 'orbitra-console-sensor-map'}" HorizontalExpand="True" VerticalAlignment="Center" StyleClasses="OrbitraLobbyHeading"/>
+                <Button Name="ClearTracking" Text="{Loc 'orbitra-console-stop-tracking'}" Disabled="True"/>
             </BoxContainer>
+            <ui:CrewMonitoringNavMapControl Name="NavMap" ResponsiveViewport="True" HorizontalExpand="True" VerticalExpand="True"/>
+            <Label Name="MapUnavailable" Text="{Loc 'orbitra-console-map-unavailable'}" StyleClasses="OrbitraLobbyMuted" Visible="False"/>
         </BoxContainer>
-    </BoxContainer>
+    </orbitra:OrbitraConsolePages>
 </controls:FancyWindow>
+<!-- Orbitra edit end -->

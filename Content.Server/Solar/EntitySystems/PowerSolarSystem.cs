@@ -23,7 +23,7 @@ namespace Content.Server.Solar.EntitySystems
         /// <summary>
         /// Maximum panel angular velocity range - used to stop people rotating panels fast enough that the lag prevention becomes noticable
         /// </summary>
-        public const float MaxPanelVelocityDegrees = 1f;
+        public const float MaxPanelVelocityDegrees = Content.Shared.Solar.SolarControlConsoleAdjustMessage.MaxVelocityDegreesPerSecond; // Orbitra-Edit
 
         /// <summary>
         /// The current sun angle.

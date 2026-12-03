@@ -179,7 +179,7 @@ public sealed class OrbitraNodeScannerTest
             await client.WaitAssertion(() =>
             {
                 Assert.That(context.Window.FindControl<BoxContainer>("InfoContainer").Visible, Is.False);
-                var empty = context.Window.FindControl<Label>("NoArtiLabel");
+                var empty = context.Window.FindControl<RichTextLabel>("NoArtiLabel");
                 Assert.That(empty.Visible, Is.True);
                 Assert.That(empty.Text, Is.EqualTo(loc.GetString("node-scan-no-data")));
             });
@@ -213,8 +213,8 @@ public sealed class OrbitraNodeScannerTest
             await client.WaitAssertion(() =>
             {
                 Assert.That(context.Window.FindControl<BoxContainer>("InfoContainer").Visible, Is.False);
-                Assert.That(context.Window.FindControl<Label>("NoneSelectedLabel").Visible, Is.False);
-                var empty = context.Window.FindControl<Label>("NoArtiLabel");
+                Assert.That(context.Window.FindControl<RichTextLabel>("NoneSelectedLabel").Visible, Is.False);
+                var empty = context.Window.FindControl<RichTextLabel>("NoArtiLabel");
                 Assert.That(empty.Visible, Is.True);
                 Assert.That(empty.Text, Is.EqualTo(loc.GetString("node-scanner-artifact-non-connected")));
                 Assert.That(ScannerState(context.Window).Text, Is.Empty);

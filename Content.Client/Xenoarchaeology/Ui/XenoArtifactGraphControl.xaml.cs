@@ -56,7 +56,14 @@ public sealed partial class XenoArtifactGraphControl : BoxContainer
 
     public void SetArtifact(Entity<XenoArtifactComponent>? artifact)
     {
-        if (_artifact?.Owner != artifact?.Owner) _hoveredNode = null; // Orbitra-Edit - сбрасываем наведение при смене связи.
+        // Orbitra edit start - новая схема начинает с пустого холста и без наведения.
+        if (_artifact?.Owner != artifact?.Owner)
+        {
+            MinSize = Vector2.Zero;
+            _hoveredNode = null;
+            SelectedNode = null;
+        }
+        // Orbitra edit end
         _artifact = artifact;
     }
 
@@ -90,12 +97,14 @@ public sealed partial class XenoArtifactGraphControl : BoxContainer
                                       .Select(s => s.Comp.Depth).DefaultIfEmpty().Max(); // Orbitra-Edit - пустой или ещё не полученный граф допустим.
         var segments = _artifactSystem.GetSegments(artifact);
 
-        var bottomLeft = Position // the position
-                         + new Vector2(0, Size.Y * UIScale) // the scaled height of the control
-                         + new Vector2(NodeRadius, -NodeRadius); // offset half a node so we don't render off screen
-
-        var controlHeight = bottomLeft.Y;
-        var controlWidth = Size.X * UIScale - NodeRadius;
+        // Orbitra edit start - координаты узлов локальны для прокручиваемого холста.
+        segments.RemoveAll(segment => segment.Count == 0);
+        if (segments.Count == 0)
+            return;
+        var controlHeight = Size.Y * UIScale;
+        var controlWidth = Size.X * UIScale;
+        var bottomLeft = new Vector2(NodeRadius, controlHeight - NodeRadius);
+        // Orbitra edit end
 
         // select y spacing based on max number of nodes we have on Y axis - that is max depth of artifact graph node
         var ySpacing = 0f;
@@ -104,7 +113,11 @@ public sealed partial class XenoArtifactGraphControl : BoxContainer
 
         // gets settings for visualizing segments (groups of interconnected nodes - there may be 1 or more per artifact).
         var segmentWidths = segments.Sum(GetBiggestWidth);
-        var segmentSpacing = Math.Clamp((controlWidth - segmentWidths) / (segments.Count - 1), MinXSegmentSpacing, MaxXSegmentSpacing);
+        // Orbitra edit start - единственный сегмент не требует промежутка.
+        UpdateGraphExtent(segmentWidths, segments.Count, maxDepth);
+        var segmentSpacing = segments.Count == 1 ? 0 :
+            Math.Clamp((controlWidth - segmentWidths) / (segments.Count - 1), MinXSegmentSpacing, MaxXSegmentSpacing);
+        // Orbitra edit end
         var segmentOffset = Math.Max((controlWidth - (segmentWidths) - (segmentSpacing * (segments.Count - 1))) / 2, 0);
 
         bottomLeft.X += segmentOffset;
@@ -149,6 +162,9 @@ public sealed partial class XenoArtifactGraphControl : BoxContainer
                         handle.DrawCircle(pos, NodeRadius, HoveredNodeColor);
                     }
 
+                    if (SelectedNode == node.Owner) // Orbitra-Edit - выбранный узел отличается от наведённого.
+                        handle.DrawCircle(pos, NodeRadius - 2 * UIScale, SelectionColor, false);
+
                     // render circle and text with node id inside
                     handle.DrawCircle(pos, NodeRadius, Color.ToSrgb(color), false);
 
@@ -186,9 +202,12 @@ public sealed partial class XenoArtifactGraphControl : BoxContainer
         var depthOrderedNodes = _artifactSystem.GetDepthOrderedNodes(segment);
         var biggestTier = depthOrderedNodes.Max(s => s.Value.Count);
         var nodesInLayer = depthOrderedNodes.GetValueOrDefault(node.Comp.Depth)!.Count;
-        var biggestWidth = (NodeDiameter + MinXSpacing) * biggestTier;
+        var biggestWidth = NodeDiameter * biggestTier + MinXSpacing * (biggestTier - 1); // Orbitra-Edit - последняя окружность остаётся внутри холста.
 
-        var xSpacing = Math.Clamp((biggestWidth - (NodeDiameter * nodesInLayer)) / (nodesInLayer - 1), MinXSpacing, MaxXSpacing);
+        // Orbitra edit start - одиночный узел размещается в центре уровня.
+        var xSpacing = nodesInLayer == 1 ? 0 :
+            Math.Clamp((biggestWidth - NodeDiameter * nodesInLayer) / (nodesInLayer - 1), MinXSpacing, MaxXSpacing);
+        // Orbitra edit end
         var layerXOffset = (biggestWidth - (xSpacing * (nodesInLayer - 1)) - (NodeDiameter * nodesInLayer)) / 2;
 
         // get index of node in current segment's row (row per depth level)

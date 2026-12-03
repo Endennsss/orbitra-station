@@ -101,10 +101,10 @@ public sealed class SurveillanceCameraMonitorBoundUserInterface : BoundUserInter
                 _currentCamera = active;
             }
 
-            if (EntMan.TryGetComponent<EyeComponent>(active, out var eye))
-            {
-                _window.UpdateState(eye.Eye, cast.Subnets, cast.ActiveAddress, cast.ActiveSubnet, cast.Cameras);
-            }
+            // Orbitra edit start - потеря глаза камеры сразу гасит последнее изображение.
+            EntMan.TryGetComponent<EyeComponent>(active, out var eye);
+            _window.UpdateState(eye?.Eye, cast.Subnets, cast.ActiveAddress, cast.ActiveSubnet, cast.Cameras);
+            // Orbitra edit end
         }
     }
 
@@ -122,6 +122,7 @@ public sealed class SurveillanceCameraMonitorBoundUserInterface : BoundUserInter
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
+        _surveillanceCameraMonitorSystem.RemoveTimer(Owner); // Orbitra-Edit - таймер не удерживает закрытое окно.
 
         if (_currentCamera != null)
         {

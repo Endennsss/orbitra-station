@@ -1,71 +1,59 @@
+<!-- Orbitra edit start - источники и картинка наблюдения в двух панелях. -->
 <DefaultWindow xmlns="https://spacestation14.io"
                xmlns:viewport="clr-namespace:Content.Client.Viewport"
+               xmlns:palette="clr-namespace:Content.Client._Orbitra.Stylesheets"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                xmlns:local="clr-namespace:Content.Client.SurveillanceCamera.UI"
-               Title="{Loc 'surveillance-camera-monitor-ui-window'}">
-    <BoxContainer>
-        <!-- Panel with tabs -->
-        <BoxContainer Orientation="Vertical" MinWidth="350">
-            <TabContainer Name="ViewModeTabs" VerticalExpand="True">
-                <!-- Camera list tab -->
-                <BoxContainer Name="{Loc 'surveillance-camera-monitor-ui-tab-list'}" Orientation="Vertical">
-                    <OptionButton Name="SubnetSelector"/>
-                    <Button Name="SubnetRefreshButton" Text="{Loc 'surveillance-camera-monitor-ui-refresh-subnets'}"/>
-                    <ScrollContainer VerticalExpand="True">
-                        <ItemList Name="SubnetList"/>
-                    </ScrollContainer>
+               xmlns:ui="clr-namespace:Content.Client._Orbitra.UserInterface"
+               Title="{Loc 'surveillance-camera-monitor-ui-window'}"
+               SetSize="970 590" MinSize="330 330">
+    <ui:OrbitraConsolePages Name="Pages" DetailLabel="{Loc 'orbitra-console-camera-feed'}" Margin="8">
+        <BoxContainer Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True" SeparationOverride="6">
+            <Label Text="{Loc 'orbitra-console-camera-network'}" StyleClasses="OrbitraLobbyHeading"/>
+            <OptionButton Name="SubnetSelector" HorizontalExpand="True"/>
+            <Button Name="SubnetRefreshButton" Text="{Loc 'surveillance-camera-monitor-ui-refresh-subnets'}"/>
+            <TabContainer Name="ViewModeTabs" StyleClasses="OrbitraConsoleTabs" VerticalExpand="True">
+                <BoxContainer Name="{Loc 'surveillance-camera-monitor-ui-tab-list'}" Orientation="Vertical" SeparationOverride="4">
+                    <LineEdit Name="CameraSearch" PlaceHolder="{Loc 'orbitra-console-camera-search'}"/>
+                    <Label Name="NoCameras" Text="{Loc 'orbitra-console-no-cameras'}" StyleClasses="OrbitraLobbyMuted"/>
+                    <ui:OrbitraConsoleSelectionList Name="SubnetList" VerticalExpand="True"/>
                     <Button Name="CameraRefreshButton" Text="{Loc 'surveillance-camera-monitor-ui-refresh-cameras'}"/>
                 </BoxContainer>
-
-                <!-- Map view tab -->
                 <BoxContainer Name="{Loc 'surveillance-camera-monitor-ui-tab-map'}" Orientation="Vertical" VerticalExpand="True">
-                    <local:SurveillanceCameraNavMapControl Name="CameraMap"
-                                                           VerticalExpand="True"
-                                                           HorizontalExpand="True"
-                                                           MinSize="350 350"/>
-
-                    <!-- Map legend -->
-                    <BoxContainer Name="LegendContainer" Margin="0 10">
-                        <TextureRect Stretch="KeepAspectCentered"
-                                     TexturePath="/Textures/Interface/NavMap/beveled_triangle.png"
-                                     Modulate="#FF00FF"
-                                     SetSize="20 20"
-                                     Margin="10 0 5 0"/>
-                        <Label Text="{Loc 'surveillance-camera-monitor-ui-legend-active'}"/>
-
-                        <TextureRect Stretch="KeepAspectCentered"
-                                     TexturePath="/Textures/Interface/NavMap/beveled_triangle.png"
-                                     SetSize="20 20"
-                                     Modulate="#fbff19ff"
-                                     Margin="10 0 5 0"/>
-                        <Label Text="{Loc 'surveillance-camera-monitor-ui-legend-selected'}"/>
-
-                        <TextureRect Stretch="KeepAspectCentered"
-                                     TexturePath="/Textures/Interface/NavMap/beveled_circle.png"
-                                     SetSize="20 20"
-                                     Modulate="#a09f9fff"
-                                     Margin="10 0 5 0"/>
-                        <Label Text="{Loc 'surveillance-camera-monitor-ui-legend-inactive'}"/>
-
-                        <TextureRect Stretch="KeepAspectCentered"
-                                     TexturePath="/Textures/Interface/NavMap/beveled_square.png"
-                                     SetSize="20 20"
-                                     Modulate="#fa1f1fff"
-                                     Margin="10 0 5 0"/>
-                        <Label Text="{Loc 'surveillance-camera-monitor-ui-legend-invalid'}"/>
-                    </BoxContainer>
-                    <Button Name="SubnetRefreshButtonMap" Text="{Loc 'surveillance-camera-monitor-ui-refresh-subnets'}"/>
+                    <local:SurveillanceCameraNavMapControl Name="CameraMap" ResponsiveViewport="True" VerticalExpand="True" HorizontalExpand="True"/>
+                    <GridContainer Columns="2" HSeparationOverride="6" VSeparationOverride="2" Margin="0 4">
+                        <BoxContainer>
+                            <TextureRect Stretch="KeepAspectCentered" TexturePath="/Textures/Interface/NavMap/beveled_triangle.png" Modulate="#FF00FF" SetSize="16 16"/>
+                            <Label Text="{Loc 'surveillance-camera-monitor-ui-legend-active'}" StyleClasses="OrbitraLobbyMuted"/>
+                        </BoxContainer>
+                        <BoxContainer>
+                            <TextureRect Stretch="KeepAspectCentered" TexturePath="/Textures/Interface/NavMap/beveled_triangle.png" Modulate="{x:Static palette:OrbitraPalettes.ConsoleAccent}" SetSize="16 16"/>
+                            <Label Text="{Loc 'surveillance-camera-monitor-ui-legend-selected'}" StyleClasses="OrbitraLobbyMuted"/>
+                        </BoxContainer>
+                        <BoxContainer>
+                            <TextureRect Stretch="KeepAspectCentered" TexturePath="/Textures/Interface/NavMap/beveled_circle.png" Modulate="#a09f9fff" SetSize="16 16"/>
+                            <Label Text="{Loc 'surveillance-camera-monitor-ui-legend-inactive'}" StyleClasses="OrbitraLobbyMuted"/>
+                        </BoxContainer>
+                        <BoxContainer>
+                            <TextureRect Stretch="KeepAspectCentered" TexturePath="/Textures/Interface/NavMap/beveled_square.png" Modulate="#fa1f1fff" SetSize="16 16"/>
+                            <Label Text="{Loc 'surveillance-camera-monitor-ui-legend-invalid'}" StyleClasses="OrbitraLobbyMuted"/>
+                        </BoxContainer>
+                    </GridContainer>
                 </BoxContainer>
             </TabContainer>
-            <Button Name="CameraDisconnectButton" Text="{Loc 'surveillance-camera-monitor-ui-disconnect'}"/>
         </BoxContainer>
-
-        <!-- Right panel with camera view -->
-        <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-            <Label Name="CameraStatus"/>
-            <Control VerticalExpand="True" Margin="5" Name="CameraViewBox">
-                <viewport:ScalingViewport Name="CameraView" MinSize="500 500" MouseFilter="Ignore"/>
-                <TextureRect MinSize="500 500" Name="CameraViewBackground" />
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SizeFlagsStretchRatio="1.55" SeparationOverride="6">
+            <Label Name="FeedTitle" Text="{Loc 'orbitra-console-camera-feed'}" StyleClasses="OrbitraLobbyHeading" ClipText="True" MouseFilter="Pass"/>
+            <Label Name="FeedSubnet" StyleClasses="OrbitraLobbyMuted" ClipText="True" MouseFilter="Pass"/>
+            <Control VerticalExpand="True" RectClipContent="True">
+                <viewport:ScalingViewport Name="CameraView" MouseFilter="Ignore"/>
+                <TextureRect Name="CameraViewBackground"/>
             </Control>
+            <BoxContainer>
+                <Label Name="CameraStatus" HorizontalExpand="True" VerticalAlignment="Center" ClipText="True" MouseFilter="Pass"/>
+                <Button Name="CameraDisconnectButton" Text="{Loc 'surveillance-camera-monitor-ui-disconnect'}"/>
+            </BoxContainer>
         </BoxContainer>
-    </BoxContainer>
+    </ui:OrbitraConsolePages>
 </DefaultWindow>
+<!-- Orbitra edit end -->
