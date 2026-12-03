@@ -73,10 +73,13 @@ public sealed class OrbitraBallisticsTest : GameTest
     {
         var map = await Pair.CreateTestMap();
         NetEntity netActor = default;
+        NetEntity netGun = default;
         await Pair.Server.WaitPost(() =>
         {
             var actor = Pair.Server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
             netActor = Pair.Server.EntMan.GetNetEntity(actor);
+            var gun = Pair.Server.EntMan.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords);
+            netGun = Pair.Server.EntMan.GetNetEntity(gun);
             Pair.Server.PlayerMan.SetAttachedEntity(Pair.Server.PlayerMan.GetSessionById(Pair.Client.Session!.UserId), actor);
         });
         await Pair.RunTicksSync(20);
@@ -98,14 +101,27 @@ public sealed class OrbitraBallisticsTest : GameTest
             system.ObserveShot(permanent, actor, Angle.Zero, "MuzzleFlashEffect");
             preserved = light.Color == Color.Red && light.Radius == 7 && light.Energy == 2 && light.Enabled;
 
-            var transient = entities.SpawnEntity(null, coordinates);
-            system.ObserveShot(transient, actor, Angle.Zero, "MuzzleFlashEffect");
-            var first = entities.GetComponent<PointLightComponent>(transient);
+            var gun = entities.GetEntity(netGun);
+            system.ObserveShot(gun, gun, Angle.Zero, "MuzzleFlashEffect");
+            var first = FindFlash();
             for (var i = 0; i < 10; i++)
-                system.ObserveShot(transient, actor, Angle.Zero, "MuzzleFlashEffect");
-            reused = ReferenceEquals(first, entities.GetComponent<PointLightComponent>(transient));
+                system.ObserveShot(gun, gun, Angle.Zero, "MuzzleFlashEffect");
+            reused = first != null && first == FindFlash() && !entities.HasComponent<PointLightComponent>(gun);
             entities.DeleteEntity(permanent);
-            entities.DeleteEntity(transient);
+
+            EntityUid? FindFlash()
+            {
+                var children = entities.GetComponent<TransformComponent>(gun).ChildEnumerator;
+                EntityUid? result = null;
+                while (children.MoveNext(out var child))
+                {
+                    if (!entities.IsClientSide(child) || !entities.HasComponent<PointLightComponent>(child))
+                        continue;
+                    Assert.That(result, Is.Null);
+                    result = child;
+                }
+                return result;
+            }
         });
         Assert.That(preserved, Is.True);
         Assert.That(reused, Is.True);

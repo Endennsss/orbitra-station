@@ -4,6 +4,7 @@ using Robust.Client.GameObjects;
 using Robust.Shared.Timing;
 using Robust.Shared.Containers;
 using Robust.Client.Player;
+using Robust.Shared.Map;
 
 namespace Content.Client._Orbitra.Particles;
 
@@ -13,6 +14,7 @@ public sealed partial class OrbitraGunEffectsSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private PointLightSystem _light = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IPlayerManager _player = default!;
 
     private readonly Dictionary<EntityUid, ShotState> _shots = new();
@@ -27,7 +29,7 @@ public sealed partial class OrbitraGunEffectsSystem : EntitySystem
     /// <summary>Вызывается один раз из штатной ветки вспышки для локального или удалённого выстрела.</summary>
     public void ObserveShot(EntityUid gun, EntityUid source, Angle angle, string flash)
     {
-        if (TerminatingOrDeleted(gun) || TerminatingOrDeleted(source))
+        if (TerminatingOrDeleted(gun) || TerminatingOrDeleted(source) || HasComp<PointLightComponent>(gun))
             return;
         if (source == gun && _container.TryGetContainingContainer(gun, out var container))
             source = container.Owner;
@@ -37,25 +39,23 @@ public sealed partial class OrbitraGunEffectsSystem : EntitySystem
                 return;
             shot = new ShotState();
             _shots.Add(gun, shot);
-            // Чужой PointLight не изменяем, даже если сейчас он выключен.
-            if (!HasComp<PointLightComponent>(gun))
-            {
-                shot.Light = new PointLightComponent { NetSyncEnabled = false };
-                AddComp(gun, shot.Light);
-            }
         }
+        // Вспышка живёт на клиентской сущности. Сетевой состав оружия задаёт сервер.
+        if (shot.Lamp is not {} lamp || TerminatingOrDeleted(lamp))
+            shot.Lamp = lamp = Spawn(null, new EntityCoordinates(source, default));
+        else if (shot.Source != source)
+            _transform.SetCoordinates(lamp, new EntityCoordinates(source, default));
+
         TryComp<OrbitraGunEffectsComponent>(gun, out var profile);
         var now = _timing.RealTime;
         shot.Last = now;
         shot.Source = source;
         shot.Energy = Math.Clamp(profile?.Energy ?? 3f, 0, 8);
-        if (shot.Light is { Deleted: false } light)
-        {
-            _light.SetColor(gun, flash == "MuzzleFlashEffect" ? profile?.Color ?? FlashColor(flash) : FlashColor(flash), light);
-            _light.SetRadius(gun, Math.Clamp(profile?.Radius ?? 1.5f, 0.1f, 3f), light);
-            _light.SetEnergy(gun, shot.Energy, light);
-            _light.SetEnabled(gun, true, light);
-        }
+        var light = EnsureComp<PointLightComponent>(lamp);
+        _light.SetColor(lamp, flash == "MuzzleFlashEffect" ? profile?.Color ?? FlashColor(flash) : FlashColor(flash), light);
+        _light.SetRadius(lamp, Math.Clamp(profile?.Radius ?? 1.5f, 0.1f, 3f), light);
+        _light.SetEnergy(lamp, shot.Energy, light);
+        _light.SetEnabled(lamp, true, light);
     }
 
     public static Color FlashColor(string flash) => flash switch
@@ -83,31 +83,30 @@ public sealed partial class OrbitraGunEffectsSystem : EntitySystem
                 _expired.Add(gun);
                 continue;
             }
-            if (shot.Light is { Deleted: false } light && light.Enabled)
+            if (shot.Lamp is {} lamp && TryComp<PointLightComponent>(lamp, out var light) && light.Enabled)
             {
-                _light.SetEnergy(gun, shot.Energy * Math.Max(0, 1f - (float) elapsed / 0.1f), light);
-                _light.SetEnabled(gun, elapsed < 0.1, light);
+                _light.SetEnergy(lamp, shot.Energy * Math.Max(0, 1f - (float) elapsed / 0.1f), light);
+                _light.SetEnabled(lamp, elapsed < 0.1, light);
             }
 
         }
         foreach (var gun in _expired)
         {
-            RemoveLight(gun, _shots[gun]);
+            RemoveLight(_shots[gun]);
             _shots.Remove(gun);
         }
     }
 
-    private void RemoveLight(EntityUid gun, ShotState shot)
+    private void RemoveLight(ShotState shot)
     {
-        if (shot.Light is { Deleted: false } && !TerminatingOrDeleted(gun) &&
-            TryComp<PointLightComponent>(gun, out var light) && ReferenceEquals(light, shot.Light))
-            RemComp<PointLightComponent>(gun);
+        if (shot.Lamp is {} lamp && !TerminatingOrDeleted(lamp))
+            QueueDel(lamp);
     }
 
     private void Clear()
     {
-        foreach (var (gun, shot) in _shots)
-            RemoveLight(gun, shot);
+        foreach (var shot in _shots.Values)
+            RemoveLight(shot);
         _shots.Clear();
     }
 
@@ -119,7 +118,7 @@ public sealed partial class OrbitraGunEffectsSystem : EntitySystem
 
     private sealed class ShotState
     {
-        public PointLightComponent? Light;
+        public EntityUid? Lamp;
         public EntityUid Source;
         public TimeSpan Last;
         public float Energy;
