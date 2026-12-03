@@ -2,7 +2,6 @@ using System.Linq;
 using Content.Client._Orbitra.Shuttles.UI; // Orbitra-Edit
 using System.Numerics;
 using Content.Client.Shuttles.Systems;
-using Content.Shared._Orbitra.Expeditions; // Orbitra-Edit
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -71,7 +70,10 @@ public sealed partial class MapScreen : OrbitraHelmLayout // Orbitra-Edit
     public MapScreen()
     {
         RobustXamlLoader.Load(this);
-        ScopeBar.Connect(MapRadar); // Orbitra-Edit
+        // Orbitra added start
+        ScopeBar.Connect(MapRadar);
+        Survey.ConnectSectorMap(MapRadar);
+        // Orbitra added end
         IoCManager.InjectDependencies(this);
 
         _audio = _entManager.System<SharedAudioSystem>();
@@ -116,33 +118,24 @@ public sealed partial class MapScreen : OrbitraHelmLayout // Orbitra-Edit
         MapRadar.InFtl = true;
         MapFTLState.Text = Loc.GetString($"shuttle-console-ftl-state-{_state.ToString()}");
 
-        // Orbitra added start
-        var mainDrive = _entManager.HasComponent<OrbitraExpeditionShipComponent>(_shuttleEntity);
-        MainDriveStatus.Visible = mainDrive;
-        MapFTLState.Visible = FTLBar.Visible = !mainDrive;
-        // Orbitra added end
+        RefreshPlanetNavigation(); // Orbitra-Edit
 
         switch (_state)
         {
             case FTLState.Available:
-                SetFTLAllowed(!mainDrive); // Orbitra-Edit
                 _ftlStyle.BackgroundColor = Color.FromHex("#80C71F");
                 MapRadar.InFtl = false;
                 break;
             case FTLState.Starting:
-                SetFTLAllowed(false);
                 _ftlStyle.BackgroundColor = Color.FromHex("#169C9C");
                 break;
             case FTLState.Travelling:
-                SetFTLAllowed(false);
                 _ftlStyle.BackgroundColor = Color.FromHex("#8932B8");
                 break;
             case FTLState.Arriving:
-                SetFTLAllowed(false);
                 _ftlStyle.BackgroundColor = Color.FromHex("#F9801D");
                 break;
             case FTLState.Cooldown:
-                SetFTLAllowed(false);
                 // Scroll to the FTL spot
                 if (_entManager.TryGetComponent(_shuttleEntity, out TransformComponent? shuttleXform))
                 {
@@ -155,7 +148,6 @@ public sealed partial class MapScreen : OrbitraHelmLayout // Orbitra-Edit
                 break;
             // Fallback in case no FTL state or the likes.
             default:
-                SetFTLAllowed(false);
                 _ftlStyle.BackgroundColor = Color.FromHex("#B02E26");
                 MapRadar.InFtl = false;
                 break;
@@ -195,6 +187,11 @@ public sealed partial class MapScreen : OrbitraHelmLayout // Orbitra-Edit
 
     public void SetShuttle(EntityUid? shuttle)
     {
+        // Orbitra added start
+        if (_shuttleEntity != shuttle)
+            _lastShipMap = null;
+        Survey.SetShip(shuttle);
+        // Orbitra added end
         _shuttleEntity = shuttle;
         MapRadar.SetShuttle(shuttle);
     }
@@ -525,6 +522,8 @@ public sealed partial class MapScreen : OrbitraHelmLayout // Orbitra-Edit
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        if (VisibleInTree) // Orbitra-Edit
+            RefreshPlanetNavigation(); // Orbitra-Edit
 
         var curTime = _timing.CurTime;
 

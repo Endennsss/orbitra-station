@@ -27,7 +27,7 @@ public sealed class ShuttleConsoleBoundUserInterface : BoundUserInterface
         // Orbitra added end
         _window = this.CreateWindow<ShuttleConsoleWindow>();
 
-        _window.NavContainer.Survey.Requested += message => SendMessage(message); // Orbitra-Edit
+        _window.MapContainer.Survey.Requested += message => SendMessage(message); // Orbitra-Edit
         _window.RequestFTL += OnFTLRequest;
         _window.RequestBeaconFTL += OnFTLBeaconRequest;
         _window.DockRequest += OnDockRequest;
@@ -39,7 +39,7 @@ public sealed class ShuttleConsoleBoundUserInterface : BoundUserInterface
     {
         base.ReceiveMessage(message);
         if (message is OrbitraSurveyAshoreMessage warning)
-            _window?.NavContainer.Survey.ShowWarning(warning.Id, warning.Visit);
+            _window?.MapContainer.Survey.ShowWarning(warning);
     }
     // Orbitra added end
 

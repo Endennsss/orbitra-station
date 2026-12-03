@@ -9,20 +9,7 @@ uniform highp float phase;
 uniform highp float depth;
 uniform bool foreground;
 
-#include "/Textures/_Orbitra/Shaders/sky_noise.swsl"
-
-// Шум берётся в объёме. У долгот и полюсов нет шва даже при полном обороте шара.
-highp float globeNoise(highp vec3 p) {
-    highp float z = floor(p.z);
-    highp float f = fract(p.z);
-    highp vec2 slice = vec2(17.0, 43.0);
-    return mix(valueNoise(p.xy + z * slice), valueNoise(p.xy + (z + 1.0) * slice), f * f * (3.0 - 2.0 * f));
-}
-
-// Разные наклоны слоёв скрывают оси шумовой решётки при приближении к поверхности.
-highp vec3 rockOctave(highp vec3 p) {
-    return vec3(dot(p, vec3(0.0, 0.8, 0.6)), dot(p, vec3(-0.8, 0.36, -0.48)), dot(p, vec3(-0.6, -0.48, 0.64)));
-}
+#include "/Textures/_Orbitra/Shaders/planet_surface.swsl"
 
 void fragment() {
     highp vec2 disc = mix(region.xy, region.zw, UV2);

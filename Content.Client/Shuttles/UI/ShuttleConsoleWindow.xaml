@@ -14,7 +14,7 @@
             </BoxContainer>
             <Control VerticalExpand="True">
                 <ui:NavScreen Name="NavContainer" Access="Public"/>
-                <ui:MapScreen Name="MapContainer"/>
+                <ui:MapScreen Name="MapContainer" Access="Public"/>
                 <ui:DockingScreen Name="DockContainer"/>
             </Control>
             <helm:OrbitraFlightInstruments Name="Instruments"/>

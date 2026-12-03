@@ -1,6 +1,7 @@
 <!-- Orbitra edit start -->
 <helm:OrbitraHelmLayout xmlns="https://spacestation14.io"
                       xmlns:helm="clr-namespace:Content.Client._Orbitra.Shuttles.UI"
+                      xmlns:exp="clr-namespace:Content.Client._Orbitra.Expeditions"
                       xmlns:ui="clr-namespace:Content.Client.Shuttles.UI"
                       Visible="False" HorizontalExpand="True" VerticalExpand="True">
     <PanelContainer StyleClasses="OrbitraHelmBezel">
@@ -12,6 +13,7 @@
     <PanelContainer StyleClasses="OrbitraHelmRail">
         <ScrollContainer HScrollEnabled="False" Margin="8">
             <BoxContainer Orientation="Vertical" SeparationOverride="6">
+                <exp:OrbitraSurveyPanel Name="Survey" Access="Public"/>
                 <Label Text="{Loc 'shuttle-console-ftl-label'}" StyleClasses="OrbitraHelmCaption"/>
                 <PanelContainer StyleClasses="OrbitraHelmGauge">
                     <BoxContainer Orientation="Vertical" Margin="7" SeparationOverride="6">

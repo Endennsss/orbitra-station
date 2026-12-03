@@ -35,8 +35,12 @@ public sealed partial class OrbitraExpeditionTravelSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
 
     private readonly Dictionary<EntityUid, Transfer> _transfers = new();
-    private sealed record Transfer(EntityUid Station, int Seed, MapCoordinates Orbit, bool Takeoff,
-        TimeSpan End, bool PeopleAshore);
+    private sealed record Transfer(EntityUid Station, OrbitraSurveyContact Planet, bool Takeoff, TimeSpan End, bool PeopleAshore)
+    {
+        public EntityUid? TargetMap;
+        public Vector2? Center;
+        public Box2 Bounds;
+    }
 
     public override void Initialize()
     {
@@ -72,7 +76,7 @@ public sealed partial class OrbitraExpeditionTravelSystem : EntitySystem
     }
 
     /// <summary>Начинает рейс между орбитой и поверхностью. Свободное место и параметры полёта проверяются повторно перед переносом.</summary>
-    public bool TryTravel(EntityUid ship, EntityUid station, int seed, string name, MapCoordinates orbit, bool takeoff, out string reason)
+    public bool TryTravel(EntityUid ship, EntityUid station, OrbitraSurveyContact planet, bool takeoff, out string reason)
     {
         if (_transfers.ContainsKey(ship))
         {
@@ -80,13 +84,13 @@ public sealed partial class OrbitraExpeditionTravelSystem : EntitySystem
             return false;
         }
 
-        if (!takeoff && TryComp<OrbitraExpeditionShipComponent>(ship, out var expedition) && expedition.Station == station)
-            Prepare(station, seed);
+        if (!takeoff)
+            Prepare(station, planet.Seed);
 
-        var parallax = CompOrNull<ParallaxComponent>(_maps.GetMapOrInvalid(orbit.MapId))?.Parallax ?? "Default";
-        var scene = new OrbitraExpeditionSceneEvent(GetNetEntity(ship), name, !takeoff, _timing.CurTime, parallax);
-        var transfer = new Transfer(station, seed, orbit, takeoff,
-            scene.Start + scene.Duration, takeoff && HasPeopleAshore(ship, station, seed));
+        var parallax = CompOrNull<ParallaxComponent>(_maps.GetMapOrInvalid(planet.Map))?.Parallax ?? "Default";
+        var scene = new OrbitraExpeditionSceneEvent(GetNetEntity(ship), planet.Name, !takeoff, _timing.CurTime, parallax, planet);
+        var transfer = new Transfer(station, planet, takeoff, scene.Start + scene.Duration,
+            takeoff && HasPeopleAshore(ship, station, planet.Seed));
         if (!CanTravel(ship, transfer, out _, out reason))
             return false;
 
@@ -99,14 +103,13 @@ public sealed partial class OrbitraExpeditionTravelSystem : EntitySystem
     {
         destination = default;
         reason = _loc.GetString("orbitra-expedition-travel-unavailable");
-        if (!TryComp<OrbitraExpeditionShipComponent>(ship, out var expedition) || expedition.Station != transfer.Station ||
-            !TryComp<ShuttleComponent>(ship, out var shuttle) || !shuttle.Enabled ||
+        if (!TryComp<ShuttleComponent>(ship, out var shuttle) || !shuttle.Enabled ||
             !TryComp<MapGridComponent>(ship, out var grid) || grid.ChunkCount == 0 ||
             !TryComp<PhysicsComponent>(ship, out var physics) || HasComp<FTLComponent>(ship) ||
-            !_maps.TryGetMap(transfer.Orbit.MapId, out var orbitMap))
+            !_maps.TryGetMap(transfer.Planet.Map, out var orbitMap))
             return false;
 
-        if (!TryGetSurface(transfer.Station, transfer.Seed, out var surface))
+        if (!TryGetSurface(transfer.Station, transfer.Planet.Seed, out var surface))
         {
             reason = _loc.GetString("orbitra-expedition-travel-preparing");
             return false;
@@ -117,13 +120,17 @@ public sealed partial class OrbitraExpeditionTravelSystem : EntitySystem
         if (xform.MapUid != (takeoff ? surface.Map : orbitMap.Value))
             return false;
 
-        if (takeoff && !transfer.PeopleAshore && HasPeopleAshore(ship, transfer.Station, transfer.Seed))
+        if (takeoff && (!TryComp<OrbitraExpeditionShipComponent>(ship, out var landed) ||
+            landed.SurfaceStation != transfer.Station || landed.SurfaceContact != transfer.Planet))
+            return false;
+
+        if (takeoff && !transfer.PeopleAshore && HasPeopleAshore(ship, transfer.Station, transfer.Planet.Seed))
         {
             reason = _loc.GetString("orbitra-expedition-travel-disembarked");
             return false;
         }
 
-        if (!takeoff && Vector2.DistanceSquared(_transform.GetWorldPosition(xform), transfer.Orbit.Position) >
+        if (!takeoff && Vector2.DistanceSquared(_transform.GetWorldPosition(xform), transfer.Planet.Position) >
             OrbitraSurveyNavigation.LandingRadius * OrbitraSurveyNavigation.LandingRadius)
         {
             reason = _loc.GetString("orbitra-expedition-travel-range");
@@ -146,12 +153,13 @@ public sealed partial class OrbitraExpeditionTravelSystem : EntitySystem
         }
 
         var target = takeoff ? orbitMap.Value : surface.Map;
-        var center = takeoff ? transfer.Orbit.Position : surface.Pad.Center;
         var heading = _transform.GetWorldRotation(xform);
-        var footprint = Box2.CenteredAround(center, grid.LocalAABB.Size).Enlarged(0.25f);
-        var bounds = new Box2Rotated(footprint, heading, center).CalcBoundingBox();
-        if ((!takeoff && (!surface.Pad.Contains(bounds) || !GroundIntact(target, bounds))) ||
-            !AreaClear(Transform(target).MapID, bounds))
+        var footprint = Box2.CenteredAround(Vector2.Zero, grid.LocalAABB.Size).Enlarged(0.25f);
+        var bounds = new Box2Rotated(footprint, heading, Vector2.Zero).CalcBoundingBox();
+        var area = takeoff
+            ? Box2.CenteredAround(transfer.Planet.Position, new Vector2(OrbitraSurveyNavigation.LandingRadius))
+            : surface.Pad;
+        if (!TryChooseSite(target, transfer, area, bounds, out var center))
         {
             reason = _loc.GetString("orbitra-expedition-travel-obstructed");
             return false;
@@ -160,6 +168,57 @@ public sealed partial class OrbitraExpeditionTravelSystem : EntitySystem
         destination = new EntityCoordinates(target, center - heading.RotateVec(grid.LocalAABB.Center));
         reason = string.Empty;
         return true;
+    }
+
+    private bool TryChooseSite(EntityUid map, Transfer transfer, Box2 area, Box2 footprint, out Vector2 center)
+    {
+        center = transfer.Center ?? area.Center;
+        if (!CanUseSite(map, transfer, area, footprint.Translated(center), out var shipInTheWay))
+        {
+            // После начала манёвра экипаж садится строго на зарезервированное место.
+            if (transfer.Center != null || !shipInTheWay)
+                return false;
+
+            var space = (area.Size - footprint.Size) / 2f;
+            if (space.X < 0 || space.Y < 0)
+                return false;
+            space = Vector2.Max(Vector2.Zero, space - new Vector2(0.05f));
+
+            var found = false;
+            for (var y = -1; y <= 1 && !found; y++)
+            for (var x = -1; x <= 1 && !found; x++)
+            {
+                if (x == 0 && y == 0)
+                    continue;
+                center = area.Center + new Vector2(x, y) * space;
+                found = CanUseSite(map, transfer, area, footprint.Translated(center), out _);
+            }
+            if (!found)
+                return false;
+        }
+
+        transfer.Center = center;
+        transfer.TargetMap = map;
+        transfer.Bounds = footprint.Translated(center);
+        return true;
+    }
+
+    private bool CanUseSite(EntityUid map, Transfer transfer, Box2 area, Box2 bounds, out bool shipInTheWay)
+    {
+        shipInTheWay = false;
+        if (!transfer.Takeoff && !area.Contains(bounds))
+            return false;
+
+        foreach (var other in _transfers.Values)
+        {
+            if (!ReferenceEquals(other, transfer) && other.TargetMap == map && other.Bounds.Intersects(bounds))
+            {
+                shipInTheWay = true;
+                return false;
+            }
+        }
+        return AreaClear(Transform(map).MapID, bounds, out shipInTheWay) &&
+               (transfer.Takeoff || GroundIntact(map, bounds));
     }
 
     private bool GroundIntact(EntityUid map, Box2 bounds)
@@ -175,11 +234,14 @@ public sealed partial class OrbitraExpeditionTravelSystem : EntitySystem
         return true;
     }
 
-    private bool AreaClear(MapId mapId, Box2 bounds)
+    private bool AreaClear(MapId mapId, Box2 bounds) => AreaClear(mapId, bounds, out _);
+
+    private bool AreaClear(MapId mapId, Box2 bounds, out bool gridInTheWay)
     {
         var grids = new List<Entity<MapGridComponent>>();
         _maps.FindGridsIntersecting(mapId, bounds, ref grids, includeMap: false);
-        if (grids.Count != 0)
+        gridInTheWay = grids.Count != 0;
+        if (gridInTheWay)
             return false;
 
         // Зрители и звуковые источники не занимают физическое место на площадке.
@@ -193,7 +255,8 @@ public sealed partial class OrbitraExpeditionTravelSystem : EntitySystem
 
     private void OnConsoleFTL(ref ConsoleFTLAttemptEvent ev)
     {
-        if (!HasComp<OrbitraExpeditionShipComponent>(ev.Uid))
+        if (!_transfers.ContainsKey(ev.Uid) &&
+            (!TryComp<OrbitraExpeditionShipComponent>(ev.Uid, out var ship) || ship.Visiting && ship.SurfaceSeed == null))
             return;
 
         ev.Cancelled = true;
@@ -232,8 +295,11 @@ public sealed partial class OrbitraExpeditionTravelSystem : EntitySystem
             else
                 _shuttle.Disable(ship);
 
-            var expedition = Comp<OrbitraExpeditionShipComponent>(ship);
-            expedition.SurfaceSeed = transfer.Takeoff ? null : transfer.Seed;
+            var expedition = EnsureComp<OrbitraExpeditionShipComponent>(ship);
+            expedition.Visiting = expedition.Station == null;
+            expedition.SurfaceContact = transfer.Takeoff ? null : transfer.Planet;
+            expedition.SurfaceStation = transfer.Takeoff ? null : transfer.Station;
+            expedition.SurfaceSeed = expedition.SurfaceContact?.Seed;
             if (!transfer.Takeoff)
                 expedition.SurfaceVisit++;
             Dirty(ship, expedition);

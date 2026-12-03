@@ -2,9 +2,10 @@
               xmlns:ui="clr-namespace:Content.Client._Orbitra.UserInterface"
               Orientation="Vertical" SeparationOverride="6" HorizontalExpand="True">
     <ui:OrbitraOptionButton Name="Journal" HorizontalExpand="True" StyleClasses="OrbitraHelmKey"/>
-    <PanelContainer StyleClasses="OrbitraHelmGauge">
+    <Label Name="PlanetName" Visible="False" ClipText="True" StyleClasses="OrbitraHelmReading"/>
+    <PanelContainer Name="PositionPanel" StyleClasses="OrbitraHelmGauge">
         <RichTextLabel Name="PositionText" Margin="4 2"/>
     </PanelContainer>
     <RichTextLabel Name="Advice"/>
-    <Button Name="Command" HorizontalExpand="True" StyleClasses="OrbitraHelmKey"/>
+    <Button Name="Command" HorizontalExpand="True" Visible="False" StyleClasses="OrbitraHelmKey"/>
 </BoxContainer>

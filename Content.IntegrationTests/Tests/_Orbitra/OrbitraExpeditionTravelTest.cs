@@ -77,7 +77,8 @@ public sealed class OrbitraExpeditionTravelTest : GameTest
         var firstArrival = TimeSpan.Zero;
         var reason = string.Empty;
 
-        bool Request(bool takeoff) => travel.TryTravel(ship, station, seed, "Rigel", orbit, takeoff, out reason);
+        var contact = new OrbitraSurveyContact(1, home.MapId, orbit.Position, "Rigel", seed, "Lava", true);
+        bool Request(bool takeoff) => travel.TryTravel(ship, station, contact, takeoff, out reason);
 
         try
         {

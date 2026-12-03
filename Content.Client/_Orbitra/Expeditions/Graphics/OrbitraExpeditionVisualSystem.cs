@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Numerics;
 using Content.Shared._Orbitra.Expeditions;
 using Content.Shared.CCVar;
@@ -57,16 +56,7 @@ public sealed partial class OrbitraExpeditionVisualSystem : EntitySystem
         _origin = passenger.MapID;
         _scene = args;
         _timeout = _timing.RealTime + args.Duration + TimeSpan.FromSeconds(2);
-        OrbitraSurveyContact? destination = null;
-        if (TryComp<OrbitraExpeditionShipComponent>(uid, out var hull))
-        {
-            var origin = _transform.GetWorldPosition(uid);
-            destination = hull.Contacts.Where(c => c.Name == args.PlanetName &&
-                    (args.Landing ? c.Map == passenger.MapID : c.Seed == hull.SurfaceSeed))
-                .MinBy(c => Vector2.DistanceSquared(c.Position, origin));
-        }
-
-        _view = new OrbitraExpeditionSceneView(_clyde, _planets, destination, _maps, (uid, grid), args.PlanetName,
+        _view = new OrbitraExpeditionSceneView(_clyde, _planets, args.Planet, _maps, (uid, grid), args.PlanetName,
             _loc.GetString(args.Landing ? "orbitra-expedition-scene-landing" : "orbitra-expedition-scene-launch"), args.Landing, args.OrbitParallax);
         _ui.PopupRoot.AddChild(_view);
         LayoutContainer.SetAnchorPreset(_view, LayoutContainer.LayoutPreset.Wide);

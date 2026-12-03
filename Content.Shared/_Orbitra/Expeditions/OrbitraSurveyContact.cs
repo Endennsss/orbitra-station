@@ -17,17 +17,19 @@ public sealed record OrbitraSurveyContact(
 public enum OrbitraSurveyAction : byte { Land = 1, TakeOff = 2 }
 
 [Serializable, NetSerializable]
-public sealed class OrbitraSurveyMessage(int id, OrbitraSurveyAction action, int? confirmedVisit = null)
+public sealed class OrbitraSurveyMessage(int id, int seed, OrbitraSurveyAction action, int? confirmedVisit = null)
     : BoundUserInterfaceMessage
 {
     public readonly int Id = id;
+    public readonly int Seed = seed;
     public readonly OrbitraSurveyAction Action = action;
     public readonly int? ConfirmedVisit = confirmedVisit;
 }
 
 [Serializable, NetSerializable]
-public sealed class OrbitraSurveyAshoreMessage(int id, int visit) : BoundUserInterfaceMessage
+public sealed class OrbitraSurveyAshoreMessage(int id, int seed, int visit) : BoundUserInterfaceMessage
 {
     public readonly int Id = id;
+    public readonly int Seed = seed;
     public readonly int Visit = visit;
 }

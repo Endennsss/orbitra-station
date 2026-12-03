@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._Orbitra.Expeditions;
 using Content.Server._Orbitra.Lavaland;
+using Content.Server.Shuttles.Systems;
 using Content.Shared._Orbitra.Expeditions;
 using Content.Shared.GameTicking;
 using Robust.Shared.EntitySerialization.Systems;
@@ -18,6 +19,76 @@ namespace Content.IntegrationTests.Tests._Orbitra.Expeditions;
 public sealed class OrbitraExpeditionLavalandTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Dirty = true };
+
+    [Test]
+    public async Task MedicalAndSalvageShuttlesCanShareAPlanetAndReturnIndependently()
+    {
+        var home = await Pair.CreateTestMap();
+        var surveys = SEntMan.System<OrbitraExpeditionSurveySystem>();
+        var moves = SEntMan.System<SharedTransformSystem>();
+        var shuttles = SEntMan.System<ShuttleSystem>();
+        var loader = SEntMan.System<MapLoaderSystem>();
+        EntityUid station = default, zevs = default, chisel = default;
+        OrbitraSurveyContact planet = default!;
+
+        void Request(EntityUid ship, OrbitraSurveyAction action)
+        {
+            var message = new OrbitraSurveyMessage(planet.Id, planet.Seed, action);
+            Assert.That(surveys.TryResolveContact(ship, message, out var owner, out var found), Is.True);
+            Assert.That(owner, Is.EqualTo(station));
+            Assert.That(surveys.Act(ship, owner, found!, action), Is.Null);
+        }
+
+        try
+        {
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(loader.TryLoadGrid(home.MapId, new ResPath("/Maps/_Orbitra/Expeditions/expedition.yml"), out var salvage), Is.True);
+                Assert.That(loader.TryLoadGrid(home.MapId, new ResPath("/Maps/_Orbitra/Shuttles/zevs.yml"), out var medical), Is.True);
+                chisel = salvage!.Value.Owner;
+                zevs = medical!.Value.Owner;
+                station = SEntMan.Spawn();
+                var journal = SEntMan.GetComponent<OrbitraExpeditionShipComponent>(chisel);
+                journal.Station = station;
+                surveys.RegisterStation(station, home.Grid, chisel);
+                planet = journal.Contacts.Single();
+                moves.SetWorldPosition(chisel, planet.Position + new Vector2(30, 0));
+                moves.SetWorldPosition(zevs, planet.Position - new Vector2(30, 0));
+                Assert.That(SEntMan.HasComponent<OrbitraExpeditionShipComponent>(zevs), Is.False);
+                Assert.That(shuttles.CanFTL(zevs, out _), Is.True);
+                Assert.That(surveys.TryResolveContact(zevs, new(planet.Id, 123, OrbitraSurveyAction.Land), out _, out _), Is.False);
+                Request(chisel, OrbitraSurveyAction.Land);
+                Request(zevs, OrbitraSurveyAction.Land);
+                Assert.That(shuttles.CanFTL(zevs, out _), Is.False);
+            });
+            await RunSeconds((float) OrbitraExpeditionSceneEvent.LandingDuration.TotalSeconds + 0.3f);
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(moves.GetMapId(zevs), Is.Not.EqualTo(home.MapId));
+                Assert.That(moves.GetMapId(zevs), Is.EqualTo(moves.GetMapId(chisel)));
+                Assert.That(Vector2.Distance(moves.GetWorldPosition(zevs), moves.GetWorldPosition(chisel)), Is.GreaterThan(8f));
+                var hull = SEntMan.GetComponent<OrbitraExpeditionShipComponent>(zevs);
+                Assert.That(hull.Visiting, Is.True);
+                Assert.That(hull.SurfaceContact, Is.EqualTo(planet));
+                Assert.That(shuttles.CanFTL(zevs, out _), Is.False);
+                Assert.That(surveys.TryResolveContact(zevs, new(planet.Id, planet.Seed, OrbitraSurveyAction.Land), out _, out _), Is.False);
+                Assert.That(surveys.TryResolveContact(zevs, new(1, 123, OrbitraSurveyAction.TakeOff), out _, out _), Is.False);
+                Request(zevs, OrbitraSurveyAction.TakeOff);
+            });
+            await RunSeconds((float) OrbitraExpeditionSceneEvent.LaunchDuration.TotalSeconds + 0.3f);
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(moves.GetMapId(zevs), Is.EqualTo(home.MapId));
+                Assert.That(moves.GetMapId(chisel), Is.Not.EqualTo(home.MapId));
+                Assert.That(SEntMan.GetComponent<OrbitraExpeditionShipComponent>(zevs).SurfaceContact, Is.Null);
+                Assert.That(shuttles.CanFTL(zevs, out _), Is.True);
+            });
+        }
+        finally
+        {
+            await Server.WaitPost(() => SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent()));
+        }
+    }
 
     [Test]
     public async Task KnownOrbitReturnsToTheSameMiningOutpostWithTheSameShuttle()

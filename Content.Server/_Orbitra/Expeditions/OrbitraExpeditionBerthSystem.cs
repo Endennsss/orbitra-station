@@ -2,6 +2,7 @@ using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Events;
 using Content.Server.Station.Systems;
 using Content.Shared._Orbitra.Expeditions;
+using Content.Shared.Station.Components;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Utility;
@@ -30,13 +31,14 @@ public sealed partial class OrbitraExpeditionBerthSystem : EntitySystem
 
     private void OnStationInit(ref StationPostInitEvent args)
     {
-        if (_station.GetLargestGrid(args.Station.Owner) is {} grid)
-            TryInitializeStation(args.Station, grid);
+        if (_station.GetLargestGrid(args.Station.Owner) is {} grid &&
+            !TryInitializeStation(args.Station, grid) && HasComp<StationJobsComponent>(args.Station.Owner))
+            _survey.RegisterStation(args.Station, grid, EntityUid.Invalid);
     }
 
     public bool TryInitializeStation(EntityUid station, EntityUid grid)
     {
-        if (HasComp<OrbitraSurveyStationComponent>(station))
+        if (TryComp<OrbitraSurveyStationComponent>(station, out var survey) && Exists(survey.Ship))
             return true;
 
         var berths = _docking.GetDocks(grid);

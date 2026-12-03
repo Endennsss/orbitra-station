@@ -1,7 +1,9 @@
 using System.Numerics;
+using System.Diagnostics.CodeAnalysis;
 using Content.Server._Orbitra.Lavaland;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Salvage;
+using Content.Server.Shuttles.Components;
 using Content.Shared._Orbitra.Expeditions;
 using Content.Shared.ActionBlocker;
 using Content.Shared.GameTicking;
@@ -57,7 +59,7 @@ public sealed partial class OrbitraExpeditionSurveySystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => ClearSky());
-        Subs.BuiEvents<OrbitraExpeditionConsoleComponent>(ShuttleConsoleUiKey.Key,
+        Subs.BuiEvents<ShuttleConsoleComponent>(ShuttleConsoleUiKey.Key,
             subs => subs.Event<OrbitraSurveyMessage>(OnRequest));
     }
 
@@ -177,7 +179,6 @@ public sealed partial class OrbitraExpeditionSurveySystem : EntitySystem
     {
         var survey = station.Comp;
         if (survey.Planets.Count >= _config.GetCVar(OrbitraExpeditionCVars.Limit) ||
-            !TryComp<OrbitraExpeditionShipComponent>(survey.Ship, out var hull) || hull.Station != station.Owner ||
             !TryComp(survey.HomeGrid, out TransformComponent? home) || home.MapUid is not {} map)
             return false;
 
@@ -204,30 +205,64 @@ public sealed partial class OrbitraExpeditionSurveySystem : EntitySystem
         return true;
     }
 
-    private void OnRequest(Entity<OrbitraExpeditionConsoleComponent> ent, ref OrbitraSurveyMessage args)
+    private void OnRequest(Entity<ShuttleConsoleComponent> ent, ref OrbitraSurveyMessage args)
     {
         var xform = Transform(ent);
         if (xform.GridUid is not {} ship || !xform.Anchored || !_power.IsPowered(ent.Owner) ||
             !TryComp<PilotComponent>(args.Actor, out var pilot) || pilot.Console != ent.Owner ||
             HasComp<GhostComponent>(args.Actor) || !_actions.CanInteract(args.Actor, ent.Owner) ||
-            !TryComp<OrbitraExpeditionShipComponent>(ship, out var hull) || hull.Station is not {} station ||
-            !TryComp<OrbitraSurveyStationComponent>(station, out var survey) || survey.Ship != ship ||
-            args.Id < OrbitraSurveyContact.LavalandId || args.Id > survey.Planets.Count)
+            !TryResolveContact(ship, args, out var station, out var contact))
             return;
 
-        var contact = args.Id == OrbitraSurveyContact.LavalandId ? survey.Lavaland : survey.Planets[args.Id - 1];
-        if (contact == null)
-            return;
-        if (args.Action == OrbitraSurveyAction.TakeOff && args.ConfirmedVisit != hull.SurfaceVisit &&
-            hull.SurfaceSeed == contact.Seed && _travel.HasPeopleAshore(ship, station, contact.Seed))
+        if (args.Action == OrbitraSurveyAction.TakeOff && TryComp<OrbitraExpeditionShipComponent>(ship, out var hull) &&
+            args.ConfirmedVisit != hull.SurfaceVisit && _travel.HasPeopleAshore(ship, station, contact.Seed))
         {
-            _ui.ServerSendUiMessage(ent.Owner, ShuttleConsoleUiKey.Key, new OrbitraSurveyAshoreMessage(args.Id, hull.SurfaceVisit), args.Actor);
+            _ui.ServerSendUiMessage(ent.Owner, ShuttleConsoleUiKey.Key, new OrbitraSurveyAshoreMessage(args.Id, args.Seed, hull.SurfaceVisit), args.Actor);
             return;
         }
 
         var feedback = Act(ship, station, contact, args.Action);
         if (feedback != null)
             _popup.PopupEntity(feedback, ent, args.Actor);
+    }
+
+    /// <summary>Сверяет выбор пилота с каталогом на фактической орбите либо с местом предыдущей посадки этого борта.</summary>
+    internal bool TryResolveContact(EntityUid ship, OrbitraSurveyMessage request, out EntityUid station,
+        [NotNullWhen(true)] out OrbitraSurveyContact? contact)
+    {
+        station = default;
+        contact = null;
+        if (request.Action == OrbitraSurveyAction.TakeOff)
+        {
+            if (!TryComp<OrbitraExpeditionShipComponent>(ship, out var hull) || hull.SurfaceStation is not {} home ||
+                hull.SurfaceContact is not {} landed || landed.Id != request.Id || landed.Seed != request.Seed ||
+                !_travel.IsOnSurface(ship, home, landed.Seed))
+                return false;
+
+            station = home;
+            contact = landed;
+            return true;
+        }
+
+        if (request.Action != OrbitraSurveyAction.Land || request.Id < 0 ||
+            !TryComp<ShuttleComponent>(ship, out var shuttle) || !shuttle.Enabled)
+            return false;
+
+        var map = Transform(ship).MapID;
+        var surveys = EntityQueryEnumerator<OrbitraSurveyStationComponent>();
+        while (surveys.MoveNext(out var owner, out var survey))
+        {
+            var candidate = request.Id == OrbitraSurveyContact.LavalandId
+                ? survey.Lavaland
+                : request.Id <= survey.Planets.Count ? survey.Planets[request.Id - 1] : null;
+            if (candidate == null || candidate.Map != map || candidate.Seed != request.Seed)
+                continue;
+
+            station = owner;
+            contact = candidate;
+            return true;
+        }
+        return false;
     }
 
     internal string? Act(EntityUid ship, EntityUid station, OrbitraSurveyContact contact, OrbitraSurveyAction action)
@@ -245,9 +280,7 @@ public sealed partial class OrbitraExpeditionSurveySystem : EntitySystem
         else if (action != OrbitraSurveyAction.TakeOff || !_travel.IsOnSurface(ship, station, contact.Seed))
             return Loc.GetString("orbitra-survey-wrong-map");
 
-        return _travel.TryTravel(ship, station, contact.Seed, contact.Name,
-            new MapCoordinates(contact.Position, contact.Map), action == OrbitraSurveyAction.TakeOff, out var reason)
-            ? null : reason;
+        return _travel.TryTravel(ship, station, contact, action == OrbitraSurveyAction.TakeOff, out var reason) ? null : reason;
     }
 
     private void ClearSky()

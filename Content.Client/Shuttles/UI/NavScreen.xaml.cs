@@ -108,7 +108,7 @@ public sealed partial class NavScreen : OrbitraHelmLayout // Orbitra-Edit
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        NavRadar.OrbitraSelectedContactId = Survey.SelectedContactId;
+        NavRadar.OrbitraSelectedContact = Survey.SelectedContact;
     }
     // Orbitra edit end
 }

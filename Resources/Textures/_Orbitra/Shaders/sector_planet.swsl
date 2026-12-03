@@ -1,0 +1,54 @@
+light_mode unshaded;
+
+uniform lowp int biome;
+
+#include "/Textures/_Orbitra/Shaders/planet_surface.swsl"
+
+// Профиль метеоритного кратера: тёмная чаша и освещённая кромка.
+highp float crater(highp vec2 p, highp vec2 center, highp float size) {
+    highp float d = length((p - center) / size);
+    return 0.26 * (1.0 - smoothstep(0.10, 0.38, abs(d - 1.0)))
+        - 0.58 * (1.0 - smoothstep(0.62, 1.02, d));
+}
+
+void fragment() {
+    highp vec2 disc = (UV2 * 2.0 - 1.0) * 1.08;
+    highp float radius = length(disc);
+    if (radius > 1.04)
+        discard;
+
+    // Рельеф имеет одинаковый пиксельный масштаб при любом приближении карты.
+    highp vec2 pixel = (floor(disc * 13.0) + 0.5) / 13.0;
+    highp vec3 n = vec3(pixel, sqrt(max(0.0, 1.0 - dot(pixel, pixel))));
+    highp vec3 p = n * 2.35 + vec3(1.7, 4.3, 0.8);
+    highp float crust = globeNoise(p);
+    highp float folds = globeNoise(rockOctave(p) * 1.9 + crust);
+    highp float sun = max(0.0, dot(n, vec3(-0.56, 0.48, 0.66)));
+    highp vec3 rock;
+    highp vec3 emission = vec3(0.0);
+
+    if (biome == 3) {
+        highp float seam = abs(crust + 0.24 * folds - 0.61);
+        highp float lava = 1.0 - smoothstep(0.025, 0.080, seam);
+        rock = mix(vec3(0.13, 0.055, 0.065), vec3(0.51, 0.23, 0.12), folds);
+        emission = mix(vec3(0.64, 0.065, 0.011), vec3(1.0, 0.48, 0.07), lava) * lava;
+    } else if (biome == 2) {
+        highp float shelf = smoothstep(0.34, 0.58, crust + 0.14 * abs(n.y));
+        rock = mix(vec3(0.09, 0.31, 0.47), vec3(0.77, 0.91, 0.96), shelf);
+        rock *= 0.72 + 0.33 * folds;
+    } else if (biome == 1) {
+        highp float land = crust + 0.16 * folds;
+        rock = mix(vec3(0.025, 0.20, 0.39), vec3(0.30, 0.48, 0.25), smoothstep(0.49, 0.55, land));
+        rock = mix(rock, vec3(0.17, 0.43, 0.22), smoothstep(0.57, 0.67, land));
+        highp float clouds = smoothstep(0.70, 0.84, folds + 0.10 * sin(n.y * 11.0 + crust * 3.0));
+        rock = mix(rock, vec3(0.78, 0.88, 0.88), clouds);
+    } else {
+        highp float relief = crater(pixel, vec2(-0.34, 0.32), 0.26)
+            + crater(pixel, vec2(0.10, -0.37), 0.20) + crater(pixel, vec2(0.44, 0.25), 0.13);
+        rock = mix(vec3(0.30, 0.23, 0.19), vec3(0.62, 0.55, 0.45), crust) * (1.0 + relief);
+    }
+
+    highp vec3 lit = rock * (0.17 + 0.99 * sun) + emission;
+    highp float rim = smoothstep(0.86, 1.01, radius) * (0.09 + 0.28 * sun);
+    COLOR = vec4(lit + rim, 1.0 - smoothstep(0.97, 1.04, radius));
+}

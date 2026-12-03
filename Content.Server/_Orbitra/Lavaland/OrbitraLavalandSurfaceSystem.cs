@@ -24,7 +24,7 @@ public sealed partial class OrbitraLavalandSurfaceSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
 
     private static readonly ProtoId<BiomeTemplatePrototype> LavaBiome = "Lava";
-    internal static readonly Box2 LandingPad = new(-3, 16, 21, 40);
+    internal static readonly Box2 LandingPad = new(-21, 16, 39, 40);
     private static readonly Vector2i Exit = new(13, 10);
     private static readonly Vector2i Trailhead = new(35, 10);
     private static readonly string[] Ruins = ["crasheddropship", "generator_scrapyard", "miner_tomb", "wrecked_outpost"];

@@ -1,0 +1,27 @@
+- type: shader
+  id: OrbitraSectorPlanetRock
+  kind: source
+  path: /Textures/_Orbitra/Shaders/sector_planet.swsl
+  params:
+    biome: 0
+
+- type: shader
+  id: OrbitraSectorPlanetGrasslands
+  kind: source
+  path: /Textures/_Orbitra/Shaders/sector_planet.swsl
+  params:
+    biome: 1
+
+- type: shader
+  id: OrbitraSectorPlanetSnow
+  kind: source
+  path: /Textures/_Orbitra/Shaders/sector_planet.swsl
+  params:
+    biome: 2
+
+- type: shader
+  id: OrbitraSectorPlanetLava
+  kind: source
+  path: /Textures/_Orbitra/Shaders/sector_planet.swsl
+  params:
+    biome: 3

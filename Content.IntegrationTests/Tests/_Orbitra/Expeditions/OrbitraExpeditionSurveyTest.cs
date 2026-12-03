@@ -88,9 +88,9 @@ public sealed class OrbitraExpeditionSurveyTest : GameTest
                     }
                 }
                 cfg.SetCVar(OrbitraExpeditionCVars.Limit, 3);
-                hull.Station = null;
-                Assert.That(system.TryChartPlanet((station, state)), Is.False);
-                Assert.That(hull.Contacts, Has.Count.EqualTo(3));
+                SEntMan.DeleteEntity(ship);
+                Assert.That(system.TryChartPlanet((station, state)), Is.True);
+                Assert.That(sky.Planets, Has.Count.EqualTo(4));
             });
         }
         finally
@@ -102,7 +102,7 @@ public sealed class OrbitraExpeditionSurveyTest : GameTest
         {
             Assert.That(SEntMan.HasComponent<OrbitraSurveyStationComponent>(station), Is.False);
             Assert.That(SEntMan.HasComponent<OrbitraExpeditionSkyComponent>(map.MapUid), Is.False);
-            Assert.That(SEntMan.GetComponent<OrbitraExpeditionShipComponent>(ship).Contacts, Is.Empty);
+            Assert.That(SEntMan.EntityExists(ship), Is.False);
         });
     }
 

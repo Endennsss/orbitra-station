@@ -42,7 +42,19 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
     /// <summary>
     /// Toggles FTL mode on. This shows a pre-vis for FTLing a grid.
     /// </summary>
-    public bool FtlMode;
+    // Orbitra edit start
+    public bool FtlMode
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+            field = value;
+            ClearPlanetSelection();
+        }
+    }
+    // Orbitra edit end
 
     private Angle _ftlAngle;
 
@@ -85,18 +97,24 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
 
     public void SetMap(MapId mapId, Vector2 offset, bool recentering = false)
     {
+        var changed = ViewingMap != mapId; // Orbitra-Edit
         ViewingMap = mapId;
         TargetOffset = offset;
         Recentering = recentering;
+        if (changed) // Orbitra-Edit
+            ClearPlanetSelection(); // Orbitra-Edit
     }
 
     public void SetShuttle(EntityUid? entity)
     {
+        if (_shuttleEntity != entity) // Orbitra-Edit
+            ClearPlanetSelection(); // Orbitra-Edit
         _shuttleEntity = entity;
     }
 
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
+        CancelPlanetDrag(args.RelativePixelPosition); // Orbitra-Edit
         // No move for you.
         if (FtlMode)
             return;
@@ -106,6 +124,7 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
 
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
     {
+        FinishPlanetClick(args); // Orbitra-Edit
         if (FtlMode && ViewingMap != MapId.Nullspace)
         {
             if (args.Function == EngineKeyFunctions.UIClick)
@@ -144,59 +163,6 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
         }
 
         base.MouseWheel(args);
-    }
-
-    private void DrawParallax(DrawingHandleScreen handle)
-    {
-        if (!EntManager.TryGetComponent(_shuttleEntity, out TransformComponent? shuttleXform) || shuttleXform.MapUid == null)
-            return;
-
-        // TODO: Figure out how the fuck to make this common between the 3 slightly different parallax methods and move to parallaxsystem.
-        // Draw background texture
-        var tex = _shuttles.GetTexture(shuttleXform.MapUid.Value);
-
-        // Size of the texture in world units.
-        var size = tex.Size * MinimapScale * 1f;
-
-        var position = ScalePosition(new Vector2(-Offset.X, Offset.Y));
-        var slowness = 1f;
-
-        // The "home" position is the effective origin of this layer.
-        // Parallax shifting is relative to the home, and shifts away from the home and towards the Eye centre.
-        // The effects of this are such that a slowness of 1 anchors the layer to the centre of the screen, while a slowness of 0 anchors the layer to the world.
-        // (For values 0.0 to 1.0 this is in effect a lerp, but it's deliberately unclamped.)
-        // The ParallaxAnchor adapts the parallax for station positioning and possibly map-specific tweaks.
-        var home = Vector2.Zero;
-        var scrolled = Vector2.Zero;
-
-        // Origin - start with the parallax shift itself.
-        var originBL = (position - home) * slowness + scrolled;
-
-        // Place at the home.
-        originBL += home;
-
-        // Centre the image.
-        originBL -= size / 2;
-
-        // Remove offset so we can floor.
-        var botLeft = new Vector2(0f, 0f);
-        var topRight = botLeft + PixelSize;
-
-        var flooredBL = botLeft - originBL;
-
-        // Floor to background size.
-        flooredBL = (flooredBL / size).Floored() * size;
-
-        // Re-offset.
-        flooredBL += originBL;
-
-        for (var x = flooredBL.X; x < topRight.X; x += size.X)
-        {
-            for (var y = flooredBL.Y; y < topRight.Y; y += size.Y)
-            {
-                handle.DrawTextureRect(tex, new UIBox2(x, y, x + size.X, y + size.Y));
-            }
-        }
     }
 
     /// <summary>
@@ -242,14 +208,15 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
         DrawRecenter();
 
         var planets = GetChartedPlanets(); // Orbitra-Edit
-        if (InFtl || mapObjects.Count == 0 && planets is not { Count: > 0 }) // Orbitra-Edit
+        var plotOwnShip = planets is { Count: > 0 } || HasLandedShipOnMap(); // Orbitra-Edit
+        if (InFtl || mapObjects.Count == 0 && !plotOwnShip) // Orbitra-Edit
         {
             DrawBacking(handle);
             DrawNoSignal(handle);
             return;
         }
 
-        DrawParallax(handle);
+        DrawSectorSky(handle); // Orbitra-Edit
         DrawChartedPlanets(handle, planets); // Orbitra-Edit
 
         var viewedMapUid = _mapSystem.GetMapOrInvalid(ViewingMap);
@@ -338,7 +305,6 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
             }
         }
 
-        var plotOwnShip = planets is { Count: > 0 }; // Orbitra-Edit
         foreach (var mapObj in viewportObjects)
         {
             if (mapObj is not GridMapObject gridObj || !EntManager.TryGetComponent(gridObj.Entity, out MapGridComponent? mapGrid))
