@@ -11,3 +11,5 @@ orbitra-options-bloom-softness = Мягкость края
 orbitra-options-bloom-threshold = Порог яркости
 orbitra-options-bloom-saturation = Насыщенность ореола
 orbitra-options-bloom-reset = Сбросить свечение
+
+orbitra-options-viewport-auto-width = Использовать максимальную ширину обзора сервера

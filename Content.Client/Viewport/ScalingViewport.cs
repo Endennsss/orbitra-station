@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using Content.Client._Orbitra.Viewport; // Orbitra-Edit
 using Content.Shared.CCVar;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -48,6 +49,10 @@ namespace Content.Client.Viewport
 
         public int CurrentRenderScale => _curRenderScale;
 
+        // Orbitra added start
+        internal bool FitWorldToControl { get; init; }
+        // Orbitra added end
+
         /// <summary>
         ///     The eye to render.
         /// </summary>
@@ -68,10 +73,11 @@ namespace Content.Client.Viewport
         /// </summary>
         /// <remarks>
         ///     The actual viewport may have render scaling applied based on parameters.
+        ///     Для основного экрана заданный размер ограничивает обзор, а чтение возвращает видимую часть мира. <!-- Orbitra-Edit -->
         /// </remarks>
         public Vector2i ViewportSize
         {
-            get => _viewportSize;
+            get => FitWorldToControl ? OrbitraViewportLayout.GetWorldSize(_viewportSize, PixelSize) : _viewportSize; // Orbitra-Edit
             set
             {
                 _viewportSize = value;
@@ -222,6 +228,11 @@ namespace Content.Client.Viewport
         {
             DebugTools.AssertNotNull(_viewport);
 
+            // Orbitra added start - ввод, отрисовка и экранные эффекты используют одну область.
+            if (FitWorldToControl)
+                return PixelSizeBox;
+            // Orbitra added end
+
             var vpSize = _viewport!.Size;
             var ourSize = (Vector2) PixelSize;
 
@@ -301,6 +312,15 @@ namespace Content.Client.Viewport
 
             InvalidateViewport();
         }
+
+        // Orbitra added start - смена масштаба интерфейса может поменять число физических пикселей без смены размера контрола.
+        protected override void UIScaleChanged()
+        {
+            base.UIScaleChanged();
+            if (FitWorldToControl)
+                InvalidateViewport();
+        }
+        // Orbitra added end
 
         private void InvalidateViewport()
         {

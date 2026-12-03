@@ -46,16 +46,12 @@ public sealed partial class ViewportUIController : UIController
         var min = _configurationManager.GetCVar(CCVars.ViewportMinimumWidth);
         var max = _configurationManager.GetCVar(CCVars.ViewportMaximumWidth);
         var width = _configurationManager.GetCVar(CCVars.ViewportWidth);
-        var verticalfit = _configurationManager.GetCVar(CCVars.ViewportVerticalFit) && _configurationManager.GetCVar(CCVars.ViewportStretch);
-
-        if (verticalfit)
-        {
-            width = max;
-        }
-        else if (width < min || width > max)
-        {
-            width = CCVars.ViewportWidth.DefaultValue;
-        }
+        // Orbitra edit start - прежнее значение ширины из настроек также подчиняется текущему пределу сервера.
+        max = Math.Max(1, max);
+        width = _configurationManager.GetCVar(CCVars.ViewportVerticalFit)
+            ? max
+            : Math.Clamp(width, Math.Clamp(min, 1, max), max);
+        // Orbitra edit end
 
         Viewport.Viewport.ViewportSize = (EyeManager.PixelsPerMeter * width, EyeManager.PixelsPerMeter * ViewportHeight);
         Viewport.UpdateCfg();

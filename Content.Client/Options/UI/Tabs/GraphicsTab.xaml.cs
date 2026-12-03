@@ -56,20 +56,11 @@ public sealed partial class GraphicsTab : Control
                 new OptionDropDownCVar<string>.ValueOption("bilinear", Loc.GetString("ui-options-filter-bilinear")),
             ]);
 
-        var vpStretch = Control.AddOptionCheckBox(CCVars.ViewportStretch, ViewportStretchCheckBox);
-        var vpVertFit = Control.AddOptionCheckBox(CCVars.ViewportVerticalFit, ViewportVerticalFitCheckBox);
-        Control.AddOptionSlider(
-            CCVars.ViewportFixedScaleFactor,
-            ViewportScaleSlider,
-            1,
-            5,
-            (_, value) => Loc.GetString("ui-options-vp-scale-value", ("scale", value)));
+        var autoWidth = Control.AddOptionCheckBox(CCVars.ViewportVerticalFit, ViewportVerticalFitCheckBox); // Orbitra-Edit
 
         vSync.ImmediateValueChanged += _ => UpdateMaxFpsEnabled();
         MaxFpsDisplayRateButton.OnPressed += _ => SetMaxFpsToDisplayRate();
-        vpStretch.ImmediateValueChanged += _ => UpdateViewportSettingsVisibility();
-        vpVertFit.ImmediateValueChanged += _ => UpdateViewportSettingsVisibility();
-        IntegerScalingCheckBox.OnToggled += _ => UpdateViewportSettingsVisibility();
+        autoWidth.ImmediateValueChanged += _ => UpdateViewportSettingsVisibility(); // Orbitra-Edit
 
         Control.AddOptionSlider(
             CCVars.ViewportWidth,
@@ -77,7 +68,6 @@ public sealed partial class GraphicsTab : Control
             (int)ViewportWidthSlider.Slider.MinValue,
             (int)ViewportWidthSlider.Slider.MaxValue);
 
-        Control.AddOption(new OptionIntegerScaling(Control, _cfg, IntegerScalingCheckBox));
         Control.AddOptionCheckBox(CCVars.ViewportScaleRender, ViewportLowResCheckBox, invert: true);
         Control.AddOptionCheckBox(CCVars.ParallaxLowQuality, ParallaxLowQualityCheckBox);
         Control.AddOptionCheckBox(CCVars.HudFpsCounterVisible, FpsCounterCheckBox);
@@ -114,11 +104,7 @@ public sealed partial class GraphicsTab : Control
 
     private void UpdateViewportSettingsVisibility()
     {
-        ViewportScaleSlider.Visible = !ViewportStretchCheckBox.Pressed;
-        IntegerScalingCheckBox.Visible = ViewportStretchCheckBox.Pressed;
-        ViewportVerticalFitCheckBox.Visible = ViewportStretchCheckBox.Pressed;
-        ViewportWidthSlider.Visible = !ViewportStretchCheckBox.Pressed || !ViewportVerticalFitCheckBox.Pressed;
-        DropDownFilterMode.Visible = !IntegerScalingCheckBox.Pressed && ViewportStretchCheckBox.Pressed;
+        ViewportWidthSlider.Visible = !ViewportVerticalFitCheckBox.Pressed; // Orbitra-Edit
     }
 
     private void UpdateViewportWidthRange()
@@ -274,27 +260,4 @@ public sealed partial class GraphicsTab : Control
         }
     }
 
-    private sealed class OptionIntegerScaling : BaseOptionCVar<int>
-    {
-        private readonly CheckBox _checkBox;
-
-        protected override int Value
-        {
-            get => _checkBox.Pressed ? CCVars.ViewportSnapToleranceMargin.DefaultValue : 0;
-            set => _checkBox.Pressed = (value != 0);
-        }
-
-        public OptionIntegerScaling(
-            OptionsTabControlRow controller,
-            IConfigurationManager cfg,
-            CheckBox checkBox)
-            : base(controller, cfg, CCVars.ViewportSnapToleranceMargin)
-        {
-            _checkBox = checkBox;
-            _checkBox.OnToggled += _ =>
-            {
-                ValueChanged();
-            };
-        }
-    }
 }

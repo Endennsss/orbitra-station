@@ -16,11 +16,10 @@ namespace Content.Client.Viewport
 
         public void Initialize()
         {
-            _cfg.OnValueChanged(CCVars.ViewportStretch, _ => UpdateCfg());
-            _cfg.OnValueChanged(CCVars.ViewportSnapToleranceClip, _ => UpdateCfg());
-            _cfg.OnValueChanged(CCVars.ViewportSnapToleranceMargin, _ => UpdateCfg());
+            // Orbitra edit start
+            _cfg.OnValueChanged(CCVars.ViewportScalingFilterMode, _ => UpdateCfg());
             _cfg.OnValueChanged(CCVars.ViewportScaleRender, _ => UpdateCfg());
-            _cfg.OnValueChanged(CCVars.ViewportFixedScaleFactor, _ => UpdateCfg());
+            // Orbitra edit end
         }
 
         private void UpdateCfg()

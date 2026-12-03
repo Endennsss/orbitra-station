@@ -50,16 +50,11 @@
                 <Label Text="{Loc 'ui-options-interface-label'}" StyleClasses="LabelKeyText"/>
                 <ui:OptionDropDown Name="OrbitraBackgroundDropDown" Title="{Loc 'orbitra-options-menu-background'}" /> <!-- Orbitra-Edit -->
                 <ui:OptionDropDown Name="DropDownUIScale" Title="{Loc 'ui-options-scale-label'}" />
-                <kit:OrbitraCheckBox Name="ViewportStretchCheckBox" Text="{Loc 'ui-options-vp-stretch'}" />
-                <ui:OptionSlider Name="ViewportScaleSlider" Title="{Loc ui-options-vp-scale}" />
+                <!-- Orbitra edit start -->
+                <kit:OrbitraCheckBox Name="ViewportVerticalFitCheckBox" Text="{Loc 'orbitra-options-viewport-auto-width'}" />
                 <ui:OptionSlider Name="ViewportWidthSlider" Title="{Loc ui-options-vp-width}" />
-                <kit:OrbitraCheckBox Name="IntegerScalingCheckBox"
-                          Text="{Loc 'ui-options-vp-integer-scaling'}"
-                          ToolTip="{Loc 'ui-options-vp-integer-scaling-tooltip'}" />
                 <ui:OptionDropDown Name="DropDownFilterMode" Title="{Loc 'ui-options-filter-label'}" />
-                <kit:OrbitraCheckBox Name="ViewportVerticalFitCheckBox"
-                          Text="{Loc 'ui-options-vp-vertical-fit'}"
-                          ToolTip="{Loc 'ui-options-vp-vertical-fit-tooltip'}" />
+                <!-- Orbitra edit end -->
 
                 <!-- Misc -->
                 <Label Text="{Loc 'ui-options-misc-label'}" StyleClasses="LabelKeyText"/>

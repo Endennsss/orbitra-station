@@ -11,3 +11,5 @@ orbitra-options-bloom-softness = Edge softness
 orbitra-options-bloom-threshold = Brightness threshold
 orbitra-options-bloom-saturation = Halo saturation
 orbitra-options-bloom-reset = Reset bloom
+
+orbitra-options-viewport-auto-width = Use the server’s maximum view width

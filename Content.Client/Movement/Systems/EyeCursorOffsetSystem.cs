@@ -56,16 +56,14 @@ public sealed partial class EyeCursorOffsetSystem : EntitySystem
         if (_eyeManager.MainViewport is not ScalingViewport vp)
             return null;
 
-        var mousePos = _inputManager.MouseScreenPosition.Position; // TODO: If we ever get a right-aligned Separated HUD setting, this might need to be adjusted for that.
+        // Orbitra edit start - координаты курсора и центр игровой области должны быть в экранных пикселях при любом качестве рендера.
+        var visibleViewportSize = (Vector2) vp.PixelSize;
+        if (visibleViewportSize.X <= 0 || visibleViewportSize.Y <= 0)
+            return null;
 
-        var viewportSize = vp.PixelSize; // The size of the game viewport, including black bars - does not include the chatbox in Separated HUD view.
-        var scalingViewportSize = vp.ViewportSize * vp.CurrentRenderScale; // The size of the viewport in which the game is rendered (i.e. not including black bars). Note! Can extend outside the game window with certain zoom settings!
-        var visibleViewportSize = Vector2.Min(viewportSize, scalingViewportSize); // The size of the game viewport that is "actually visible" to the player, cutting off over-extensions and not counting black bar padding.
-
-        Matrix3x2.Invert(_eyeManager.MainViewport.GetLocalToScreenMatrix(), out var matrix);
-        var mouseCoords = Vector2.Transform(mousePos, matrix); // Gives the mouse position inside of the *scaling viewport*, i.e. 0,0 is inside the black bars. Note! 0,0 can be outside the game window with certain zoom settings!
-
-        var boundedMousePos = Vector2.Clamp(Vector2.Min(mouseCoords, mousePos), Vector2.Zero, visibleViewportSize); // Mouse position inside the visible game viewport's bounds.
+        var localMouse = _inputManager.MouseScreenPosition.Position - vp.GlobalPixelPosition;
+        var boundedMousePos = Vector2.Clamp(localMouse, Vector2.Zero, visibleViewportSize);
+        // Orbitra edit end
 
         var offsetRadius = MathF.Min(visibleViewportSize.X / 2f, visibleViewportSize.Y / 2f) * _edgeOffset;
         var mouseNormalizedPos = new Vector2(-(boundedMousePos.X - visibleViewportSize.X / 2f) / offsetRadius, (boundedMousePos.Y - visibleViewportSize.Y / 2f) / offsetRadius);
