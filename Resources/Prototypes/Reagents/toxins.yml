@@ -413,7 +413,7 @@
       - !type:HealthChange
         conditions:
         - !type:MetabolizerTypeCondition
-          type: [ Animal ] # Applying damage to the mobs with lower metabolism capabilities
+          type: [ Animal, Arachnid ] # Applying damage to the mobs with lower metabolism capabilities
         damage:
           types:
             Poison: 0.4
@@ -421,7 +421,7 @@
         probability: 0.04 #Scaled for time, not metabolismrate.
         conditions:
         - !type:MetabolizerTypeCondition
-          type: [ Animal ]
+          type: [ Animal, Arachnid ]
 
 - type: reagent
   id: Amatoxin
@@ -489,7 +489,7 @@
       - !type:PopupMessage
         conditions:
         - !type:MetabolizerTypeCondition
-          type: [ Animal ]
+          type: [ Animal, Vox, Arachnid ]
           inverted: true
         type: Local
         visualType: MediumCaution
@@ -499,12 +499,12 @@
         probability: 0.1
         conditions:
         - !type:MetabolizerTypeCondition
-          type: [ Animal, Plant ]
+          type: [ Animal, Vox, Plant, Arachnid ]
           inverted: true
       - !type:HealthChange
         conditions:
         - !type:MetabolizerTypeCondition
-          type: [ Animal, Plant ]
+          type: [ Animal, Vox, Plant, Arachnid ]
           inverted: true
         damage:
           types:
@@ -519,9 +519,15 @@
       - !type:AdjustReagent
         conditions:
         - !type:MetabolizerTypeCondition
-          type: [ Animal ]
+          type: [ Animal, Arachnid ]
         reagent: Protein
         amount: 0.5
+      - !type:AdjustReagent
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [ Vox ]
+        reagent: Protein
+        amount: 0.25
 
 - type: reagent
   id: Allicin
@@ -569,7 +575,7 @@
           reagent: Honk
           min: 1
         - !type:MetabolizerTypeCondition
-          type: [ Animal ]
+          type: [ Animal, Arachnid ]
         damage:
           types:
             Poison: 0.06
@@ -698,6 +704,10 @@
       metabolismRate: 0.2 # Slower metabolism so it can build up over time for slowdown
       effects:
       - !type:HealthChange
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [Arachnid]
+          inverted: true
         damage:
           types:
             Poison: 0.6 # A 10u spider bite will deal 30 poison damage
@@ -706,6 +716,9 @@
         - !type:ReagentCondition
           reagent: Mechanotoxin
           min: 9 # 5 seconds of 20% slow
+        - !type:MetabolizerTypeCondition
+          type: [Arachnid]
+          inverted: true
         walkSpeedModifier: 0.8
         sprintSpeedModifier: 0.8
       - !type:MovementSpeedModifier
@@ -713,10 +726,30 @@
         - !type:ReagentCondition
           reagent: Mechanotoxin
           min: 9.5 # A spider bite that injects 10u will cause ~3 seconds of 80% slowdown then another 2 seconds of 20% slowdown (additive 20% slow plus 60% slow)
+        - !type:MetabolizerTypeCondition
+          type: [Arachnid]
+          inverted: true
         walkSpeedModifier: 0.4
         sprintSpeedModifier: 0.4
       - !type:ModifyBleed # thickens the blood, preventing venom from being excreted into blood puddles by bleeding from pierce damage injection.
         amount: -0.25
+
+- type: reagent
+  id: ToxinTrash
+  name: reagent-name-toxintrash
+  group: Toxins
+  desc: reagent-desc-toxintrash
+  flavor: trashy
+  physicalDesc: reagent-physical-desc-nondescript
+  metabolisms:
+    Digestion:
+      effects:
+      - !type:Satiate
+        satiationType: Hunger
+        factor: 1
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [Vox]
 
 - type: reagent
   id: Hemorrhinol

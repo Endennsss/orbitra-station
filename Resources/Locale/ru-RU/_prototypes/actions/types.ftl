@@ -86,3 +86,6 @@ ent-ActionActivateReviverImplant = Активировать [color=cyan]реан
     .desc = Имплант стимулирует выброс адреналина точечным разрядом в сердце и коктейлем реагентов.
 ent-ActionWhistle = Свистнуть
     .desc = СТОЙ ГДЕ СТОИШЬ!
+
+ent-ActionToggleRootable = Укорениться
+    .desc = Начать или перестать быть прикреплённым к полу.

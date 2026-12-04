@@ -291,3 +291,7 @@ admin-trick-snap-joints-description = Удаляет все физические
 admin-trick-minigun-fire-description = Заставляет целевое оружие стрелять как миниган (очень быстро).
 
 admin-trick-set-bullet-amount-description = Быстро устанавливает значение количества незаспавненных патронов в оружии.
+
+admin-smite-vulpkanin-species-swap-name = Сделать вульпканином
+
+admin-smite-vulpkanin-species-swap-description = Меняет вид на Вульпканина. Пригодится для тех, кто ведёт себя как космический расист.

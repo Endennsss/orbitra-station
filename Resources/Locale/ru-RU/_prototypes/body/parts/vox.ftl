@@ -1,0 +1,62 @@
+ent-OrganVoxTorso = { ent-TorsoVox }
+    .desc = { ent-TorsoVox.desc }
+
+ent-OrganVoxHead = { ent-HeadVox }
+    .desc = { ent-HeadVox.desc }
+
+ent-OrganVoxArmLeft = { ent-LeftArmVox }
+    .desc = { ent-LeftArmVox.desc }
+
+ent-OrganVoxArmRight = { ent-RightArmVox }
+    .desc = { ent-RightArmVox.desc }
+
+ent-OrganVoxHandLeft = { ent-LeftHandVox }
+    .desc = { ent-LeftHandVox.desc }
+
+ent-OrganVoxHandRight = { ent-RightHandVox }
+    .desc = { ent-RightHandVox.desc }
+
+ent-OrganVoxLegLeft = { ent-LeftLegVox }
+    .desc = { ent-LeftLegVox.desc }
+
+ent-OrganVoxLegRight = { ent-RightLegVox }
+    .desc = { ent-RightLegVox.desc }
+
+ent-OrganVoxFootLeft = { ent-LeftFootVox }
+    .desc = { ent-LeftFootVox.desc }
+
+ent-OrganVoxFootRight = { ent-RightFootVox }
+    .desc = { ent-RightFootVox.desc }
+
+ent-HeadVox = Голова вокса
+    .desc = { ent-PartVox.desc }
+
+ent-LeftArmVox = Левая рука вокса
+    .desc = { ent-PartVox.desc }
+
+ent-LeftFootVox = Левая стопа вокса
+    .desc = { ent-PartVox.desc }
+
+ent-LeftHandVox = Левая кисть вокса
+    .desc = { ent-PartVox.desc }
+
+ent-LeftLegVox = Левая нога вокса
+    .desc = { ent-PartVox.desc }
+
+ent-RightArmVox = Правая рука вокса
+    .desc = { ent-PartVox.desc }
+
+ent-RightFootVox = Правая стопа вокса
+    .desc = { ent-PartVox.desc }
+
+ent-RightHandVox = Правая кисть вокса
+    .desc = { ent-PartVox.desc }
+
+ent-RightLegVox = Правая нога вокса
+    .desc = { ent-PartVox.desc }
+
+ent-TorsoVox = Туловище вокса
+    .desc = { ent-PartVox.desc }
+
+ent-PartVox = Часть тела вокса
+    .desc = { ent-BaseItem.desc }

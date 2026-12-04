@@ -17,13 +17,14 @@
     - category: Piloting
     - alertType: Corporeal
     - alertType: Stun
-    - category: Breathing
+    - category: Breathing # Vox gang not calling this oxygen
     - category: Pressure
     - alertType: Bleed
     - category: Temperature
     - category: Hunger
     - category: Thirst
     - alertType: Magboots
+    - alertType: Rooted
     - alertType: Pacified
     - alertType: Stealthy
 

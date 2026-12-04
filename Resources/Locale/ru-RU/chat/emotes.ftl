@@ -153,3 +153,32 @@ chat-emote-msg-snore = храпит.
 chat-emote-msg-flap = машет { POSS-ADJ($entity) } крыльями.
 
 chat-emote-msg-blink = моргает.
+
+chat-emote-name-chirp = Чирикать
+
+chat-emote-name-bark = Лаять
+
+chat-emote-name-snarl = Скалиться
+
+chat-emote-name-whine = Скулить
+
+chat-emote-name-howl = Выть
+
+chat-emote-name-growl = Рычать
+
+chat-emote-msg-chirp = щебечет!
+
+chat-emote-msg-bark = лает.
+
+chat-emote-msg-snarl = скалится.
+
+chat-emote-msg-whine = скулит.
+
+chat-emote-msg-howl = воет.
+
+chat-emote-msg-growl = рычит.
+
+chat-emote-name-hiss = Шипеть
+chat-emote-name-caw = Каркать
+chat-emote-msg-hiss = шипит!
+chat-emote-msg-caw = каркает.

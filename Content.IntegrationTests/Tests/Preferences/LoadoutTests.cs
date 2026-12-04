@@ -49,6 +49,26 @@ public sealed class LoadoutTests : GameTest
         Dirty = true,
     };
 
+    // Orbitra added start - проверяем снаряжение вокса при обычном появлении пассажира.
+    [Test]
+    public async Task VoxPassengerSpawnsWithBreathingEquipment()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies("Vox");
+            var passenger = SEntMan.System<StationSpawningSystem>().SpawnPlayerMob(map.GridCoords, "Passenger", profile, null);
+            var inventory = SEntMan.System<InventorySystem>();
+            foreach (var (slot, prototype) in new[] { ("mask", "ClothingMaskBreath"), ("suitstorage", "NitrogenTankFilled") })
+            {
+                Assert.That(inventory.TryGetSlotEntity(passenger, slot, out var item), Is.True, slot);
+                Assert.That(SEntMan.GetComponent<MetaDataComponent>(item!.Value).EntityPrototype?.ID, Is.EqualTo(prototype), slot);
+            }
+            SDeleteNow(passenger);
+        });
+    }
+    // Orbitra added end
+
     /// <summary>
     /// Checks that an empty loadout still spawns with default gear and not naked.
     /// </summary>

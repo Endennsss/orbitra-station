@@ -9,6 +9,7 @@ using Robust.Client.State;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 
@@ -45,7 +46,7 @@ public sealed class OrbitraEditorUiTest : GameTest
 
         await client.WaitAssertion(() =>
         {
-            foreach (var species in new[] { "Human", "Dwarf", "Reptilian" })
+            foreach (var species in new[] { "Human", "Vox", "Vulpkanin" })
             {
                 editor.SetProfile(HumanoidCharacterProfile.DefaultWithSpecies(species), 0);
                 OrbitraWindowLifecycleTest.Frame(ui, 0);
@@ -72,9 +73,9 @@ public sealed class OrbitraEditorUiTest : GameTest
                         var form = editor.FindControl<BoxContainer>("OrbitraForm");
                         if (tab == 0)
                         {
-                            Assert.That(editor.FindControl<OptionButton>("SpeciesButton").VisibleInTree, Is.False);
-                            Assert.That(editor.Profile!.Species, Is.EqualTo("Human"));
-                            foreach (var fieldName in new[] { "NameEdit", "AgeEdit", "VoiceButton", "SexButton", "PronounsButton", "SpawnPriorityButton" })
+                            Assert.That(editor.FindControl<OptionButton>("SpeciesButton").VisibleInTree, Is.True);
+                            Assert.That(editor.Profile!.Species.Id, Is.EqualTo(species));
+                            foreach (var fieldName in new[] { "NameEdit", "SpeciesButton", "AgeEdit", "VoiceButton", "SexButton", "PronounsButton", "SpawnPriorityButton" })
                             {
                                 var field = editor.FindControl<Control>(fieldName);
                                 Assert.That(field.GlobalPosition.X, Is.GreaterThanOrEqualTo(form.GlobalPosition.X), fieldName);
@@ -145,7 +146,7 @@ public sealed class OrbitraEditorUiTest : GameTest
         await Click(editor.FindControl<Button>("RandomizeToggle"));
         await client.WaitAssertion(() => Assert.That(editor.FindControl<BoxContainer>("RandomizePanel").Visible, Is.False));
 
-        var speciesOptions = editor.FindControl<OptionButton>("PronounsButton");
+        var speciesOptions = editor.FindControl<OptionButton>("SpeciesButton");
         await Click(speciesOptions);
         await client.WaitPost(() =>
         {
@@ -158,6 +159,7 @@ public sealed class OrbitraEditorUiTest : GameTest
         await client.WaitAssertion(() =>
         {
             Assert.That(ui.ModalRoot.ChildCount, Is.GreaterThan(0));
+            Assert.That(speciesOptions.ItemCount, Is.EqualTo(9));
             foreach (var option in Descendants(speciesOptions.OptionsScroll).OfType<Button>())
             {
                 Assert.That(option.HasStyleClass("OrbitraOptionRow"), Is.True, option.Text);
@@ -169,7 +171,10 @@ public sealed class OrbitraEditorUiTest : GameTest
             Assert.That(popup.GlobalPosition.X + popup.Width, Is.LessThanOrEqualTo(ui.RootControl.Width - 15));
             Assert.That(popup.GlobalPosition.Y + popup.Height, Is.LessThanOrEqualTo(ui.RootControl.Height - 15));
         });
-        await Click(Descendants(speciesOptions.OptionsScroll).OfType<Button>().First());
+        var targetSpecies = editor.Profile!.Species.Id == "Arachnid" ? "Moth" : "Arachnid";
+        var targetLabel = client.Resolve<ILocalizationManager>().GetString($"species-name-{targetSpecies.ToLowerInvariant()}");
+        await Click(Descendants(speciesOptions.OptionsScroll).OfType<Button>().Single(button => button.Text == targetLabel));
+        await client.WaitAssertion(() => Assert.That(editor.Profile!.Species.Id, Is.EqualTo(targetSpecies)));
 
         await Click(setup.FindControl<Button>("OrbitraToolsToggle"));
         await client.WaitAssertion(() =>

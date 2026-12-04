@@ -160,3 +160,10 @@ ent-MobReindeerDoe = Самка северного оленя
     .desc = { ent-MobReindeerBuck.desc }
 ent-MobCorgiSmart = Умный корги
     .desc = Невероятно умная собака.
+
+ent-MobDionaNymph = Нимфа дионы
+    .desc = Похожа на кошку, только.... ветвистее.
+
+ent-MobDionaNymphAccent = { ent-MobDionaNymph }
+    .suffix = Акцент
+    .desc = { ent-MobDionaNymph.desc }

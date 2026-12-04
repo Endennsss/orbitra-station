@@ -783,17 +783,17 @@ BorgModuleAdvancedChemical: BorgModuleAdvancedTopical
 
 # 2026-01-14
 HeadHuman: OrganHumanHead
-HeadSkeleton: OrganHumanHead
+HeadSkeleton: OrganSkeletonPersonHead
 LeftArmHuman: OrganHumanArmLeft
-LeftArmSkeleton: OrganHumanArmLeft
-LeftHandSkeleton: OrganHumanHandLeft
+LeftArmSkeleton: OrganSkeletonPersonArmLeft
+LeftHandSkeleton: OrganSkeletonPersonHandLeft
 LeftLegHuman: OrganHumanLegLeft
-LeftLegSkeleton: OrganHumanLegLeft
+LeftLegSkeleton: OrganSkeletonPersonLegLeft
 RightArmHuman: OrganHumanArmRight
-RightHandSkeleton: OrganHumanHandRight
+RightHandSkeleton: OrganSkeletonPersonHandRight
 RightLegHuman: OrganHumanLegRight
-TorsoSkeleton: OrganHumanTorso
-RightArmSkeleton: OrganHumanArmRight
+TorsoSkeleton: OrganSkeletonPersonTorso
+RightArmSkeleton: OrganSkeletonPersonArmRight
 
 # 2026-01-19
 TowelColorPurple: null
@@ -911,9 +911,9 @@ CableMVStackLingering10: CableMVStack10
 CableApcStackLingering10: CableApcStack10
 
 # 2026-07-19
-BoxHugNitrogen: BoxSurvivalHug
+BoxHugNitrogen: BoxSurvivalHugNitrogen
 BoxMime: BoxSurvival
-BoxMimeNitrogen: BoxSurvival
+BoxMimeNitrogen: BoxSurvivalNitrogen
 BoxMimeMoth: BoxSurvival
 
 # 2026-07-19

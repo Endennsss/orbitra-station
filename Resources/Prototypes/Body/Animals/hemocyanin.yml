@@ -8,7 +8,7 @@
       body_organs: !type:AllSelector
         children:
         - id: OrganAnimalLungs
-        - id: OrganAnimalHeart
+        - id: OrganArachnidHeart
         - id: OrganAnimalStomach
         - id: OrganAnimalLiver
         - id: OrganAnimalKidneys

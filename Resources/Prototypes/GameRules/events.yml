@@ -29,6 +29,7 @@
   id: BasicAntagEventsTable
   table: !type:AllSelector # we need to pass a list of rules, since rules have further restrictions to consider via StationEventComp
     children:
+    - id: ClosetSkeleton
     - id: KingRatMigration
     - id: RevenantSpawn
     - !type:NestedSelector
@@ -204,6 +205,20 @@
   - type: ClericalErrorRule
   - type: DynamicRuleCost
     cost: 15
+
+- type: entity
+  parent: BaseGameRule
+  id: ClosetSkeleton
+  components:
+  - type: StationEvent
+    weight: 5
+    duration: 1
+    occursDuringRoundEnd: false
+    minimumPlayers: 10
+  - type: RandomEntityStorageSpawnRule
+    prototype: MobSkeletonCloset
+  - type: DynamicRuleCost
+    cost: 50
 
 - type: entity
   parent: BaseAntagGhostRoleRule

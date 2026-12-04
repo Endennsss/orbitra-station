@@ -23,7 +23,8 @@ public sealed class HumanoidProfileTests : GameTest
     private static readonly EntProtoId BaseSpecies = "MobHuman";
     private static readonly ProtoId<SpeciesPrototype> Reptilian = "Reptilian";
     private static readonly ProtoId<EmoteSoundsPrototype> ReptilianVoice = "FemaleReptilian";
-    private static readonly string[] ExpectedRoundStartSpecies = ["Human"]; // Orbitra-Edit
+    private static readonly string[] ExpectedRoundStartSpecies = // Orbitra-Edit
+        ["Arachnid", "Diona", "Dwarf", "Human", "Moth", "Reptilian", "SlimePerson", "Vox", "Vulpkanin"];
 
     private static readonly string[] _species = GameDataScrounger.PrototypesOfKind<SpeciesPrototype>();
 
@@ -68,8 +69,8 @@ public sealed class HumanoidProfileTests : GameTest
 
     [Test]
     [TestOf(typeof(SpeciesPrototype))]
-    [Description("The character editor must offer only Human as a round-start species.")]
-    public async Task RoundStartSpeciesAreRestricted()
+    [Description("При создании персонажа доступны все обычные виды экипажа.")]
+    public async Task RoundStartSpeciesMatchCrewRoster()
     {
         await Server.WaitIdleAsync();
 

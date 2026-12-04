@@ -25,10 +25,12 @@
 - type: loadoutGroup
   id: SurvivalMedical
   name: loadout-group-survival-medical
-  minLimit: 1
+  minLimit: 2
   hidden: true
   loadouts:
+  - EmergencyNitrogenMedical
   - EmergencyOxygenMedical
+  - LoadoutSpeciesVoxNitrogen
 
 # Chief Medical Officer
 

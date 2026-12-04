@@ -274,3 +274,29 @@ chat-speech-verb-wawa-2 = заявляет
 chat-speech-verb-wawa-3 = объявляет
 
 chat-speech-verb-wawa-4 = размышляет
+
+chat-speech-verb-name-skeleton = Скелет
+
+chat-speech-verb-skeleton-1 = гремит
+
+chat-speech-verb-skeleton-2 = клацает
+
+chat-speech-verb-skeleton-3 = скрежещет
+
+chat-speech-verb-name-vox = Вокс
+
+chat-speech-verb-vox-1 = скрипит
+
+chat-speech-verb-vox-2 = визжит
+
+chat-speech-verb-vox-3 = каркает
+
+chat-speech-verb-vulpkanin-1 = рычит
+
+chat-speech-verb-vulpkanin-2 = лает
+
+chat-speech-verb-vulpkanin-3 = ворчит
+
+chat-speech-verb-vulpkanin-4 = тявкает
+
+chat-speech-verb-vulpkanin = Вульпканин

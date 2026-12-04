@@ -203,6 +203,7 @@
     - type: MobsterAccent
     - type: MothAccent
     - type: OwOAccent
+    - type: SkeletonAccent
     - type: SouthernAccent
     - type: SpanishAccent
     - type: StutteringAccent
@@ -670,6 +671,19 @@
   effects:
   - !type:Polymorph
     prototype: AdminLizardSmite
+    force: true
+
+- type: adminVerb
+  id: AdminSmiteVulpkanin
+  categoryPrototype: Smite
+  name: admin-smite-vulpkanin-species-swap-name
+  description: admin-smite-vulpkanin-species-swap-description
+  icon:
+    sprite: Objects/Fun/Balls/tennisball.rsi
+    state: icon
+  effects:
+  - !type:Polymorph
+    prototype: AdminVulpSmite
     force: true
 
 - type: adminVerb

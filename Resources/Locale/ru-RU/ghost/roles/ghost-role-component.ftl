@@ -461,3 +461,20 @@ ghost-role-information-emotional-support-scurret-description = Поддержи�
 ghost-role-information-space-changeling-name = взрослая головная личинка
 
 ghost-role-information-space-changeling-description = Взрослая головная личинка генокрада, жаждущая поглощать членов экипажа и скрываться на станции. Она особенно хрупка, поэтому ей необходимо найти мёртвое тело, чтобы принять гуманоидный облик.
+
+ghost-role-information-skeleton-pirate-name = Скелет-пират
+
+ghost-role-information-skeleton-pirate-description = Устройте хаос и разграбьте станцию в поисках сокровищ.
+
+ghost-role-information-skeleton-biker-name = Скелет-байкер
+
+ghost-role-information-skeleton-biker-description = Колесите на своём прекрасном байке.
+
+ghost-role-information-closet-skeleton-name = Скелет из шкафа
+
+ghost-role-information-closet-skeleton-description = Вы, похоже, один из старейших сотрудников станции! Верните себе прежнюю должность или устройте хаос! Мир в ваших руках.
+
+ghost-role-information-gingerbread-name = Пряничный человечек
+
+ghost-role-information-gingerbread-description = Существо чистого праздничного духа.
+                                     Распространяйте паточную вкуснятину и хорошее настроение.
